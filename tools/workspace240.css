@@ -1,0 +1,14 @@
+/* One view switcher in Office; field measurement actions remain available. */
+body.ws-office240 #dock195{display:none!important}
+body.ws-office240 #workspace239{bottom:38px}
+#workspace239 header b{font-size:15px}
+.ws-installed240{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+.ws-installed240 summary{cursor:pointer;font-size:13px;font-weight:600;padding:8px 0}
+.ws-installed240 .ws-card239{margin-top:6px}
+@media(max-width:999px){body.ws-sheet240 #workspace239{display:none!important}body.ws-office240 #workspace239{bottom:38px}#taskbar239 .ws-title239{max-width:none;width:100%}#taskbar239 .ws-views239{width:100%}#taskbar239 .ws-views239 .btn{flex:1}#workspace239 .ws-body239{padding-top:4px}}
+/* Dropdowns are portalled to body and must stay above the workspace panel. */
+#wgmenu,#rmenu{z-index:120}
+@media(min-width:1000px){#workspace239{bottom:auto!important;height:max-content;max-height:var(--workspace-available240,70vh)}}
+body.workspace239-on:not(.ws-panel-open240) #workspace239{display:none!important}
+@media(min-width:1000px){body.workspace239-on:not(.ws-panel-open240) .stage{margin-left:0}}
+@media(max-width:999px){#taskbar239>.ws-toggle240{display:inline-flex}}
