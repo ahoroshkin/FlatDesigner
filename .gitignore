@@ -2,3 +2,8 @@ tools/_test.html
 drawings/
 __pycache__/
 .DS_Store
+# Local project copies and generated verification artifacts
+tmp/
+output/
+tools/_test*.html
+tools/_faces*.html
