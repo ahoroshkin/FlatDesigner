@@ -1,0 +1,3 @@
+function contextHelp242(){const topic={hf:'hf',cover:'cover',baseboard:'baseboard',lite:'light',sw:'light',sock:'edit',cables215:'wire',wire:'wire',water:'water',water215:'water',sewer215:'water',plumb:'water',drawings:'print'}[S.work]||'start',f=document.getElementById('guideFrame241');document.getElementById('hlp').hidden=false;document.getElementById('hlpBody').scrollTop=0;const send=()=>f?.contentWindow?.postMessage({type:'obmerka-help242',topic},'*');if(f){f.addEventListener('load',send,{once:true});send();}}
+document.addEventListener('keydown',e=>{if(e.key==='F1'){e.preventDefault();contextHelp242();}},true);
+document.addEventListener('click',e=>{if(e.target.closest('#btnHelp,[data-help242],[data-act="help"]'))contextHelp242();});
