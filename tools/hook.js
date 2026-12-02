@@ -5,3 +5,4 @@ if(typeof bbCfg195==='function')Object.assign(window.__T,{bbCfg195,bbWrite195,bb
 if(typeof visiblePlan196==='function')Object.assign(window.__T,{visiblePlan196,commonRoom196});
 if(typeof lightPlan196==='function')Object.assign(window.__T,{arrPts});
 if(typeof arrayHandleHit197==='function')Object.assign(window.__T,{saveToFile});
+if(typeof matEstimateRows243==='function')Object.assign(window.__T,{simpleEstimate203,hfTotals,bakeRoom,shiftRoomContent,heatRegion242});
