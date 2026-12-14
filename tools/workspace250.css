@@ -1,0 +1,117 @@
+/* One compact app header and one row for drawing controls. */
+#app .topbar{
+  position:relative;z-index:25;height:calc(40px + env(safe-area-inset-top));min-height:40px;
+  padding:calc(3px + env(safe-area-inset-top)) 8px 3px;gap:4px;flex-wrap:nowrap
+}
+.topbar .brand{font-size:18px}
+.topbar .projname{padding:4px 6px;font-size:14px}
+.topbar .iconbtn{width:32px;height:32px}
+.topbar .iconbtn svg.i{width:18px;height:18px}
+:root[data-mode="office"] .topbar #btn3d{display:none}
+.compact-controls250{
+  flex:0 0 auto;min-width:0;display:flex;align-items:center;
+  gap:6px;padding:3px 8px;background:var(--panel);border-bottom:1px solid var(--rule);
+  position:relative;z-index:20;container-type:inline-size
+}
+.compact-controls250 #rooms{
+  flex:0 1 auto;padding:0;min-width:0;min-height:0;border:0;overflow:visible
+}
+.compact-controls250 #rooms .rm{
+  display:block;min-width:0;max-width:215px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  min-height:32px;padding:3px 9px;border-radius:7px;font-size:12px
+}
+body #app .compact-controls250 #taskbar239{
+  margin:0!important;flex:1 1 0;min-width:0;min-height:0;
+  height:34px;padding:0;border:0;flex-wrap:nowrap;gap:5px;align-items:center;
+  position:static;z-index:auto
+}
+.compact-controls250 #taskbar239 .btn{min-height:32px;padding:3px 8px;font-size:12px;white-space:nowrap}
+.compact-controls250 #taskbar239 .ws-title239{
+  flex:1 1 90px;display:block;width:auto;min-width:0;max-width:180px;margin:0
+}
+.compact-controls250 .ws-title239 small{display:none}
+.compact-controls250 .ws-title239 b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--ink-2)}
+.compact-controls250 #taskbar239 .ws-views239{
+  order:0;width:auto;min-width:max-content;display:flex;gap:3px;flex:0 0 auto;margin-left:auto
+}
+body.task-ui242 .stage{margin-left:0!important}
+body.task-ui242 #workspace239{left:8px!important}
+body.task-ui242 #taskNav242{
+  display:none;top:var(--section-top250,78px)!important;
+  width:min(270px,calc(100vw - 16px));bottom:38px;max-height:calc(100dvh - var(--section-top250,78px) - 46px);
+  height:max-content;box-shadow:var(--shadow);z-index:65
+}
+body.task-ui242.nav-open242 #taskNav242:not([hidden]){display:block}
+body.task-ui242 #taskNav242 header button,
+body.task-ui242 #taskbar239>[data-nav-open242]{display:inline-flex}
+body.task-ui242 #taskbar239>[data-nav-open242]{align-items:center;gap:4px}
+#taskNav242 summary{padding:6px 5px}
+#taskNav242 button[data-task242]{padding:6px 8px}
+body.task-ui242 #taskNav242 header{padding:4px}
+.sheet-head{padding:4px 12px}
+.sheet-head .iconbtn{width:34px;height:34px}
+.sheet-body{padding-top:8px}
+
+#storageControl250{position:relative;flex:0 0 auto}
+#storageControl250 summary,.compact-more250 summary{list-style:none;cursor:pointer}
+#storageControl250 summary::-webkit-details-marker,.compact-more250 summary::-webkit-details-marker{display:none}
+#storageControl250 summary{
+  display:flex;align-items:center;gap:6px;min-height:32px;
+  padding:3px 7px;border-radius:7px;border:1px solid var(--rule);
+  color:var(--ink-2);font-size:12px;white-space:nowrap
+}
+#storageControl250 summary:hover{background:var(--paper-2)}
+#storageControl250 .storage-dot250{width:8px;height:8px;border-radius:50%;background:var(--ink-3)}
+#storageControl250[data-state="good"] .storage-dot250{background:#318858}
+#storageControl250[data-state="wait"] .storage-dot250{background:#b7781f}
+#storageControl250[data-state="bad"] .storage-dot250{background:var(--danger)}
+.storage-pop250,
+.compact-more250>div{
+  position:absolute;z-index:27;right:0;top:calc(100% + 5px);min-width:170px;
+  background:var(--panel);border:1px solid var(--rule);border-radius:8px;
+  padding:9px;box-shadow:var(--shadow)
+}
+.storage-pop250{width:min(270px,calc(100vw - 24px))}
+#storageControl250 #fileMark{display:grid;grid-template-columns:1fr;gap:5px;padding:0}
+#storageControl250 #syncMark{display:block;width:100%;margin-top:7px;text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:5px 7px}
+#storageControl250 #syncMark::after{content:none}
+.compact-more250{display:none;position:relative;flex:0 0 auto}
+.compact-more250>div{display:grid;gap:4px}
+.compact-more250:not([open])>div{display:none}
+@container(max-width:850px){
+  .compact-controls250 #taskbar239 .ws-title239{display:none}
+  .compact-controls250 #rooms .rm{max-width:154px}
+}
+@container(max-width:680px){
+  .compact-controls250 #taskbar239 .compact-wide250{display:none!important}
+  .compact-more250{display:block}
+  .compact-controls250 #rooms .rm{max-width:125px}
+}
+@container(max-width:475px){
+  .compact-controls250 #taskbar239{gap:3px}
+  .compact-controls250 #taskbar239 [data-nav-open242] span{display:none}
+  .compact-controls250 #taskbar239 .btn{padding-inline:6px;font-size:11px;min-height:35px}
+  .compact-controls250 #rooms .rm{max-width:95px;min-height:35px;padding-inline:5px}
+}
+:root[data-mode="field"] .compact-controls250 #taskbar239{display:none}
+:root[data-mode="field"] .compact-controls250 #rooms{flex:1 1 auto}
+:root[data-mode="field"] #storageControl250 #syncMark{display:block}
+@media(max-width:560px){
+  #app .topbar{height:calc(44px + env(safe-area-inset-top));min-height:44px}
+  body #app .compact-controls250 #taskbar239{height:38px}
+  .topbar .iconbtn{width:32px;height:36px}
+  #storageControl250 .storage-label250{display:none}
+  #storageControl250{position:static}
+  #storageControl250 .storage-pop250{right:8px;left:auto;top:calc(100% + 4px)}
+  :root[data-mode="office"] .topbar .brand{display:none}
+  :root[data-mode="office"] .topbar .projname{font-size:12px}
+}
+@media print{
+  .compact-controls250,#storageControl250,#taskNav242{display:none!important}
+}
+
+@media (pointer:coarse){
+  body #app .compact-controls250 #taskbar239{height:42px}
+  .compact-controls250 #taskbar239 .btn,.compact-controls250 #rooms .rm{min-height:40px}
+}
