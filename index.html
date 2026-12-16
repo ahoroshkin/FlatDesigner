@@ -19514,13 +19514,13 @@ document.addEventListener('change',e=>{if(e.target.dataset.wsDraft239){const n=+
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ws-tab239],[data-ws-sheet239],[data-ws-type239],[data-ws-item239],[data-ws-view239],[data-ws-route239],[data-ws-select-route239],[data-ws-action239]');if(!b)return;
  if(b.dataset.wsTab239){WS239.tab=b.dataset.wsTab239;WS239.draft=null;WS239.fold=false;if(WS239.tab==='properties')settings239(S.sel?.kind==='item'?'item':WORK239[S.work]||'room');}
  if(b.dataset.wsSheet239)settings239(b.dataset.wsSheet239);
- if(b.dataset.wsType239&&!S.ro){const c=byType[b.dataset.wsType239];WS239.draft={type:c.t,w:c.w||600,d:c.d||400,h:c.h==null?0:c.h,mount:c.mount||0,...(c.t==='riser'?{diam:110}:{})};WS239.fold=false;}
+ if(b.dataset.wsType239&&!S.ro){NAVSEARCH256.draft=false;const c=byType[b.dataset.wsType239];WS239.draft={type:c.t,w:c.w||600,d:c.d||400,h:c.h==null?0:c.h,mount:c.mount||0,...(c.t==='riser'?{diam:110}:{})};WS239.fold=false;}
  if(b.dataset.wsItem239!=null)selectItem239(S.roomId,+b.dataset.wsItem239);
  if(b.dataset.wsView239){if(b.dataset.wsView239==='3d')open3D();else {setVMode(b.dataset.wsView239);fitView();if(b.dataset.wsView239==='wall')openSheet('elev');}}
  if(b.dataset.wsRoute239){WS239.fold=innerWidth<760;serviceBegin(b.dataset.wsRoute239);}
  if(b.dataset.wsSelectRoute239){S.serviceId=b.dataset.wsSelectRoute239;serviceUI();}
- const a=b.dataset.wsAction239;if(a==='togglePanel'){const opening=WS239.fold||!!S.sheet;WS239.fold=!opening;if(opening)closeSheet();}if(a==='fold')WS239.fold=!WS239.fold;if(a==='cancelDraft')WS239.draft=null;
- if(a==='place'&&WS239.draft&&!S.ro){if(WS239.draft.type==='riser'&&(!Number.isFinite(WS239.draft.diam)||WS239.draft.diam<20||WS239.draft.diam>500)){hint('Укажите диаметр от20 до500 мм');return;}S.pending=WS239.draft.type;S.proto=JSON.parse(JSON.stringify(WS239.draft));S.mode='place';closeSheet();WS239.draft=null;WS239.fold=true;hint('Нажмите на плане для установки');render();}
+ const a=b.dataset.wsAction239;if(a==='togglePanel'){const opening=WS239.fold||!!S.sheet;WS239.fold=!opening;if(opening)closeSheet();}if(a==='fold')WS239.fold=!WS239.fold;if(a==='cancelDraft'){WS239.draft=null;NAVSEARCH256.draft=false;}
+ if(a==='place'&&WS239.draft&&!S.ro){if(WS239.draft.type==='riser'&&(!Number.isFinite(WS239.draft.diam)||WS239.draft.diam<20||WS239.draft.diam>500)){hint('Укажите диаметр от20 до500 мм');return;}NAVSEARCH256.draft=false;S.pending=WS239.draft.type;S.proto=JSON.parse(JSON.stringify(WS239.draft));S.mode='place';closeSheet();WS239.draft=null;WS239.fold=true;hint('Нажмите на плане для установки');render();}
  if(a==='floorstart'){S.pickStart239=true;closeSheet();WS239.fold=innerWidth<760;hint('Укажите начало укладки на плане');}
  if(a==='groups')openSheet('lgroups');if(a==='shape')beginContour239('shape');if(a==='hfpoly')beginContour239('hf');if(a==='underlay')openSheet('underlay239');
  if(a==='variant'&&!S.ro){const original=S.project,copy=JSON.parse(JSON.stringify(original));copy.id=uid();copy.name=original.name+' · вариант';copy.updated=Date.now();await putProject(copy);S.project=copy;S.sel=null;save();renderRooms();render();hint('Создан независимый вариант. Исходный проект сохранён.');}
