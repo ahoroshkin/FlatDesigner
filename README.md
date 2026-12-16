@@ -1,8 +1,8 @@
 # Обмерка
 
-Версия программы в этой ветке: **v251**.
+Версия программы в этой ветке: **v253**.
 
-[Изменения сборки v251](docs/v251.md) · [v250](docs/v250.md) · [v249](docs/v249.md) · [v248](docs/v248.md) · [v247](docs/v247.md) · [v246](docs/v246.md).
+[Изменения сборки v253](docs/v253.md) · [v252](docs/v252.md) · [v251](docs/v251.md) · [v250](docs/v250.md) · [v249](docs/v249.md) · [v248](docs/v248.md) · [v247](docs/v247.md) · [v246](docs/v246.md).
 
 Открыть: https://ahoroshkin.github.io/FlatDesigner/
 
