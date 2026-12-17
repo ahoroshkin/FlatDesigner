@@ -14,14 +14,14 @@ MARK = 'catalog/real-catalog.js'
 def patch(html: str) -> str:
     if MARK in html:
         # Never duplicate the script or accidentally replace inline references.
-        if len(re.findall(r'<script\\b[^>]*\\bsrc=["\\\']\\./catalog/real-catalog\\.js["\\\']', html, re.I)) == 1:
+        if len(re.findall(r'<script\b[^>]*\bsrc=["\\']\./catalog/real-catalog\.js["\\']', html, re.I)) == 1:
             return html
         raise ValueError('Catalog reference exists but is not one supported script tag')
-    if not re.search(r'</body>\\s*</html>\\s*$', html, re.I):
+    if not re.search(r'</body>\s*</html>\s*$', html, re.I):
         raise ValueError('Missing closing body/html: refuse to modify unknown HTML')
     if 'function catalogUI()' not in html or 'function placeItem(w)' not in html or 'function protoApply(it)' not in html:
         raise ValueError('Existing furniture integration points not found')
-    return re.sub(r'(?=</body>\\s*</html>\\s*$)', TAG + '\\n', html, count=1, flags=re.I)
+    return re.sub(r'(?=</body>\s*</html>\s*$)', TAG + '\n', html, count=1, flags=re.I)
 
 def main():
     parser = argparse.ArgumentParser()
