@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "products": [
+    {
+      "id": "lemanapro:89456344",
+      "vendor": "Лемана ПРО",
+      "manufacturer": null,
+      "name": "Шкаф открытый Лион с 2 полками, штангой и 2 ящиками",
+      "sku": "89456344",
+      "category": "Шкафы",
+      "collection": "Лион",
+      "baseType": "kpen",
+      "dimensions": {
+        "width": null,
+        "depth": null,
+        "height": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://spb.lemanapro.ru/set/shkaf-otkrytyy-lion-40h2322h545-s-2-polkami-shtangoy-i-2-yashchikami-ldsp-belyy-89456344/",
+      "verification": {
+        "status": "needs-verification",
+        "source": "provided-product-url"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    }
+  ]
+}
