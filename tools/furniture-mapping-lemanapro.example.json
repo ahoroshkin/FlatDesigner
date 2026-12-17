@@ -1,0 +1,28 @@
+{
+  "source_label": "Lemana authorized B2B export",
+  "source_date": null,
+  "region_confirmed": false,
+  "category_map": {},
+  "fields": {
+    "sku": "productItem",
+    "name": "productName",
+    "url": "productUrl",
+    "category": "categories.categoryName",
+    "width": null,
+    "depth": null,
+    "height": null,
+    "manufacturer": null,
+    "collection": null,
+    "color": null,
+    "material": null,
+    "price": null,
+    "currency": null,
+    "availability": null
+  },
+  "units": {
+    "width": null,
+    "depth": null,
+    "height": null
+  },
+  "availability_map": {}
+}
