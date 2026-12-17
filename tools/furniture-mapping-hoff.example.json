@@ -1,0 +1,31 @@
+{
+  "source_label": "Hoff authorized AdvCake YML export",
+  "source_date": null,
+  "region_confirmed": false,
+  "category_map": {},
+  "fields": {
+    "sku": "vendorCode",
+    "name": "name",
+    "url": "url",
+    "category": "category_name",
+    "width": null,
+    "depth": null,
+    "height": null,
+    "manufacturer": null,
+    "collection": null,
+    "color": null,
+    "material": null,
+    "price": "price",
+    "currency": "currencyId",
+    "availability": "available"
+  },
+  "units": {
+    "width": null,
+    "depth": null,
+    "height": null
+  },
+  "availability_map": {
+    "true": "in_stock",
+    "false": "out_of_stock"
+  }
+}
