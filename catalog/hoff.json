@@ -1,4 +1,453 @@
 {
   "schemaVersion": 1,
-  "products": []
+  "products": [
+    {
+      "id": "hoff:18872503",
+      "vendor": "Hoff",
+      "manufacturer": null,
+      "name": "Олика Ларио — напольный шкаф с 3 ящиками, кашемир, 60 см",
+      "sku": "18872503",
+      "category": "Кухонные модули",
+      "collection": "Олика",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 526,
+        "height": 720
+      },
+      "color": "кашемир",
+      "material": {
+        "facade": "ЛДСП",
+        "frame": "ЛДСП"
+      },
+      "construction": {
+        "subtype": "drawers",
+        "drawerCount": 3,
+        "handedness": null,
+        "worktopIncluded": null,
+        "installedHeight": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://hoff.ru/catalog/kuhnya/kuhonnie_shkafi/napolnye/shkaf_napolnyy_s_3_mya_yashchikami_olika_id11504394/?articul=18872503",
+      "verification": {
+        "status": "dimensions-verified",
+        "source": "official-product-page-and-category",
+        "checkedAt": "2026-12-18",
+        "regionVerified": false
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet",
+        "drawerCount": 3,
+        "applianceOpening": null
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      },
+      "opening": {
+        "kind": "drawer",
+        "handedness": null,
+        "travel": null
+      }
+    },
+    {
+      "id": "hoff:18872502",
+      "vendor": "Hoff",
+      "manufacturer": null,
+      "name": "Олика Веджи — напольный шкаф с 3 ящиками, серо-голубой, 60 см",
+      "sku": "18872502",
+      "category": "Кухонные модули",
+      "collection": "Олика",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 526,
+        "height": 720
+      },
+      "color": "серо-голубой",
+      "material": {
+        "facade": "ЛДСП",
+        "frame": "ЛДСП"
+      },
+      "construction": {
+        "subtype": "drawers",
+        "drawerCount": 3,
+        "handedness": null,
+        "worktopIncluded": null,
+        "installedHeight": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://hoff.ru/catalog/kuhnya/kuhonnie_shkafi/napolnye/shkaf_napolnyy_s_3_mya_yashchikami_olika_id11504392/?articul=18872502",
+      "verification": {
+        "status": "dimensions-verified",
+        "source": "official-product-page-and-category",
+        "checkedAt": "2026-12-18",
+        "regionVerified": false
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet",
+        "drawerCount": 3,
+        "applianceOpening": null
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      },
+      "opening": {
+        "kind": "drawer",
+        "handedness": null,
+        "travel": null
+      }
+    },
+    {
+      "id": "hoff:18872504",
+      "vendor": "Hoff",
+      "manufacturer": null,
+      "name": "Олика Ларио — напольный шкаф с 3 ящиками, графит, 60 см",
+      "sku": "18872504",
+      "category": "Кухонные модули",
+      "collection": "Олика",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 526,
+        "height": 720
+      },
+      "color": "графит",
+      "material": {
+        "facade": "ЛДСП",
+        "frame": "ЛДСП"
+      },
+      "construction": {
+        "subtype": "drawers",
+        "drawerCount": 3,
+        "handedness": null,
+        "worktopIncluded": null,
+        "installedHeight": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://hoff.ru/catalog/kuhnya/kuhonnie_shkafi/napolnye/shkaf_napolnyy_s_3_mya_yashchikami_olika_id11504396/?articul=18872504",
+      "verification": {
+        "status": "dimensions-verified",
+        "source": "official-product-page-and-category",
+        "checkedAt": "2026-12-18",
+        "regionVerified": false
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet",
+        "drawerCount": 3,
+        "applianceOpening": null
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      },
+      "opening": {
+        "kind": "drawer",
+        "handedness": null,
+        "travel": null
+      }
+    },
+    {
+      "id": "hoff:18872491",
+      "vendor": "Hoff",
+      "manufacturer": null,
+      "name": "Олика Ларио — напольный шкаф под духовку, кашемир, 60 см",
+      "sku": "18872491",
+      "category": "Кухонные модули",
+      "collection": "Олика",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 526,
+        "height": 720
+      },
+      "color": "кашемир",
+      "material": {
+        "facade": "ЛДСП",
+        "frame": "ЛДСП"
+      },
+      "construction": {
+        "subtype": "oven",
+        "drawerCount": null,
+        "handedness": null,
+        "worktopIncluded": null,
+        "installedHeight": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://hoff.ru/catalog/kuhnya/kuhonnie_shkafi/napolnye/shkaf_napolnyy_pod_dukhovoy_shkaf_olika_id11503848/?articul=18872491",
+      "verification": {
+        "status": "dimensions-verified",
+        "source": "official-product-page-and-category",
+        "checkedAt": "2026-12-18",
+        "regionVerified": false
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet",
+        "drawerCount": null,
+        "applianceOpening": null
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      },
+      "opening": {
+        "kind": null,
+        "handedness": null,
+        "travel": null
+      }
+    },
+    {
+      "id": "hoff:18872492",
+      "vendor": "Hoff",
+      "manufacturer": null,
+      "name": "Олика Ларио — напольный шкаф под духовку, графит, 60 см",
+      "sku": "18872492",
+      "category": "Кухонные модули",
+      "collection": "Олика",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 526,
+        "height": 720
+      },
+      "color": "графит",
+      "material": {
+        "facade": "ЛДСП",
+        "frame": "ЛДСП"
+      },
+      "construction": {
+        "subtype": "oven",
+        "drawerCount": null,
+        "handedness": null,
+        "worktopIncluded": null,
+        "installedHeight": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://hoff.ru/catalog/kuhnya/kuhonnie_shkafi/napolnye/shkaf_napolnyy_pod_dukhovoy_shkaf_olika_id11503852/?articul=18872492",
+      "verification": {
+        "status": "dimensions-verified",
+        "source": "official-product-page-and-category",
+        "checkedAt": "2026-12-18",
+        "regionVerified": false
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet",
+        "drawerCount": null,
+        "applianceOpening": null
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      },
+      "opening": {
+        "kind": null,
+        "handedness": null,
+        "travel": null
+      }
+    },
+    {
+      "id": "hoff:18872493",
+      "vendor": "Hoff",
+      "manufacturer": null,
+      "name": "Олика Дако — напольный шкаф под духовку, дуб светлый, 60 см",
+      "sku": "18872493",
+      "category": "Кухонные модули",
+      "collection": "Олика",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 526,
+        "height": 720
+      },
+      "color": "дуб светлый",
+      "material": {
+        "facade": "ЛДСП",
+        "frame": "ЛДСП"
+      },
+      "construction": {
+        "subtype": "oven",
+        "drawerCount": null,
+        "handedness": null,
+        "worktopIncluded": null,
+        "installedHeight": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://hoff.ru/catalog/kuhnya/kuhonnie_shkafi/napolnye/shkaf_napolnyy_pod_dukhovoy_shkaf_olika_id11503856/?articul=18872493",
+      "verification": {
+        "status": "dimensions-verified",
+        "source": "official-product-page-and-category",
+        "checkedAt": "2026-12-18",
+        "regionVerified": false
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet",
+        "drawerCount": null,
+        "applianceOpening": null
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      },
+      "opening": {
+        "kind": null,
+        "handedness": null,
+        "travel": null
+      }
+    },
+    {
+      "id": "hoff:18872490",
+      "vendor": "Hoff",
+      "manufacturer": null,
+      "name": "Олика Веджи — напольный шкаф под духовку, серо-голубой, 60 см",
+      "sku": "18872490",
+      "category": "Кухонные модули",
+      "collection": "Олика",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 526,
+        "height": 720
+      },
+      "color": "серо-голубой",
+      "material": {
+        "facade": "ЛДСП",
+        "frame": "ЛДСП"
+      },
+      "construction": {
+        "subtype": "oven",
+        "drawerCount": null,
+        "handedness": null,
+        "worktopIncluded": null,
+        "installedHeight": null
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": "https://hoff.ru/catalog/kuhnya/kuhonnie_shkafi/napolnye/shkaf_napolnyy_pod_dukhovoy_shkaf_olika_id11503818/?articul=18872490",
+      "verification": {
+        "status": "dimensions-verified",
+        "source": "official-product-page-and-category",
+        "checkedAt": "2026-12-18",
+        "regionVerified": false
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet",
+        "drawerCount": null,
+        "applianceOpening": null
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      },
+      "opening": {
+        "kind": null,
+        "handedness": null,
+        "travel": null
+      }
+    }
+  ]
 }
