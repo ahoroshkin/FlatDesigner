@@ -15,6 +15,7 @@ def rows(path):
     if path.suffix.lower() in (".xml", ".yml"):
         # Reject DTD/entity declarations; only trusted, authorized exports.
         raw = path.read_bytes()
+        raw.decode("utf-8-sig")  # reject non-UTF8 XML before checking declarations
         if re.search(br"<!\s*(DOCTYPE|ENTITY)", raw, re.I):
             raise ValueError("DTD/entity declarations not accepted")
         root = ET.fromstring(raw)
@@ -36,20 +37,31 @@ def rows(path):
             yield from csv.DictReader(f)
     else:
         obj = json.loads(path.read_text(encoding="utf-8-sig"))
+        if isinstance(obj, dict) and isinstance(obj.get("products"), list):
+            obj = obj["products"]
         if not isinstance(obj, list):
             raise ValueError("JSON export must be an array of records; unwrap API response first")
-        yield from obj
+        for row in obj:
+            if isinstance(row, dict) and isinstance(row.get("productParams"), list):
+                row = dict(row)
+                for p in row["productParams"]:
+                    key = "param:" + str(p.get("paramName"))
+                    val = {"value": p.get("paramValue"), "unit": p.get("paramUnit")}
+                    if key in row and row[key] != val:
+                        raise ValueError("Conflicting repeated parameter: " + key)
+                    row[key] = val
+            yield row
 
 def get(row, path):
     if not path:
         return None
     if path in row:
-        return row[path]
+        return row[path] if row[path] != "" else None
     for key in path.split("."):
         if not isinstance(row, dict):
             return None
         row = row.get(key)
-    return row
+    return row if row != "" else None
 
 def number(value):
     if value is None or isinstance(value, bool):
@@ -79,10 +91,13 @@ def official(url, host):
     return u.scheme == "https" and not u.username and not u.password and (u.hostname == host or (u.hostname or "").endswith("." + host))
 
 def normalize(row, cfg, vendor):
+    if not isinstance(row, dict):
+        return None, "invalid_record"
     name, host = VENDORS[vendor]
     f = cfg["fields"]
     v = lambda key: get(row, f.get(key))
-    sku = str(v("sku") or "").strip()
+    raw_sku = v("sku")
+    sku = str(raw_sku).strip() if isinstance(raw_sku, (str, int)) and not isinstance(raw_sku, bool) else ""
     if not re.fullmatch(r"[A-Za-z0-9_-]+", sku):
         return None, "invalid_sku"
     title, url = v("name"), v("url")
@@ -161,7 +176,7 @@ def main():
     args = ap.parse_args()
     if not args.authorized or args.limit < 1:
         ap.error("Authorized export and positive limit required")
-    if args.output.resolve() in (args.input.resolve(), args.mapping.resolve(), args.existing.resolve()):
+    if "catalog" in args.output.resolve().parts or args.output.resolve() in (args.input.resolve(), args.mapping.resolve(), args.existing.resolve()):
         ap.error("Output must be a separate staging file")
     cfg = json.loads(args.mapping.read_text(encoding="utf-8"))
     date.fromisoformat(cfg["source_date"])
