@@ -7,7 +7,7 @@ from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
 from collections import Counter
 
-VENDORS = {"hoff": ("Hoff", "hoff.ru"), "lemanapro": ("Лемана ПРО", "lemanapro.ru")}
+VENDORS = {"hoff": ("Hoff", "hoff.ru"), "lemanapro": ("Лемана ПРО", "lemanapro.ru"), "vivat": ("VIVAT", "mebel.com"), "sbk": ("SbkHome", "sbkhome.ru")}
 TYPES = {"kmod", "kmodw", "kpen"}
 REGION = "Санкт-Петербург"
 
@@ -93,7 +93,7 @@ def official(url, host):
 def normalize(row, cfg, vendor):
     if not isinstance(row, dict):
         return None, "invalid_record"
-    name, host = VENDORS[vendor]
+    name, host = VENDORS[vendor] if vendor in VENDORS else (cfg["vendor_name"], cfg["vendor_domain"])
     f = cfg["fields"]
     v = lambda key: get(row, f.get(key))
     raw_sku = v("sku")
@@ -128,7 +128,7 @@ def normalize(row, cfg, vendor):
         "price": {"amount": price, "currency": "RUB", "region": REGION, "checkedAt": stamp if price is not None else None},
         "availability": {"status": available, "checkedAt": stamp if available != "unknown" else None},
         "image": {"url": None, "rights": "unverified"},
-        "verification": {"status": "imported-needs-source-audit", "source": cfg["source_label"], "checkedAt": stamp, "regionVerified": region_ok},
+        "verification": {"status": "imported-needs-source-audit", "source": cfg["source_label"], "sourceUrl": row.get("sourceUrl") or url, "checkedAt": stamp, "regionVerified": region_ok},
         "model": {"kind": "parametric", "geometry": "cabinet"}, "compatibility": [],
         "clearances": {"front": None, "side": None},
         "opening": {"kind": v("opening"), "handedness": v("handedness"), "travel": None}
@@ -166,7 +166,7 @@ def collect(records, cfg, vendor, existing, limit):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--vendor", choices=VENDORS, required=True)
+    ap.add_argument("--vendor", required=True)
     ap.add_argument("--input", type=Path, required=True)
     ap.add_argument("--mapping", type=Path, required=True)
     ap.add_argument("--existing", type=Path, required=True)
@@ -180,6 +180,8 @@ def main():
         ap.error("Output must be a separate staging file")
     cfg = json.loads(args.mapping.read_text(encoding="utf-8"))
     date.fromisoformat(cfg["source_date"])
+    if args.vendor not in VENDORS and (not re.fullmatch(r"[a-z0-9_-]+", args.vendor) or not cfg.get("vendor_name") or not re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", cfg.get("vendor_domain", ""))):
+        ap.error("Custom vendor requires slug, vendor_name and vendor_domain")
     if not cfg.get("source_label"):
         ap.error("Source label required")
     old = json.loads(args.existing.read_text(encoding="utf-8"))
