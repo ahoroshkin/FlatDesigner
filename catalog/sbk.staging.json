@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "products": [
+    {
+      "id": "sbk:27108",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — С-30",
+      "sku": "27108",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 300,
+        "depth": 537,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27112",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — С-45",
+      "sku": "27112",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 450,
+        "depth": 537,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27113",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — С-45 Волна",
+      "sku": "27113",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 450,
+        "depth": 523,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27115",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — С-50 Волна",
+      "sku": "27115",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 500,
+        "depth": 523,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27119",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — С-60 Волна, 2 двери",
+      "sku": "27119",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 523,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27143",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — СЯ-(2)-60",
+      "sku": "27143",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 600,
+        "depth": 537,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27141",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — СМУ-120",
+      "sku": "27141",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 1100,
+        "depth": 554,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27101",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — Барная стойка",
+      "sku": "27101",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 1550,
+        "depth": 600,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27104",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — Барная стойка Волна",
+      "sku": "27104",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 1850,
+        "depth": 600,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    },
+    {
+      "id": "sbk:27105",
+      "vendor": "СБК",
+      "manufacturer": "СБК",
+      "name": "Фьюжн — Кухонный остров",
+      "sku": "27105",
+      "category": "Кухонные модули",
+      "collection": "Фьюжн",
+      "baseType": "kmod",
+      "dimensions": {
+        "width": 1304,
+        "depth": 868,
+        "height": 870
+      },
+      "price": {
+        "amount": null,
+        "currency": "RUB",
+        "region": "Санкт-Петербург",
+        "checkedAt": null
+      },
+      "availability": {
+        "status": "unknown",
+        "checkedAt": null
+      },
+      "image": {
+        "url": null,
+        "rights": "unverified"
+      },
+      "url": null,
+      "verification": {
+        "status": "needs-verification",
+        "source": "prior research notes; exact product URL and dimensions require independent verification",
+        "sourceCatalog": "https://sbkhome.ru/upload/catalog-mebeli.pdf"
+      },
+      "model": {
+        "kind": "parametric",
+        "geometry": "cabinet"
+      },
+      "compatibility": [],
+      "clearances": {
+        "front": null,
+        "side": null
+      }
+    }
+  ]
+}
