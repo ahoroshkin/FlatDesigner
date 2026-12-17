@@ -14,7 +14,7 @@ MARK = 'catalog/real-catalog.js'
 def patch(html: str) -> str:
     if MARK in html:
         # Never duplicate the script or accidentally replace inline references.
-        if len(re.findall(r'<script\b[^>]*\bsrc=["\\']\./catalog/real-catalog\.js["\\']', html, re.I)) == 1:
+        if len(re.findall(r"""<script\b[^>]*\bsrc=["']\./catalog/real-catalog\.js["']""", html, re.I)) == 1:
             return html
         raise ValueError('Catalog reference exists but is not one supported script tag')
     if not re.search(r'</body>\s*</html>\s*$', html, re.I):
