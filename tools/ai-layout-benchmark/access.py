@@ -41,3 +41,22 @@ def evaluate(scene, plan, placed):
             if not any(part.distance(box)<=310 for part in reachable):
                 issues.append([p["i"],"no approach from entry at 600 mm"])
     return issues
+
+
+def check_passages(contour, obstacles, entrances, targets, width_mm=600):
+    """Check center-line connectivity in usable floor space for a circular clearance."""
+    if not math.isfinite(width_mm) or width_mm <= 0:
+        raise ValueError("width_mm must be positive")
+    floor = Polygon(contour).difference(unary_union([Polygon(r) for r in obstacles]))
+    usable = floor.buffer(-width_mm / 2)
+    components = list(usable.geoms) if usable.geom_type == "MultiPolygon" else [usable]
+    reachable = [p for p in components if any(p.covers(Point(entry)) for entry in entrances)]
+    checks = []
+    for key, approach in targets.items():
+        if not entrances or approach is None:
+            status = "unknown"
+        else:
+            status = "passed" if any(p.covers(Point(approach)) for p in reachable) else "blocked"
+        checks.append({"target": key, "status": status})
+    return {"width_mm": width_mm, "entrance_blocked": bool(entrances) and not reachable,
+            "checks": checks}
