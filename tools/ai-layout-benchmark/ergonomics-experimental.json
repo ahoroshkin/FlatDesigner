@@ -43,5 +43,9 @@
   "joint_group_nodes": 120000,
   "joint_group_results": 24,
   "joint_group_grid_mm": 100,
-  "joint_group_candidate_limit": 180
+  "joint_group_candidate_limit": 180,
+  "refine_step_mm": 100,
+  "refine_radius_steps": 4,
+  "refine_passes": 2,
+  "refine_pair_distance_mm": 2300
 }

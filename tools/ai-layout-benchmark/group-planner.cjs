@@ -2,7 +2,7 @@ const {reserveRoutes,respectsReservation}=require('./reservation.cjs');
 const {apartmentReport}=require('./routing.cjs');
 const {footprint,outsideArea,collision}=require('./geometry-core.cjs');
 const {operatingZones}=require('./opening-zones.cjs');
-const {jointLayout,penalty}=require('./joint-groups.cjs');
+const {jointLayout,penalty,workingSpacePenalty}=require('./joint-groups.cjs');
 const settings=require('./ergonomics-experimental.json');
 
 function arrangements(group, room, inventory, reserved, config) {
@@ -65,7 +65,7 @@ function arrangements(group, room, inventory, reserved, config) {
   return selected;
 }
 
-function solveGroups(scene, items, template, {config=settings,mode=0}={}) {
+function solveGroups(scene, items, template, {config=settings,mode=0,preferWorkingSpace=false}={}) {
   const inventory=new Map(items.map(item=>[item.id,item]));
   const covered=template.groups.flatMap(group=>group.members);
   if(inventory.size!==items.length||covered.length!==items.length||new Set(covered).size!==covered.length||
@@ -113,7 +113,11 @@ function solveGroups(scene, items, template, {config=settings,mode=0}={}) {
       }
       // Keep several prior decisions. When a group fails, the search can retain
       // earlier alternatives and can report a partial plan without placeholder poses.
-      const shortlist=next.sort((a,b)=>b.items.length-a.items.length||a.cost-b.cost).slice(0,config.group_route_shortlist);
+      const pool=next.sort((a,b)=>b.items.length-a.items.length||a.cost-b.cost)
+        .slice(0,config.group_route_shortlist*(preferWorkingSpace?3:1));
+      if(preferWorkingSpace)for(const state of pool)state.workingSpace??=workingSpacePenalty(room,state.items,config);
+      const shortlist=pool.sort((a,b)=>b.items.length-a.items.length||(a.workingSpace||0)-(b.workingSpace||0)||a.cost-b.cost)
+        .slice(0,config.group_route_shortlist);
       for(const state of shortlist) {
         if(state.accessPenalty!=null)continue;
         state.accessPenalty=penalty(room,state.items,config);

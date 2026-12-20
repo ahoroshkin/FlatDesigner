@@ -169,4 +169,4 @@ function apartmentReport(rooms, items, settings=config) {
 function apartmentRoutes(rooms,items,settings=config) {
   return apartmentReport(rooms,items,settings).items;
 }
-module.exports={routeObstacle,accessPoints,roomRoute,apartmentReport,apartmentRoutes};
+module.exports={inside,edgeDistance,routeObstacle,accessPoints,roomRoute,apartmentReport,apartmentRoutes};

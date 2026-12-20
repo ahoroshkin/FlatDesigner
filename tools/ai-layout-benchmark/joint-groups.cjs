@@ -1,13 +1,29 @@
-const {collision}=require('./geometry-core.cjs');
+const {collision,footprint}=require('./geometry-core.cjs');
 const {operatingZones}=require('./opening-zones.cjs');
-const {roomRoute}=require('./routing.cjs');
-const {approachStatus}=require('./work-sides.cjs');
+const {inside,edgeDistance,roomRoute,routeObstacle}=require('./routing.cjs');
+const {approachPolicy,approachStatus,probes}=require('./work-sides.cjs');
 
 function penalty(room, items, config) {
   const route=roomRoute(room,items,config);
   const reachable=new Set(route.portals.flatMap(portal=>portal.components));
   return route.approaches.filter(a=>a.kind!=='linked'&&a.kind!=='none'&&
     approachStatus(a,c=>reachable.has(c),route.portals.length>0)==='blocked').length;
+}
+
+
+function workingSpacePenalty(room, items, config) {
+  const radius=config.passage_mm/2;
+  const obstacles=items.filter(i=>routeObstacle(i,config)).map(footprint);
+  const clear=point=>inside(point,room.points)&&edgeDistance(point,room.points)+1e-7>=radius&&
+    obstacles.every(o=>!inside(point,o)&&edgeDistance(point,o)+1e-7>=radius);
+  let missing=0;
+  for(const item of items) {
+    const policy=approachPolicy(item,items);
+    if(policy.kind==='linked'||policy.kind==='none')continue;
+    const sides=policy.sides.map(side=>probes(item,side,config).some(clear));
+    missing+=policy.kind==='all'?sides.filter(v=>!v).length:Number(!sides.some(Boolean));
+  }
+  return missing;
 }
 
 function jointLayout(room, prepared, fixed, config) {
@@ -51,4 +67,4 @@ function jointLayout(room, prepared, fixed, config) {
   visit(0,[]);
   return best;
 }
-module.exports={jointLayout,penalty};
+module.exports={jointLayout,penalty,workingSpacePenalty};
