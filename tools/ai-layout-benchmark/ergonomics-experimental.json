@@ -1,0 +1,31 @@
+{
+  "status": "experimental",
+  "passage_mm": 600,
+  "grid_mm": 150,
+  "approach_extra_mm": 200,
+  "obstacle_height_mm": 1900,
+  "door_approach_mm": 600,
+  "operating_depths_mm": {
+    "ward": 600,
+    "ward1": 600,
+    "wardsh": 600,
+    "kmod": 500,
+    "kmodw": 500,
+    "dish": 650,
+    "washer": 500,
+    "dryer": 500,
+    "kpenov": 500,
+    "kpenfr": 650,
+    "fridge": 650,
+    "bed2": 500,
+    "sliding": 500,
+    "sofa": 500,
+    "dtable": 500,
+    "wc": 500,
+    "basin": 500
+  },
+  "legacy_approach_slack_mm": 10,
+  "door_probe_extra_mm": 60,
+  "window_proxy_depth_mm": 100,
+  "variant_delta_mm": 250
+}

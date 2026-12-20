@@ -1,7 +1,11 @@
 """Дополнительные проверки, миллиметры. Требуется Shapely 2."""
 import math
+import json
+from pathlib import Path
 from shapely.geometry import Polygon, Point
 from shapely.ops import unary_union
+
+CONFIG = json.loads(Path(__file__).with_name("ergonomics-experimental.json").read_text())
 
 
 def evaluate(scene, plan, placed):
@@ -26,24 +30,24 @@ def evaluate(scene, plan, placed):
             def point(t,d):
                 return (a[0]+ux*t+nx*d,a[1]+uy*t+ny*d)
             opening=fixed["type"] in {"door","arch","entry"}
-            depth=600 if opening else fixed.get("d",100)+fixed.get("wallGap",0)
+            depth=CONFIG["door_approach_mm"] if opening else fixed.get("d",CONFIG["window_proxy_depth_mm"])+fixed.get("wallGap",0)
             zone=Polygon([point(offset,0),point(offset+width,0),point(offset+width,depth),point(offset,depth)])
-            if opening: entries.append(Point(point(offset+width/2,360)))
+            if opening: entries.append(Point(point(offset+width/2,CONFIG["passage_mm"]/2+CONFIG["door_probe_extra_mm"])))
             for p,it,box in furniture:
                 if box.intersection(zone).area>1 and it["mount"]<fixed.get("h",0)+fixed.get("oh",2100) and it["mount"]+it["h"]>fixed.get("h",0):
                     issues.append([p["i"],fixed["type"],"opening approach or fixed footprint"])
-        obstacles=[box for _,it,box in furniture if it["mount"]<1900]
-        free=boundary.difference(unary_union(obstacles)).buffer(-300)
+        obstacles=[box for _,it,box in furniture if it["mount"]<CONFIG["obstacle_height_mm"]]
+        free=boundary.difference(unary_union(obstacles)).buffer(-CONFIG["passage_mm"]/2)
         parts=list(free.geoms) if free.geom_type=="MultiPolygon" else [free]
         reachable=[part for part in parts if any(part.covers(e) for e in entries)]
         for p,it,box in furniture:
-            if it["mount"]>=1900:continue
-            if not any(part.distance(box)<=310 for part in reachable):
+            if it["mount"]>=CONFIG["obstacle_height_mm"]:continue
+            if not any(part.distance(box)<=CONFIG["passage_mm"]/2+CONFIG["legacy_approach_slack_mm"] for part in reachable):
                 issues.append([p["i"],"no approach from entry at 600 mm"])
     return issues
 
 
-def check_passages(contour, obstacles, entrances, targets, width_mm=600):
+def check_passages(contour, obstacles, entrances, targets, width_mm=CONFIG["passage_mm"]):
     """Check center-line connectivity in usable floor space for a circular clearance."""
     if not math.isfinite(width_mm) or width_mm <= 0:
         raise ValueError("width_mm must be positive")

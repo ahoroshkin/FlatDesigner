@@ -31,9 +31,9 @@ for(const op of operations.slice(0,32)) {
     const result=repairLayout(room,local);
     for(const change of result.changes) items[items.indexOf(local[change.index])]=change.after;
     responses.push(result.changes);
-  } else if(op.action==='find' && pose) responses.push(findPositions(room,pose,local,{limit:5}));
+  } else if(op.action==='find' && pose) responses.push(findPositions(room,pose,local,{limit:5,access:true}));
   else if(op.action==='place_best' && pose && op.id && !old) {
-    const alternatives=findPositions(room,pose,local,{limit:8});
+    const alternatives=findPositions(room,pose,local,{limit:8,access:true});
     const best=alternatives.find(p=>valid(room,p,[...fixed,...local]) &&
       !operatingZones(room,[...local,{...p,id:op.id}]).issues.some(issue=>issue.item===op.id || issue.blocking===op.id));
     if(best) {items.push({...best,id:op.id});responses.push({placed:best});}

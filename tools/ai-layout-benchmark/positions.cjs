@@ -1,7 +1,8 @@
+const {roomRoute}=require('./routing.cjs');
 const {footprint, outsideArea, collision} = require('./geometry-core.cjs');
 
 // Preference supplies a center and angle. Zone, if supplied, is a polygon in world coordinates.
-function findPositions(room, item, placed = [], {limit = 8, zone = room.points} = {}) {
+function findPositions(room, item, placed = [], {limit = 8, zone = room.points, access = false} = {}) {
   const ring = room.points;
   const obstacles = [...placed, ...(room.fixed || [])].filter(o =>
     o !== item && (item.id == null || o.id !== item.id) &&
@@ -48,6 +49,15 @@ function findPositions(room, item, placed = [], {limit = 8, zone = room.points} 
     if(candidate.mount<0 || candidate.mount+candidate.h>room.ceiling ||
        outsideArea(box,ring)>1 || (zone!==ring && outsideArea(box,zone)>1) ||
        obstacles.some(o=>collision(candidate,o,box))) continue;
+    if(access) {
+      const marker=Symbol();
+      const route=roomRoute(room,[...obstacles,{...candidate,id:marker}]);
+      const components=route.approaches.find(a=>a.id===marker)?.components||[];
+      const entrances=route.portals.flatMap(portal=>portal.components);
+      const status=!route.portals.length?'unknown':components.some(c=>entrances.includes(c))?'passed':'blocked';
+      if(status==='blocked') continue;
+      candidate.access=status;
+    }
     result.push(candidate);
   }
   return result;

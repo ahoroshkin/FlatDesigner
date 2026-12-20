@@ -2,8 +2,8 @@ const {footprint, overlapArea} = require('./geometry-core.cjs');
 
 // Experimental rectangular operating envelopes. A hinge or product sweep
 // requires measured hardware geometry and is reported as unknown separately.
-const depths = {ward:600,ward1:600,wardsh:600,kmod:500,kmodw:500,dish:650,
-  washer:500,dryer:500,kpenov:500,kpenfr:650,fridge:650};
+const config=require('./ergonomics-experimental.json');
+const depths=config.operating_depths_mm;
 function operatingZones(room, items) {
   const issues=[], unknown=[];
   const obstacles=items.filter(item=>item.room===room.id);
@@ -28,7 +28,7 @@ function operatingZones(room, items) {
     const winding=ring.reduce((sum,[x,y],i)=>{const [u,v]=ring[(i+1)%ring.length];return sum+x*v-y*u;},0);
     const side=Math.sign(winding);
     const along=Math.max(0,Math.min(opening.t||0,length-opening.w))+opening.w/2;
-    const d=opening.swingDir==='out'||opening.type==='arch'?600:Math.max(600,opening.w);
+    const d=opening.swingDir==='out'||opening.type==='arch'?config.door_approach_mm:Math.max(config.door_approach_mm,opening.w);
     const zone=footprint({x:a[0]+dx/length*along-dy/length*side*d/2,
       y:a[1]+dy/length*along+dx/length*side*d/2,w:opening.w,d,ang:Math.atan2(dy,dx)*180/Math.PI});
     for(const item of obstacles) {
