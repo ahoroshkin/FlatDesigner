@@ -1,0 +1,134 @@
+{
+  "empty": [
+    {
+      "room": "R1",
+      "status": "passed",
+      "portals": [
+        {
+          "type": "arch",
+          "wid": "zdz5tkki",
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "status": "passed",
+      "portals": [
+        {
+          "type": "entry",
+          "wid": "a92vt1v0",
+          "reachable": true
+        },
+        {
+          "type": "arch",
+          "wid": "0te3po9i",
+          "reachable": true
+        },
+        {
+          "type": "arch",
+          "wid": "zdz5tkki",
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "status": "passed",
+      "portals": [
+        {
+          "type": "arch",
+          "wid": "0te3po9i",
+          "reachable": true
+        }
+      ]
+    }
+  ],
+  "baseline": {
+    "items": 38,
+    "blocked": 38,
+    "blockedRooms": 3
+  },
+  "changes": [
+    {
+      "id": "i9",
+      "type": "hall",
+      "rooms": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    }
+  ],
+  "alternatives": [
+    {
+      "strategy": "largest-first",
+      "violations": 13,
+      "blockedRooms": 2,
+      "blocked": 37,
+      "unresolved": [
+        "i5",
+        "i3",
+        "i1",
+        "i2",
+        "i25",
+        "i29",
+        "i26",
+        "i28",
+        "i13",
+        "i14",
+        "i15",
+        "i17",
+        "i10",
+        "i16",
+        "i19",
+        "i21",
+        "i22",
+        "i23",
+        "i24",
+        "i18",
+        "i31",
+        "i27",
+        "i35",
+        "i36",
+        "i37"
+      ],
+      "items": 38
+    },
+    {
+      "strategy": "repair",
+      "violations": 10,
+      "blockedRooms": 3,
+      "blocked": 38,
+      "unresolved": [],
+      "items": 38
+    },
+    {
+      "strategy": "reverse",
+      "violations": 14,
+      "blockedRooms": 3,
+      "blocked": 38,
+      "unresolved": [
+        "i4",
+        "i3",
+        "i2",
+        "i29",
+        "i28",
+        "i27",
+        "i26",
+        "i25",
+        "i24",
+        "i19",
+        "i18",
+        "i17",
+        "i16",
+        "i15",
+        "i14",
+        "i13",
+        "i9",
+        "i36"
+      ],
+      "items": 38
+    }
+  ]
+}

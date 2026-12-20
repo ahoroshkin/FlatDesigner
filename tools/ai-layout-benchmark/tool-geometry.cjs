@@ -1,9 +1,11 @@
+const {withSharedPortals}=require('./portals.cjs');
 const {operatingZones} = require('./opening-zones.cjs');
 const fs = require('node:fs');
 const {findPositions} = require('./positions.cjs');
 const {repairLayout} = require('./repair.cjs');
 const {footprint, outsideArea, collision} = require('./geometry-core.cjs');
 const {scene, inventory, operations} = JSON.parse(fs.readFileSync(0,'utf8'));
+const rooms = withSharedPortals(scene.rooms);
 const items = inventory.map(item=>({...item}));
 const responses = [];
 function valid(room, item, others) {
@@ -12,7 +14,7 @@ function valid(room, item, others) {
     outsideArea(box,room.points)<=1 && others.every(o=>!collision(item,o,box));
 }
 for(const op of operations.slice(0,32)) {
-  const room = scene.rooms.find(r=>r.id===op.room);
+  const room = rooms.find(r=>r.id===op.room);
   const local = items.filter(i=>i.room===op.room);
   const fixed = (room?.fixed || []).filter(o=>['x','y','w','d','h'].every(k=>Number.isFinite(o[k])))
     .map(o=>({mount:0,ang:0,...o}));

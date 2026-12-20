@@ -1,8 +1,10 @@
+const config=require('./ergonomics-experimental.json');
+const {respectsReservation}=require('./reservation.cjs');
 const {roomRoute}=require('./routing.cjs');
 const {footprint, outsideArea, collision} = require('./geometry-core.cjs');
 
 // Preference supplies a center and angle. Zone, if supplied, is a polygon in world coordinates.
-function findPositions(room, item, placed = [], {limit = 8, zone = room.points, access = false} = {}) {
+function findPositions(room, item, placed = [], {limit = 8, zone = room.points, access = false, reservations = []} = {}) {
   const ring = room.points;
   const obstacles = [...placed, ...(room.fixed || [])].filter(o =>
     o !== item && (item.id == null || o.id !== item.id) &&
@@ -40,6 +42,7 @@ function findPositions(room, item, placed = [], {limit = 8, zone = room.points, 
     Math.abs(((p.ang-preferred.ang)%360+540)%360-180);
   candidates.sort((a,b)=>score(a)-score(b));
   const seen = new Set(), result = [];
+  let accessChecks=0;
   for (const candidate of candidates) {
     if(result.length>=limit) break;
     const key = [candidate.x,candidate.y,((candidate.ang%360)+360)%360].map(x=>x.toFixed(2)).join(',');
@@ -49,7 +52,9 @@ function findPositions(room, item, placed = [], {limit = 8, zone = room.points, 
     if(candidate.mount<0 || candidate.mount+candidate.h>room.ceiling ||
        outsideArea(box,ring)>1 || (zone!==ring && outsideArea(box,zone)>1) ||
        obstacles.some(o=>collision(candidate,o,box))) continue;
+    if(reservations.length && !respectsReservation(candidate,reservations))continue;
     if(access) {
+      if(++accessChecks>config.pose_access_checks)break;
       const marker=Symbol();
       const route=roomRoute(room,[...obstacles,{...candidate,id:marker}]);
       const components=route.approaches.find(a=>a.id===marker)?.components||[];

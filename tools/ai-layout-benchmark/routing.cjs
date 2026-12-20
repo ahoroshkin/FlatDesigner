@@ -1,3 +1,4 @@
+const {withSharedPortals}=require('./portals.cjs');
 const {footprint} = require('./geometry-core.cjs');
 const config = require('./ergonomics-experimental.json');
 
@@ -32,7 +33,22 @@ function roomRoute(room, items, settings=config) {
   const radius=width/2;
   const ring=room.points;
   const relevant=items.filter(i=>i.mount<settings.obstacle_height_mm);
-  const obstacles=relevant.map(footprint);
+  const fixed=(room.fixed||[]).flatMap(item=>{
+    if(['x','y','w','d'].every(k=>Number.isFinite(item[k]))) {
+      return (item.mount||0)<settings.obstacle_height_mm?[footprint({ang:0,...item})]:[];
+    }
+    if(item.type!=='radiator'||!Number.isFinite(item.w)||!Number.isFinite(item.d))return [];
+    const a=ring[item.wall],b=ring[(item.wall+1)%ring.length];
+    if(!a||!b)return [];
+    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);
+    if(!len)return [];
+    const t=Math.max(0,Math.min(item.t||0,len-item.w))+item.w/2;
+    const depth=item.d/2+(item.wallGap||0);
+    const centers=[-1,1].map(side=>[a[0]+t*dx/len-side*depth*dy/len,a[1]+t*dy/len+side*depth*dx/len]);
+    const center=centers.find(p=>inside(p,ring));
+    return center?[footprint({...item,x:center[0],y:center[1],ang:Math.atan2(dy,dx)*180/Math.PI})]:[];
+  });
+  const obstacles=[...relevant.map(footprint),...fixed];
   const valid=p=>inside(p,ring)&&edgeDistance(p,ring)>=radius&&
     obstacles.every(o=>!inside(p,o)&&edgeDistance(p,o)>=radius);
   const portals=[];
@@ -46,7 +62,7 @@ function roomRoute(room, items, settings=config) {
     const center=[a[0]+t*dx/length,a[1]+t*dy/length];
     const sides=[-1,1].map(s=>[center[0]+s*dy/length*(radius+step/2),center[1]-s*dx/length*(radius+step/2)]);
     const point=sides.find(p=>inside(p,ring));
-    if(point) portals.push({point,center,type:entry.type,wid:entry.wid});
+    if(point) portals.push({point,center,type:entry.type,wid:entry.wid,portalKey:entry.portalKey});
   }
   const xs=ring.map(p=>p[0]),ys=ring.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);
   const cells=new Map();
@@ -78,14 +94,19 @@ function roomRoute(room, items, settings=config) {
   const labels=neighbors=>[...new Set(neighbors.map(p=>components.get(p.i+','+p.j)))];
   return {
     portals:portals.map(p=>({...p,components:valid(p.point)?labels(nearby(p.point,step*1.5)):[]})),
+    cells:[...cells.entries()].map(([key,{point}])=>({point,component:components.get(key)})),
     approaches:relevant.map(item=>({id:item.id,components:labels(accessPoints(item,settings)
       .flatMap(point=>nearby(point,extra)))}))
   };
 }
 
-function apartmentRoutes(rooms, items, settings=config) {
-  const reports=rooms.map(room=>roomRoute(room,items.filter(i=>i.room===room.id),settings));
+function apartmentReport(rooms, items, settings=config) {
+  const connected=withSharedPortals(rooms);
+  const reports=connected.map(room=>roomRoute(room,items.filter(i=>i.room===room.id),settings));
   const graph=new Map(), ready=[];
+  function widthTolerance(i,j,wid) {
+    return Math.max(...[rooms[i],rooms[j]].map(r=>r.wallT?.[r.wids?.indexOf(wid)]||r.thickness||0));
+  }
   const key=(room,component)=>room+':'+component;
   reports.forEach((report,i)=>{
     for(const portal of report.portals) {
@@ -94,8 +115,10 @@ function apartmentRoutes(rooms, items, settings=config) {
         if(i===j) return;
         for(const target of other.portals) {
           if(portal.type==='entry'||target.type==='entry')continue;
-          if(!(portal.wid&&portal.wid===target.wid) &&
-            Math.hypot(portal.center[0]-target.center[0],portal.center[1]-target.center[1])>settings.passage_mm) continue;
+          if(portal.portalKey||target.portalKey) {
+            if(!portal.portalKey || portal.portalKey!==target.portalKey)continue;
+          } else if(!portal.wid||portal.wid!==target.wid ||
+                    Math.hypot(portal.center[0]-target.center[0],portal.center[1]-target.center[1])>widthTolerance(i,j,portal.wid)) continue;
           for(const c of portal.components) {
             const from=key(i,c);
             graph.set(from,[...(graph.get(from)||[]),...target.components.map(t=>key(j,t))]);
@@ -109,8 +132,18 @@ function apartmentRoutes(rooms, items, settings=config) {
     if(!seen.has(next)){seen.add(next);ready.push(next);}
   }
   const entranceKnown=reports.some(r=>r.portals.some(p=>p.type==='entry'));
-  return reports.flatMap((r,i)=>r.approaches.map(a=>({room:rooms[i].id,id:a.id,
-    status:!entranceKnown?'unknown':a.components.some(c=>seen.has(key(i,c)))?'passed':'blocked'})));
+  const roomReports=reports.map((r,i)=>{
+    const reached=c=>seen.has(key(i,c));
+    const status=!entranceKnown?'unknown':r.cells.some(c=>reached(c.component))?'passed':'blocked';
+    return {room:rooms[i].id,status,
+      portals:r.portals.map(p=>({...p,reachable:p.components.some(reached)})),
+      cells:r.cells.map(c=>({...c,reachable:reached(c.component)})),
+      approaches:r.approaches.map(a=>({room:rooms[i].id,id:a.id,
+        status:!entranceKnown?'unknown':a.components.some(reached)?'passed':'blocked'}))};
+  });
+  return {entranceKnown,rooms:roomReports,items:roomReports.flatMap(r=>r.approaches)};
 }
-
-module.exports={accessPoints,roomRoute,apartmentRoutes};
+function apartmentRoutes(rooms,items,settings=config) {
+  return apartmentReport(rooms,items,settings).items;
+}
+module.exports={accessPoints,roomRoute,apartmentReport,apartmentRoutes};

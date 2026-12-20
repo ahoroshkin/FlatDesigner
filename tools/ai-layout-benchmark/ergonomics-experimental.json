@@ -27,5 +27,6 @@
   "legacy_approach_slack_mm": 10,
   "door_probe_extra_mm": 60,
   "window_proxy_depth_mm": 100,
-  "variant_delta_mm": 250
+  "variant_delta_mm": 250,
+  "pose_access_checks": 16
 }
