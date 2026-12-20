@@ -31,5 +31,17 @@
   "pose_access_checks": 16,
   "group_grid_mm": 150,
   "group_candidate_limit": 96,
-  "group_beam_width": 40
+  "group_beam_width": 40,
+  "approach_samples": [
+    0.15,
+    0.3,
+    0.5,
+    0.7,
+    0.85
+  ],
+  "group_route_shortlist": 60,
+  "joint_group_nodes": 120000,
+  "joint_group_results": 24,
+  "joint_group_grid_mm": 100,
+  "joint_group_candidate_limit": 180
 }

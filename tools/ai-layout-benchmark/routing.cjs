@@ -1,4 +1,5 @@
 const {withSharedPortals}=require('./portals.cjs');
+const {approachPolicy,probes,approachStatus}=require('./work-sides.cjs');
 const {footprint} = require('./geometry-core.cjs');
 const config = require('./ergonomics-experimental.json');
 
@@ -20,12 +21,7 @@ function edgeDistance([x,y], ring) {
 }
 
 function accessPoints(item, settings=config) {
-  const box=footprint(item), radius=settings.passage_mm/2;
-  const sides=item.type==='bed2'?[1,3]:item.type==='dtable'?[0,1,2,3]:[2];
-  return sides.flatMap(i=>{
-    const a=box[i], b=box[(i+1)%4], dx=b[0]-a[0], dy=b[1]-a[1], length=Math.hypot(dx,dy);
-    return [0.25,0.5,0.75].map(t=>[a[0]+t*dx+dy/length*radius,a[1]+t*dy-dx/length*radius]);
-  });
+  return approachPolicy(item).sides.flatMap(side=>probes(item,side,settings));
 }
 
 function routeObstacle(item, settings=config) {
@@ -53,8 +49,9 @@ function roomRoute(room, items, settings=config) {
     return center?[footprint({...item,x:center[0],y:center[1],ang:Math.atan2(dy,dx)*180/Math.PI})]:[];
   });
   const obstacles=[...relevant.map(footprint),...fixed];
-  const valid=p=>inside(p,ring)&&edgeDistance(p,ring)>=radius&&
-    obstacles.every(o=>!inside(p,o)&&edgeDistance(p,o)>=radius);
+  const touches=(distance)=>distance+1e-7<radius;
+  const valid=p=>inside(p,ring)&&!touches(edgeDistance(p,ring))&&
+    obstacles.every(o=>!inside(p,o)&&!touches(edgeDistance(p,o)));
   const portals=[];
   for(const entry of room.fixed||[]) {
     if(!['door','entry','arch'].includes(entry.type) || entry.w<width) continue;
@@ -99,8 +96,22 @@ function roomRoute(room, items, settings=config) {
   return {
     portals:portals.map(p=>({...p,components:valid(p.point)?labels(nearby(p.point,step*1.5)):[]})),
     cells:[...cells.entries()].map(([key,{point}])=>({point,component:components.get(key)})),
-    approaches:relevant.map(item=>({id:item.id,components:labels(accessPoints(item,settings)
-      .flatMap(point=>nearby(point,extra)))}))
+    approaches:items.map(item=>{
+      const policy=approachPolicy(item,items);
+      const sides=policy.sides.map(edge=>{
+        const positions=probes(item,edge,settings);
+        const clear=positions.filter(valid);
+        const obstruction=positions.filter(p=>!valid(p)).map(p=>({
+          point:p,
+          wall:!inside(p,ring)||touches(edgeDistance(p,ring)),
+          items:relevant.filter((_,i)=>inside(p,obstacles[i])||touches(edgeDistance(p,obstacles[i])))
+            .map(i=>i.id).filter(id=>id!=null),
+          fixed:fixed.some(o=>inside(p,o)||touches(edgeDistance(p,o)))
+        }));
+        return {edge,probes:positions,clear:clear.length,obstruction,components:labels(clear.flatMap(point=>nearby(point,extra)))};
+      });
+      return {id:item.id,kind:policy.kind,parent:policy.parent,sides,components:[...new Set(sides.flatMap(s=>s.components))]};
+    })
   };
 }
 
@@ -142,8 +153,16 @@ function apartmentReport(rooms, items, settings=config) {
     return {room:rooms[i].id,status,
       portals:r.portals.map(p=>({...p,reachable:p.components.some(reached)})),
       cells:r.cells.map(c=>({...c,reachable:reached(c.component)})),
-      approaches:r.approaches.map(a=>({room:rooms[i].id,id:a.id,
-        status:!entranceKnown?'unknown':a.components.some(reached)?'passed':'blocked'}))};
+      approaches:r.approaches.map(a=>{
+        const parent=a.parent&&r.approaches.find(other=>other.id===a.parent);
+        const evaluated=parent||a;
+        const status=approachStatus(evaluated,reached,entranceKnown);
+        const sides=evaluated.sides.map(side=>({...side,reachable:side.components.some(reached)}));
+        const reason=parent?'linked_to_working_item':(status==='passed'||status==='not_applicable')?null:
+          !entranceKnown?'missing_entrance':sides.every(side=>!side.clear)?'no_clear_working_probe':
+          sides.every(side=>!side.components.length)?'no_grid_connection':'required_side_not_reached';
+        return {room:rooms[i].id,id:a.id,status,kind:a.kind,parent:a.parent,reason,sides};
+      })};
   });
   return {entranceKnown,rooms:roomReports,items:roomReports.flatMap(r=>r.approaches)};
 }

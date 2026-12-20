@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {approachPolicy,approachStatus,probes}=require('./work-sides.cjs');
+const {collision}=require('./geometry-core.cjs');
+const bath={id:'a',groupId:'wash',type:'bath',x:0,y:0,w:1700,d:700,h:700,ang:0,mount:0};
+const screen={...bath,id:'s',type:'bathscr',w:800,d:8};
+assert.equal(approachPolicy(screen,[bath,screen]).parent,'a');
+assert.equal(approachPolicy(screen,[{...bath,groupId:'elsewhere'},screen]).kind,'all');
+assert(collision(bath,screen));
+const sides=[{components:[1]},{components:[]}];
+assert.equal(approachStatus({kind:'all',sides},c=>c===1),'blocked');
+assert.equal(approachStatus({kind:'any',sides},c=>c===1),'passed');
+assert.equal(approachStatus({kind:'all',sides},()=>true,false),'unknown');
+assert(probes(bath,2).every(p=>p[1]>350));
+assert(probes({...bath,ang:90},2).every(p=>p[0]<-350));

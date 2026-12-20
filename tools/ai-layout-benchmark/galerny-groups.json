@@ -207,5 +207,8 @@
         "vanity"
       ]
     }
-  }
+  },
+  "jointRooms": [
+    "R3"
+  ]
 }

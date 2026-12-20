@@ -2,6 +2,7 @@ const {reserveRoutes,respectsReservation}=require('./reservation.cjs');
 const {apartmentReport}=require('./routing.cjs');
 const {footprint,outsideArea,collision}=require('./geometry-core.cjs');
 const {operatingZones}=require('./opening-zones.cjs');
+const {jointLayout,penalty}=require('./joint-groups.cjs');
 const settings=require('./ergonomics-experimental.json');
 
 function arrangements(group, room, inventory, reserved, config) {
@@ -30,7 +31,7 @@ function arrangements(group, room, inventory, reserved, config) {
       const poses=[];
       for(const item of relative) {
         const original=inventory.get(item.id);
-        const moves=group.flexible?.includes(item.id)?[0,-step,step]:[0];
+        const moves=group.flexible?.includes(item.id)?[0,-step,step,-2*step,2*step]:[0];
         let found;
         for(const dx of moves) for(const dy of moves) {
           if(found)continue;
@@ -76,7 +77,9 @@ function solveGroups(scene, items, template, {config=settings,mode=0}={}) {
     const groups=template.groups.filter(g=>inventory.get(g.members[0]).room===room.id);
     const prepared=groups.map(group=>{
       if(group.members.some(id=>inventory.get(id).room!==room.id))throw Error('Cross-room group');
-      return {group,candidates:arrangements(group,room,inventory,envelopes,config)};
+      const search=template.jointRooms?.includes(room.id)?{...config,
+        group_grid_mm:config.joint_group_grid_mm,group_candidate_limit:config.joint_group_candidate_limit}:config;
+      return {group,candidates:arrangements(group,room,inventory,envelopes,search)};
     }).sort((a,b)=>{
       const preferred=template.priorityProfiles?.[mode]?.[room.id];
       if(preferred) {
@@ -87,6 +90,14 @@ function solveGroups(scene, items, template, {config=settings,mode=0}={}) {
       return a.candidates.length-b.candidates.length;
     });
     const fixed=items.filter(i=>i.room===room.id&&(i.fixed||i.locked));
+    if(template.jointRooms?.includes(room.id)) {
+      const joint=jointLayout(room,prepared,fixed,config);
+      if(joint){
+        selected.push(...joint.items);
+        alternatives.push(...joint.groups);
+        continue;
+      }
+    }
     let beam=[{items:fixed,groups:[],cost:0}];
     for(const {group,candidates} of prepared) {
       if(!candidates.length)problems.push({group:group.id,code:'no_group_candidate'});
@@ -102,7 +113,13 @@ function solveGroups(scene, items, template, {config=settings,mode=0}={}) {
       }
       // Keep several prior decisions. When a group fails, the search can retain
       // earlier alternatives and can report a partial plan without placeholder poses.
-      beam=next.sort((a,b)=>b.items.length-a.items.length||a.cost-b.cost).slice(0,config.group_beam_width);
+      const shortlist=next.sort((a,b)=>b.items.length-a.items.length||a.cost-b.cost).slice(0,config.group_route_shortlist);
+      for(const state of shortlist) {
+        if(state.accessPenalty!=null)continue;
+        state.accessPenalty=penalty(room,state.items,config);
+      }
+      beam=shortlist.sort((a,b)=>b.items.length-a.items.length||a.accessPenalty-b.accessPenalty||a.cost-b.cost)
+        .slice(0,config.group_beam_width);
     }
     selected.push(...beam[0].items);
     alternatives.push(...beam[0].groups);
@@ -119,7 +136,7 @@ function solveGroups(scene, items, template, {config=settings,mode=0}={}) {
   return {items:selected,unresolved,geometry,openings,groups:alternatives,problems,visited,
     engineering:"unknown",
     rooms:route.rooms.map(({room,status})=>({room,status})),access:route.items,
-    accepted:!unresolved.length&&!geometry.length&&!openings.length&&route.rooms.every(r=>r.status==='passed')&&route.items.every(r=>r.status==='passed')};
+    accepted:!unresolved.length&&!geometry.length&&!openings.length&&route.rooms.every(r=>r.status==='passed')&&route.items.every(r=>r.status==='passed'||r.status==='not_applicable')};
 }
 
 module.exports={solveGroups,arrangements};

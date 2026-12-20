@@ -1,5 +1,6 @@
 const config=require('./ergonomics-experimental.json');
 const {respectsReservation}=require('./reservation.cjs');
+const {approachStatus}=require('./work-sides.cjs');
 const {roomRoute}=require('./routing.cjs');
 const {footprint, outsideArea, collision} = require('./geometry-core.cjs');
 
@@ -57,9 +58,9 @@ function findPositions(room, item, placed = [], {limit = 8, zone = room.points, 
       if(++accessChecks>config.pose_access_checks)break;
       const marker=Symbol();
       const route=roomRoute(room,[...obstacles,{...candidate,id:marker}]);
-      const components=route.approaches.find(a=>a.id===marker)?.components||[];
+      const approach=route.approaches.find(a=>a.id===marker);
       const entrances=route.portals.flatMap(portal=>portal.components);
-      const status=!route.portals.length?'unknown':components.some(c=>entrances.includes(c))?'passed':'blocked';
+      const status=approach?approachStatus(approach,c=>entrances.includes(c),route.portals.length>0):'unknown';
       if(status==='blocked') continue;
       candidate.access=status;
     }
