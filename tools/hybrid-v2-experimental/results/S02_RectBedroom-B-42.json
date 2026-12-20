@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "id": "bed1",
+      "type": "bed2",
+      "room": "R1",
+      "groupId": "sleep",
+      "x": 3180,
+      "y": 2290,
+      "w": 1600,
+      "d": 2000,
+      "h": 500,
+      "ang": 90,
+      "mount": 0,
+      "sku": "SKU-BED-160"
+    },
+    {
+      "id": "ns1",
+      "type": "nstand",
+      "room": "R1",
+      "groupId": "sleep",
+      "x": 3980,
+      "y": 1235,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "ns2",
+      "type": "nstand",
+      "room": "R1",
+      "groupId": "sleep",
+      "x": 3980,
+      "y": 3345,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "ward1",
+      "type": "sliding",
+      "room": "R1",
+      "x": 920,
+      "y": 320,
+      "w": 1800,
+      "d": 600,
+      "h": 2400,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "dr1",
+      "type": "dresser",
+      "room": "R1",
+      "x": 2915,
+      "y": 245,
+      "w": 900,
+      "d": 450,
+      "h": 850,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "van1",
+      "type": "vanity",
+      "room": "R1",
+      "x": 245,
+      "y": 2465,
+      "w": 900,
+      "d": 450,
+      "h": 750,
+      "ang": 270,
+      "mount": 0
+    }
+  ],
+  "explanation": "S02_RectBedroom-B-42"
+}

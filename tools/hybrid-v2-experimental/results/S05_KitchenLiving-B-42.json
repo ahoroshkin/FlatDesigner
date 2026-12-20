@@ -1,0 +1,95 @@
+{
+  "items": [
+    {
+      "id": "fr1",
+      "type": "fridge",
+      "room": "R1",
+      "x": 375,
+      "y": 320,
+      "w": 600,
+      "d": 650,
+      "h": 2000,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "dt1",
+      "type": "dtable",
+      "room": "R1",
+      "groupId": "dn",
+      "x": 1680,
+      "y": 2100,
+      "w": 1200,
+      "d": 800,
+      "h": 750,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "ch1",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "dn",
+      "x": 1199,
+      "y": 2100,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "sofa1",
+      "type": "sofa",
+      "room": "R1",
+      "groupId": "lv",
+      "x": 4580,
+      "y": 470,
+      "w": 2000,
+      "d": 900,
+      "h": 850,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "cof1",
+      "type": "coffee",
+      "room": "R1",
+      "groupId": "lv",
+      "x": 4580,
+      "y": 1590,
+      "w": 900,
+      "d": 500,
+      "h": 450,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "tvst1",
+      "type": "tvst",
+      "room": "R1",
+      "groupId": "md",
+      "x": 5380,
+      "y": 2790,
+      "w": 1400,
+      "d": 400,
+      "h": 450,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "tv1",
+      "type": "tv",
+      "room": "R1",
+      "groupId": "md",
+      "x": 5540,
+      "y": 2790,
+      "w": 1200,
+      "d": 80,
+      "h": 700,
+      "ang": 90,
+      "mount": 900
+    }
+  ],
+  "explanation": "S05_KitchenLiving-B-42"
+}

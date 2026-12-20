@@ -1,0 +1,30 @@
+{
+  "name": "flatdesigner-hybrid-v2",
+  "version": "2.0.0",
+  "description": "Hybrid V2 Mathematical Interior Layout Solver, Unified Semantic Furniture Model, and 2.5D EDT Validator (ES Modules, Browser/WebWorker/Node.js)",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./semantics": "./src/semantics/catalog-adapter.mjs",
+    "./validator": "./src/validator/validator-v2.mjs",
+    "./solver": "./src/solver/hybrid-v2-solver.mjs",
+    "./worker": "./src/solver/solver.worker.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:semantics": "node --test tests/semantics-orientation.test.mjs",
+    "test:validator": "node --test tests/validator-v2.test.mjs",
+    "test:solver": "node --test tests/hybrid-solver.test.mjs",
+    "test:galerny": "node --test tests/galerny-adapter.test.mjs",
+    "test:benchmarks": "node --test tests/benchmarks-10.test.mjs",
+    "bench:current": "node benchmarks/compare-current.mjs",
+    "bench:manual": "node benchmarks/manual-audit.mjs",
+    "bench:galerny": "node benchmarks/run-galerny-38.mjs",
+    "bench:compare": "node benchmarks/compare-legacy-vs-v2.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}

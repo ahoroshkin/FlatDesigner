@@ -1,0 +1,81 @@
+{
+  "items": [
+    {
+      "id": "wc1",
+      "type": "wc",
+      "room": "R1",
+      "x": 210,
+      "y": 370,
+      "w": 380,
+      "d": 700,
+      "h": 800,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "wsh1",
+      "type": "wash",
+      "room": "R1",
+      "groupId": "lnd",
+      "x": 1850,
+      "y": 2280,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "dry1",
+      "type": "dryer",
+      "room": "R1",
+      "groupId": "lnd",
+      "x": 1850,
+      "y": 2280,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 90,
+      "mount": 860
+    },
+    {
+      "id": "bas1",
+      "type": "basin",
+      "room": "R1",
+      "x": 710,
+      "y": 245,
+      "w": 600,
+      "d": 450,
+      "h": 850,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "bath1",
+      "type": "bath",
+      "room": "R1",
+      "groupId": "bth",
+      "x": 1830,
+      "y": 1085,
+      "w": 1700,
+      "d": 700,
+      "h": 600,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "scr1",
+      "type": "bathscr",
+      "room": "R1",
+      "groupId": "bth",
+      "x": 1495,
+      "y": 711,
+      "w": 800,
+      "d": 8,
+      "h": 1400,
+      "ang": 90,
+      "mount": 600
+    }
+  ],
+  "explanation": "S07_CompactBathroom-B-42"
+}

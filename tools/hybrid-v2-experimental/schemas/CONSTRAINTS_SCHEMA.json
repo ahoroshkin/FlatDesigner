@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flatdesigner.local/schemas/CONSTRAINTS_SCHEMA.json",
+  "title": "FlatDesigner Compiled Knowledge v3.1 Bundle Schema",
+  "type": "object",
+  "required": [
+    "version",
+    "compiledRules",
+    "quarantinedRules",
+    "patterns"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "compiledRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ruleId",
+          "tier",
+          "mode"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "hard",
+              "soft_penalty",
+              "candidate_prior",
+              "soft_bonus",
+              "advisory_only"
+            ]
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "minMm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "idealMm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "maxMm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "weight": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "quarantinedRules": {
+      "type": "array"
+    },
+    "patterns": {
+      "type": "array"
+    }
+  }
+}

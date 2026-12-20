@@ -1,0 +1,2686 @@
+[
+  {
+    "scenario": "S01_EmptyRoom",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 7,
+    "peakRssKiB": 59216,
+    "placed": 0,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [],
+    "blocked": 0,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 0,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S01_EmptyRoom",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 11,
+    "peakRssKiB": 63328,
+    "placed": 0,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [],
+    "blocked": 0,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 0,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 0,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 0,
+      "passedApproaches": 0,
+      "notApplicableItems": 0,
+      "p10PassageMm": 700,
+      "storageVolumeM3": 0,
+      "temporaryOverlapsCount": 0,
+      "constructivelyAllowedCount": 0,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S02_RectBedroom",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 1143,
+    "peakRssKiB": 125744,
+    "placed": 4,
+    "missing": [
+      "ward1",
+      "van1"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "ns1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ns2",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "dr1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 4,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 4,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S02_RectBedroom",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 80,
+    "peakRssKiB": 77952,
+    "placed": 6,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [
+      {
+        "item": "van1",
+        "code": "door_approach_or_sweep"
+      }
+    ],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "ns1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "ns2",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ward1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "dr1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "van1",
+        "status": "passed",
+        "reason": null
+      }
+    ],
+    "blocked": 2,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 6,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 2.89575,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 6,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 1,
+      "passedApproaches": 5,
+      "notApplicableItems": 0,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 3.116,
+      "temporaryOverlapsCount": 5,
+      "constructivelyAllowedCount": 0,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S03_LShapedRoom",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 1747,
+    "peakRssKiB": 145872,
+    "placed": 6,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "sofa1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "cof1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "tvst1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "tv1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "desk1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ch1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 4,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 6,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0.252,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S03_LShapedRoom",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 151,
+    "peakRssKiB": 85328,
+    "placed": 6,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [
+      {
+        "item": "sofa1",
+        "blocking": "cof1",
+        "code": "operating_clearance"
+      }
+    ],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "tvst1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "tv1",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "sofa1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "cof1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "desk1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ch1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 4,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 6,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0.252,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 6,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 2,
+      "passedApproaches": 3,
+      "notApplicableItems": 1,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 0.252,
+      "temporaryOverlapsCount": 5,
+      "constructivelyAllowedCount": 2,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S04_AngledWalls",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 911,
+    "peakRssKiB": 126016,
+    "placed": 3,
+    "missing": [
+      "desk1",
+      "dr1"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "ward1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ch1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 3,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 3,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 2.304,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S04_AngledWalls",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 81,
+    "peakRssKiB": 82688,
+    "placed": 5,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "dr1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "ward1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "desk1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ch1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 5,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 5,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 2.304,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 5,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 5,
+      "passedApproaches": 0,
+      "notApplicableItems": 0,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 2.648,
+      "temporaryOverlapsCount": 4,
+      "constructivelyAllowedCount": 1,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S05_KitchenLiving",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 2687,
+    "peakRssKiB": 188752,
+    "placed": 5,
+    "missing": [
+      "hob1",
+      "fr1",
+      "cof1",
+      "tvst1",
+      "dt1",
+      "ch1"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "kbase",
+        "status": "blocked",
+        "reason": "no_grid_connection"
+      },
+      {
+        "id": "sink1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "dish1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "sofa1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "tv1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 3,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 5,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 1.224,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S05_KitchenLiving",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 127,
+    "peakRssKiB": 85952,
+    "placed": 7,
+    "missing": [
+      "kbase",
+      "sink1",
+      "dish1",
+      "hob1"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [
+      {
+        "item": "sofa1",
+        "blocking": "cof1",
+        "code": "operating_clearance"
+      }
+    ],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "fr1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "dt1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "ch1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "sofa1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "cof1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "tvst1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "tv1",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      }
+    ],
+    "blocked": 1,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 7,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0.252,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 7,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 1,
+      "passedApproaches": 5,
+      "notApplicableItems": 1,
+      "p10PassageMm": 630,
+      "storageVolumeM3": 0.252,
+      "temporaryOverlapsCount": 5,
+      "constructivelyAllowedCount": 2,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S06_DiningGroup4",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 1703,
+    "peakRssKiB": 142240,
+    "placed": 5,
+    "missing": [
+      "sb1"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "dt1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "c1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "c2",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "c3",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "c4",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 4,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 5,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S06_DiningGroup4",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 76,
+    "peakRssKiB": 81248,
+    "placed": 6,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "dt1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "c1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "c2",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "c3",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "c4",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "sb1",
+        "status": "passed",
+        "reason": null
+      }
+    ],
+    "blocked": 0,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 6,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 6,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 1,
+      "passedApproaches": 5,
+      "notApplicableItems": 0,
+      "p10PassageMm": 564,
+      "storageVolumeM3": 0.459,
+      "temporaryOverlapsCount": 8,
+      "constructivelyAllowedCount": 4,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S07_CompactBathroom",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 773,
+    "peakRssKiB": 116096,
+    "placed": 6,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "bath1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "scr1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "wc1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "bas1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "wsh1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "dry1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 3,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 6,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S07_CompactBathroom",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 36,
+    "peakRssKiB": 72720,
+    "placed": 6,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "wc1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "wsh1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "dry1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "bas1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "bath1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "scr1",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      }
+    ],
+    "blocked": 0,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 6,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 0,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 6,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 0,
+      "passedApproaches": 5,
+      "notApplicableItems": 1,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 0.23,
+      "temporaryOverlapsCount": 5,
+      "constructivelyAllowedCount": 2,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S08_RoomWithNiches",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 872,
+    "peakRssKiB": 103264,
+    "placed": 4,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "niche_ward",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "desk1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ch1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 4,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 4,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 1.6704,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S08_RoomWithNiches",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 90,
+    "peakRssKiB": 76080,
+    "placed": 4,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "niche_ward",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "desk1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ch1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 3,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 4,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 1.6704,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 4,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 1,
+      "blockedApproaches": 1,
+      "passedApproaches": 3,
+      "notApplicableItems": 0,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 1.67,
+      "temporaryOverlapsCount": 3,
+      "constructivelyAllowedCount": 1,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S09_MultiRoomApt",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 1727,
+    "peakRssKiB": 108896,
+    "placed": 11,
+    "missing": [
+      "ws1"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "HALL",
+        "status": "passed"
+      },
+      {
+        "room": "BED",
+        "status": "passed"
+      },
+      {
+        "room": "BATH",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "h1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "sh1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "ns1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "ns2",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "wd1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "bt1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "bs1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "wc1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "bn1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "dr1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 6,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 11,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 3.352,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S09_MultiRoomApt",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 167,
+    "peakRssKiB": 89648,
+    "placed": 12,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [
+      {
+        "item": "ws1",
+        "code": "door_approach_or_sweep"
+      },
+      {
+        "item": "dr1",
+        "code": "door_approach_or_sweep"
+      }
+    ],
+    "rooms": [
+      {
+        "room": "HALL",
+        "status": "passed"
+      },
+      {
+        "room": "BED",
+        "status": "passed"
+      },
+      {
+        "room": "BATH",
+        "status": "blocked"
+      }
+    ],
+    "access": [
+      {
+        "id": "h1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "sh1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "bed1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "ns1",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "ns2",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "wd1",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "wc1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "bn1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "bt1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "bs1",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "ws1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "dr1",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      }
+    ],
+    "blocked": 9,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 12,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 3.352,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 12,
+      "geometricViolations": 0,
+      "accessibleRooms": 3,
+      "totalRooms": 3,
+      "blockedApproaches": 0,
+      "passedApproaches": 11,
+      "notApplicableItems": 1,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 3.761,
+      "temporaryOverlapsCount": 18,
+      "constructivelyAllowedCount": 2,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S10_GalernyReal38",
+    "engine": "A",
+    "seed": null,
+    "elapsedMs": 8105,
+    "peakRssKiB": 203904,
+    "placed": 38,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      },
+      {
+        "room": "R2",
+        "status": "passed"
+      },
+      {
+        "room": "R3",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "i0",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "i1",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i2",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i7",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i8",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i3",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i4",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i5",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "i6",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i20",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i21",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i22",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i23",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i24",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i15",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i16",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i17",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i18",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i19",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i30",
+        "status": "not_applicable",
+        "reason": null
+      },
+      {
+        "id": "i9",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "i12",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i10",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i11",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i13",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i14",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i25",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i28",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i26",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i27",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i29",
+        "status": "blocked",
+        "reason": "no_grid_connection"
+      },
+      {
+        "id": "i31",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i36",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i37",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i32",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i33",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i34",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i35",
+        "status": "blocked",
+        "reason": "no_grid_connection"
+      }
+    ],
+    "blocked": 31,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 38,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 4.8675,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null
+  },
+  {
+    "scenario": "S10_GalernyReal38",
+    "engine": "B",
+    "seed": 42,
+    "elapsedMs": 348,
+    "peakRssKiB": 99168,
+    "placed": 36,
+    "missing": [
+      "i3",
+      "i4"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [
+      {
+        "item": "i5",
+        "blocking": "i0",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i5",
+        "blocking": "i2",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i19",
+        "blocking": "i18",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i25",
+        "blocking": "i28",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i13",
+        "blocking": "i14",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i14",
+        "blocking": "i20",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i14",
+        "blocking": "i22",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i29",
+        "code": "door_approach_or_sweep"
+      },
+      {
+        "item": "i31",
+        "code": "door_approach_or_sweep"
+      },
+      {
+        "item": "i32",
+        "blocking": "i35",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i35",
+        "blocking": "i32",
+        "code": "operating_clearance"
+      }
+    ],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "blocked"
+      },
+      {
+        "room": "R2",
+        "status": "blocked"
+      },
+      {
+        "room": "R3",
+        "status": "blocked"
+      }
+    ],
+    "access": [
+      {
+        "id": "i0",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i1",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i2",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i7",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i8",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i5",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i6",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i30",
+        "status": "not_applicable",
+        "reason": null
+      },
+      {
+        "id": "i15",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i16",
+        "status": "blocked",
+        "reason": "no_grid_connection"
+      },
+      {
+        "id": "i17",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i18",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i19",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i26",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i27",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i9",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i12",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i25",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i28",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i13",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i14",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i20",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i21",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i22",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i23",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i24",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i29",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i31",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i11",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i10",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i32",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i33",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i34",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i35",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i36",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i37",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 35,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 36,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 4.867500000000001,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 36,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 3,
+      "blockedApproaches": 29,
+      "passedApproaches": 0,
+      "notApplicableItems": 7,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 6.666,
+      "temporaryOverlapsCount": 49,
+      "constructivelyAllowedCount": 16,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S10_GalernyReal38",
+    "engine": "B",
+    "seed": 7,
+    "elapsedMs": 299,
+    "peakRssKiB": 92832,
+    "placed": 36,
+    "missing": [
+      "i3",
+      "i4"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [
+      {
+        "item": "i5",
+        "blocking": "i0",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i8",
+        "code": "door_approach_or_sweep"
+      },
+      {
+        "item": "i16",
+        "blocking": "i29",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i19",
+        "blocking": "i18",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i25",
+        "blocking": "i28",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i13",
+        "blocking": "i14",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i13",
+        "code": "door_approach_or_sweep"
+      },
+      {
+        "item": "i14",
+        "code": "door_approach_or_sweep"
+      },
+      {
+        "item": "i32",
+        "blocking": "i35",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i35",
+        "blocking": "i32",
+        "code": "operating_clearance"
+      }
+    ],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "blocked"
+      },
+      {
+        "room": "R2",
+        "status": "blocked"
+      },
+      {
+        "room": "R3",
+        "status": "blocked"
+      }
+    ],
+    "access": [
+      {
+        "id": "i0",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i1",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i2",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i7",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i8",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i5",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i6",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i30",
+        "status": "not_applicable",
+        "reason": null
+      },
+      {
+        "id": "i15",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i16",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i17",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i18",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i19",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i26",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i27",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i25",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i28",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i9",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i12",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i13",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i14",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i20",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i21",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i22",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i23",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i24",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i11",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i10",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i29",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i31",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i32",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i33",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i34",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i35",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i36",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i37",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      }
+    ],
+    "blocked": 35,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 36,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 4.867500000000001,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 36,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 3,
+      "blockedApproaches": 29,
+      "passedApproaches": 0,
+      "notApplicableItems": 7,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 6.666,
+      "temporaryOverlapsCount": 34,
+      "constructivelyAllowedCount": 18,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S10_GalernyReal38",
+    "engine": "B",
+    "seed": 99,
+    "elapsedMs": 291,
+    "peakRssKiB": 96352,
+    "placed": 36,
+    "missing": [
+      "i3",
+      "i4"
+    ],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [
+      {
+        "item": "i19",
+        "blocking": "i18",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i25",
+        "blocking": "i28",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i25",
+        "blocking": "i23",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i13",
+        "blocking": "i14",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i14",
+        "blocking": "i17",
+        "code": "operating_clearance"
+      },
+      {
+        "item": "i10",
+        "code": "door_approach_or_sweep"
+      },
+      {
+        "item": "i35",
+        "blocking": "i33",
+        "code": "operating_clearance"
+      }
+    ],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "blocked"
+      },
+      {
+        "room": "R2",
+        "status": "blocked"
+      },
+      {
+        "room": "R3",
+        "status": "blocked"
+      }
+    ],
+    "access": [
+      {
+        "id": "i0",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i1",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i2",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i7",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i8",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i5",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i6",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i30",
+        "status": "not_applicable",
+        "reason": null
+      },
+      {
+        "id": "i15",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i16",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i17",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i18",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i19",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i26",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i27",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i9",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i12",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i25",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i28",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i20",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i21",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i22",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i23",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i24",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i29",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i31",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i13",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i14",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i11",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i10",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i32",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i33",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i34",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i35",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i36",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i37",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      }
+    ],
+    "blocked": 35,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 36,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 4.867500000000001,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 36,
+      "geometricViolations": 0,
+      "accessibleRooms": 3,
+      "totalRooms": 3,
+      "blockedApproaches": 25,
+      "passedApproaches": 4,
+      "notApplicableItems": 7,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 6.666,
+      "temporaryOverlapsCount": 48,
+      "constructivelyAllowedCount": 18,
+      "unknownConditionsCount": 0
+    }
+  },
+  {
+    "scenario": "S10_GalernyReal38",
+    "engine": "C",
+    "seed": 42,
+    "elapsedMs": 704,
+    "peakRssKiB": 101344,
+    "placed": 38,
+    "missing": [],
+    "changedProtected": [],
+    "issues": [],
+    "openings": [],
+    "rooms": [
+      {
+        "room": "R1",
+        "status": "passed"
+      },
+      {
+        "room": "R2",
+        "status": "passed"
+      },
+      {
+        "room": "R3",
+        "status": "passed"
+      }
+    ],
+    "access": [
+      {
+        "id": "i0",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "i1",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i2",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i7",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i8",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "i3",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i4",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i5",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "i6",
+        "status": "passed",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i20",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i21",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i22",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i23",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i24",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i15",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i16",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i17",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i18",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i19",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i30",
+        "status": "not_applicable",
+        "reason": null
+      },
+      {
+        "id": "i9",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "id": "i12",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i10",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i11",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i13",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i14",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i25",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i28",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i26",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i27",
+        "status": "blocked",
+        "reason": "linked_to_working_item"
+      },
+      {
+        "id": "i29",
+        "status": "blocked",
+        "reason": "no_grid_connection"
+      },
+      {
+        "id": "i31",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i36",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i37",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i32",
+        "status": "blocked",
+        "reason": "required_side_not_reached"
+      },
+      {
+        "id": "i33",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i34",
+        "status": "blocked",
+        "reason": "no_clear_working_probe"
+      },
+      {
+        "id": "i35",
+        "status": "blocked",
+        "reason": "no_grid_connection"
+      }
+    ],
+    "blocked": 30,
+    "nominalPassageMm": 600,
+    "engineering": "unknown",
+    "furniture": {
+      "counts": {
+        "ready": 38,
+        "custom": 0,
+        "modular": 0,
+        "customer": 0
+      },
+      "changes": [],
+      "storageVolumeM3": 4.8675,
+      "usefulStorageM3": null,
+      "cost": null
+    },
+    "falsePositives": "unreviewed",
+    "usefulStorageM3": null,
+    "donor": {
+      "totalItems": 36,
+      "geometricViolations": 0,
+      "accessibleRooms": 1,
+      "totalRooms": 3,
+      "blockedApproaches": 29,
+      "passedApproaches": 0,
+      "notApplicableItems": 7,
+      "p10PassageMm": 560,
+      "storageVolumeM3": 6.666,
+      "temporaryOverlapsCount": 49,
+      "constructivelyAllowedCount": 16,
+      "unknownConditionsCount": 0
+    },
+    "acceptedGroups": [
+      "laundry"
+    ]
+  }
+]

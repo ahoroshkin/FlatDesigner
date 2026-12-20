@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flatdesigner.local/schemas/VALIDATION_RESULT_SCHEMA.json",
+  "title": "FlatDesigner Validator V2 Result (6 Categories)",
+  "type": "object",
+  "required": [
+    "summary",
+    "categories",
+    "roomReachability",
+    "itemAccessResults"
+  ],
+  "properties": {
+    "summary": {
+      "type": "object",
+      "required": [
+        "totalItems",
+        "geometricViolations",
+        "accessibleRooms",
+        "totalRooms",
+        "blockedApproaches",
+        "passedApproaches",
+        "notApplicableItems",
+        "p10PassageMm",
+        "storageVolumeM3",
+        "temporaryOverlapsCount",
+        "constructivelyAllowedCount",
+        "unknownConditionsCount"
+      ],
+      "properties": {
+        "totalItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "geometricViolations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accessibleRooms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "totalRooms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "blockedApproaches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passedApproaches": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "notApplicableItems": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "p10PassageMm": {
+          "type": "number",
+          "minimum": 0
+        },
+        "storageVolumeM3": {
+          "type": "number",
+          "minimum": 0
+        },
+        "temporaryOverlapsCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "constructivelyAllowedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknownConditionsCount": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "categories": {
+      "type": "object",
+      "required": [
+        "permanentPhysicalObstacles",
+        "temporaryObstacles",
+        "constructivelyAllowed",
+        "ergonomicConstraints",
+        "engineeringConstraints",
+        "unknownConditions"
+      ],
+      "properties": {
+        "permanentPhysicalObstacles": {
+          "type": "array"
+        },
+        "temporaryObstacles": {
+          "type": "array"
+        },
+        "constructivelyAllowed": {
+          "type": "array"
+        },
+        "ergonomicConstraints": {
+          "type": "array"
+        },
+        "engineeringConstraints": {
+          "type": "array"
+        },
+        "unknownConditions": {
+          "type": "array"
+        }
+      }
+    },
+    "roomReachability": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "itemAccessResults": {
+      "type": "array"
+    }
+  }
+}

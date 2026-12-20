@@ -1,0 +1,2468 @@
+{
+  "physical": [],
+  "manual": {
+    "count": 6,
+    "shared": {
+      "rooms": [
+        {
+          "room": "R1",
+          "status": "passed"
+        },
+        {
+          "room": "R2",
+          "status": "passed"
+        },
+        {
+          "room": "R3",
+          "status": "passed"
+        }
+      ],
+      "approaches": [
+        {
+          "id": "R2-22",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "R2-23",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "R2-24",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "R2-27",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "R2-28",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "R3-9",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        }
+      ]
+    },
+    "donor": {
+      "summary": {
+        "totalItems": 6,
+        "geometricViolations": 0,
+        "accessibleRooms": 3,
+        "totalRooms": 3,
+        "blockedApproaches": 1,
+        "passedApproaches": 4,
+        "notApplicableItems": 1,
+        "p10PassageMm": 700,
+        "storageVolumeM3": 1.674,
+        "temporaryOverlapsCount": 4,
+        "constructivelyAllowedCount": 0,
+        "unknownConditionsCount": 0
+      },
+      "categories": {
+        "permanentPhysicalObstacles": [
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "R2-28",
+            "type": "kblind266",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0.465,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "R2-27",
+                    "blockerType": "kmod"
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_BLOCKED_BY_PERMANENT_OBSTACLE",
+                    "blockerId": "R2-27"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "temporaryObstacles": [
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "R2-27",
+            "kindA": "opening",
+            "itemB": "R2-28",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "R2-27",
+            "kindA": "opening",
+            "itemB": "R2-28",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "R2-27",
+            "kindA": "working",
+            "itemB": "R2-28",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "R2-27",
+            "kindA": "working",
+            "itemB": "R2-28",
+            "kindB": "working"
+          }
+        ],
+        "constructivelyAllowed": [],
+        "ergonomicConstraints": [],
+        "engineeringConstraints": [
+          {
+            "code": "VENTILATION_BACK_GAP_TIGHT",
+            "itemId": "R2-22",
+            "type": "kpenfr",
+            "requiredMm": 50,
+            "measuredMm": 1
+          }
+        ],
+        "unknownConditions": []
+      },
+      "roomReachability": {
+        "R1": true,
+        "R2": true,
+        "R3": true
+      },
+      "itemAccessResults": [
+        {
+          "id": "R2-22",
+          "type": "kpenfr",
+          "status": "passed",
+          "requiredSides": 1,
+          "passedSides": 1,
+          "sides": [
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.919,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "id": "R2-23",
+          "type": "sofa",
+          "status": "passed",
+          "requiredSides": 1,
+          "passedSides": 1,
+          "sides": [
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.929,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "id": "R2-24",
+          "type": "tv",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "R2-27",
+          "type": "kmod",
+          "status": "passed",
+          "requiredSides": 1,
+          "passedSides": 1,
+          "sides": [
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.918,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "id": "R2-28",
+          "type": "kblind266",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0.465,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "R2-27",
+                  "blockerType": "kmod"
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_BLOCKED_BY_PERMANENT_OBSTACLE",
+                  "blockerId": "R2-27"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "R3-9",
+          "type": "bed2",
+          "status": "passed",
+          "requiredSides": 2,
+          "passedSides": 3,
+          "sides": [
+            {
+              "side": "left",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.938,
+              "failures": []
+            },
+            {
+              "side": "right",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.983,
+              "failures": []
+            },
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.938,
+              "failures": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "fixed38": {
+    "count": 38,
+    "shared": {
+      "rooms": [
+        {
+          "room": "R1",
+          "status": "passed"
+        },
+        {
+          "room": "R2",
+          "status": "passed"
+        },
+        {
+          "room": "R3",
+          "status": "passed"
+        }
+      ],
+      "approaches": [
+        {
+          "id": "i0",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "i1",
+          "status": "passed",
+          "reason": "linked_to_working_item"
+        },
+        {
+          "id": "i2",
+          "status": "passed",
+          "reason": "linked_to_working_item"
+        },
+        {
+          "id": "i7",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i8",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i3",
+          "status": "blocked",
+          "reason": "linked_to_working_item"
+        },
+        {
+          "id": "i4",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i5",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "i6",
+          "status": "passed",
+          "reason": "linked_to_working_item"
+        },
+        {
+          "id": "i20",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i21",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        },
+        {
+          "id": "i22",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        },
+        {
+          "id": "i23",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        },
+        {
+          "id": "i24",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        },
+        {
+          "id": "i15",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i16",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i17",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i18",
+          "status": "blocked",
+          "reason": "linked_to_working_item"
+        },
+        {
+          "id": "i19",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i30",
+          "status": "not_applicable",
+          "reason": null
+        },
+        {
+          "id": "i9",
+          "status": "passed",
+          "reason": null
+        },
+        {
+          "id": "i12",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i10",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        },
+        {
+          "id": "i11",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i13",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i14",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i25",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i28",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        },
+        {
+          "id": "i26",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i27",
+          "status": "blocked",
+          "reason": "linked_to_working_item"
+        },
+        {
+          "id": "i29",
+          "status": "blocked",
+          "reason": "no_grid_connection"
+        },
+        {
+          "id": "i31",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i36",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i37",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i32",
+          "status": "blocked",
+          "reason": "required_side_not_reached"
+        },
+        {
+          "id": "i33",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i34",
+          "status": "blocked",
+          "reason": "no_clear_working_probe"
+        },
+        {
+          "id": "i35",
+          "status": "blocked",
+          "reason": "no_grid_connection"
+        }
+      ]
+    },
+    "donor": {
+      "summary": {
+        "totalItems": 38,
+        "geometricViolations": 0,
+        "accessibleRooms": 3,
+        "totalRooms": 3,
+        "blockedApproaches": 26,
+        "passedApproaches": 4,
+        "notApplicableItems": 8,
+        "p10PassageMm": 630,
+        "storageVolumeM3": 6.666,
+        "temporaryOverlapsCount": 28,
+        "constructivelyAllowedCount": 18,
+        "unknownConditionsCount": 1
+      },
+      "categories": {
+        "permanentPhysicalObstacles": [
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i0",
+            "type": "bath",
+            "roomId": "R1",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0.742,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i1",
+                    "blockerType": "bmix"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i5",
+                    "blockerType": "basin"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i6",
+                    "blockerType": "mirrcab"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i7",
+            "type": "washcol",
+            "roomId": "R1",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.333,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.333
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_SWING_INTO_WALL",
+                    "insideRatio": 0.333
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i4",
+            "type": "wc",
+            "roomId": "R1",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i20",
+            "type": "dtable",
+            "roomId": "R2",
+            "requiredSides": 2,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              },
+              {
+                "side": "back",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              },
+              {
+                "side": "left",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i9",
+                    "blockerType": "hall"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i10",
+                    "blockerType": "shoes"
+                  }
+                ]
+              },
+              {
+                "side": "right",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i15",
+                    "blockerType": "sink"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i16",
+                    "blockerType": "dish"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i19",
+                    "blockerType": "kmodw"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i21",
+            "type": "chair",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "back",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i22",
+            "type": "chair",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "back",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i23",
+            "type": "chair",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "back",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i24",
+            "type": "chair",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "back",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i15",
+            "type": "sink",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.571,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.571
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i16",
+            "type": "dish",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.571,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.571
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_SWING_INTO_WALL",
+                    "insideRatio": 0.571
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i17",
+            "type": "hob",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.625,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.625
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i19",
+            "type": "kmodw",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_SWING_INTO_WALL",
+                    "insideRatio": 0.571
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i12",
+            "type": "mirrfull",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.827,
+                "reachRatio": 0.5,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.827
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i10",
+            "type": "shoes",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i20",
+                    "blockerType": "dtable"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i22",
+                    "blockerType": "chair"
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_BLOCKED_BY_PERMANENT_OBSTACLE",
+                    "blockerId": "i20"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i11",
+            "type": "banq",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i12",
+                    "blockerType": "mirrfull"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i10",
+                    "blockerType": "shoes"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i13",
+            "type": "kpenfr",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.571,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.571
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_SWING_INTO_WALL",
+                    "insideRatio": 0.571
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i14",
+            "type": "kpenov",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.571,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.571
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_SWING_INTO_WALL",
+                    "insideRatio": 0.571
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i25",
+            "type": "sofa",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.727,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.727
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i28",
+            "type": "coffee",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              },
+              {
+                "side": "back",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i25",
+                    "blockerType": "sofa"
+                  }
+                ]
+              },
+              {
+                "side": "left",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              },
+              {
+                "side": "right",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i26",
+            "type": "tvst",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.853,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.853
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i27",
+                    "blockerType": "tv"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i36",
+                    "blockerType": "vanity"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i29",
+            "type": "armchair",
+            "roomId": "R2",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i25",
+                    "blockerType": "sofa"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i36",
+            "type": "vanity",
+            "roomId": "R3",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.846,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.846
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i26",
+                    "blockerType": "tvst"
+                  },
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i27",
+                    "blockerType": "tv"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i37",
+            "type": "pouf",
+            "roomId": "R3",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                    "blockerId": "i32",
+                    "blockerType": "bed2"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i32",
+            "type": "bed2",
+            "roomId": "R3",
+            "requiredSides": 2,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "left",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              },
+              {
+                "side": "right",
+                "passed": false,
+                "insideRatio": 1,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                    "reachRatio": 0,
+                    "centerCells": 0
+                  }
+                ]
+              },
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.636,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.636
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i33",
+            "type": "nstand",
+            "roomId": "R3",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.636,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.636
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_SWING_INTO_WALL",
+                    "insideRatio": 0.875
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "code": "BLOCKED_ITEM_ACCESS",
+            "itemId": "i34",
+            "type": "nstand",
+            "roomId": "R3",
+            "requiredSides": 1,
+            "passedSides": 0,
+            "sides": [
+              {
+                "side": "front",
+                "passed": false,
+                "insideRatio": 0.636,
+                "reachRatio": 0,
+                "failures": [
+                  {
+                    "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                    "insideRatio": 0.636
+                  },
+                  {
+                    "side": "front",
+                    "reason": "OPENING_SWING_INTO_WALL",
+                    "insideRatio": 0.875
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "temporaryObstacles": [
+          {
+            "code": "MOVABLE_OBJECT_IN_OPENING_SWING",
+            "itemId": "i10",
+            "blockingItemId": "i22",
+            "side": "front"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i0",
+            "kindA": "working",
+            "itemB": "i5",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i0",
+            "kindA": "working",
+            "itemB": "i6",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i0",
+            "kindA": "working",
+            "itemB": "i6",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i5",
+            "kindA": "working",
+            "itemB": "i6",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i5",
+            "kindA": "working",
+            "itemB": "i6",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i22",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i22",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i24",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i24",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i10",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i10",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i21",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i21",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i23",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i20",
+            "kindA": "working",
+            "itemB": "i23",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i22",
+            "kindA": "opening",
+            "itemB": "i10",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i22",
+            "kindA": "opening",
+            "itemB": "i10",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i22",
+            "kindA": "working",
+            "itemB": "i10",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i22",
+            "kindA": "working",
+            "itemB": "i10",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i15",
+            "kindA": "working",
+            "itemB": "i19",
+            "kindB": "opening"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i15",
+            "kindA": "working",
+            "itemB": "i19",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i12",
+            "kindA": "working",
+            "itemB": "i11",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i10",
+            "kindA": "opening",
+            "itemB": "i11",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i10",
+            "kindA": "working",
+            "itemB": "i11",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i28",
+            "kindA": "working",
+            "itemB": "i29",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i26",
+            "kindA": "working",
+            "itemB": "i36",
+            "kindB": "working"
+          },
+          {
+            "code": "NON_SIMULTANEOUS_TEMPORARY_ZONE_OVERLAP",
+            "itemA": "i26",
+            "kindA": "working",
+            "itemB": "i32",
+            "kindB": "working"
+          }
+        ],
+        "constructivelyAllowed": [
+          {
+            "itemA": "i0",
+            "itemB": "i1",
+            "basis": "Z_SEPARATED",
+            "reason": "bath [0..600mm] and bmix [750..2000mm] do not overlap vertically"
+          },
+          {
+            "itemA": "i0",
+            "itemB": "i2",
+            "basis": "Z_SEPARATED",
+            "reason": "bath [0..600mm] and bathscr [600..2000mm] do not overlap vertically"
+          },
+          {
+            "itemA": "i8",
+            "itemB": "i5",
+            "basis": "Z_SEPARATED",
+            "reason": "towel [1000..1800mm] and basin [0..850mm] do not overlap vertically"
+          },
+          {
+            "itemA": "i5",
+            "itemB": "i6",
+            "basis": "Z_SEPARATED",
+            "reason": "basin [0..850mm] and mirrcab [1100..1800mm] do not overlap vertically"
+          },
+          {
+            "itemA": "i20",
+            "itemB": "i21",
+            "basis": "SEAT_TUCKED_UNDER_SURFACE",
+            "reason": "Seat height fits cleanly below tabletop underside (dtable / chair)"
+          },
+          {
+            "itemA": "i20",
+            "itemB": "i22",
+            "basis": "SEAT_TUCKED_UNDER_SURFACE",
+            "reason": "Seat height fits cleanly below tabletop underside (dtable / chair)"
+          },
+          {
+            "itemA": "i20",
+            "itemB": "i23",
+            "basis": "SEAT_TUCKED_UNDER_SURFACE",
+            "reason": "Seat height fits cleanly below tabletop underside (dtable / chair)"
+          },
+          {
+            "itemA": "i20",
+            "itemB": "i24",
+            "basis": "SEAT_TUCKED_UNDER_SURFACE",
+            "reason": "Seat height fits cleanly below tabletop underside (dtable / chair)"
+          },
+          {
+            "itemA": "i15",
+            "itemB": "i19",
+            "basis": "Z_SEPARATED",
+            "reason": "sink [0..850mm] and kmodw [1400..2120mm] do not overlap vertically"
+          },
+          {
+            "itemA": "i17",
+            "itemB": "i18",
+            "basis": "Z_SEPARATED",
+            "reason": "hob [0..850mm] and hoodtel [1550..1800mm] do not overlap vertically"
+          },
+          {
+            "itemA": "i30",
+            "itemB": "i12",
+            "basis": "Z_SEPARATED",
+            "reason": "rug [0..10mm] and mirrfull [100..1900mm] do not overlap vertically"
+          },
+          {
+            "itemA": "i30",
+            "itemB": "i11",
+            "basis": "FLOOR_SURFACE_LAYER",
+            "reason": "Flat floor covering/heating layer"
+          },
+          {
+            "itemA": "i30",
+            "itemB": "i25",
+            "basis": "FLOOR_SURFACE_LAYER",
+            "reason": "Flat floor covering/heating layer"
+          },
+          {
+            "itemA": "i30",
+            "itemB": "i28",
+            "basis": "FLOOR_SURFACE_LAYER",
+            "reason": "Flat floor covering/heating layer"
+          },
+          {
+            "itemA": "i30",
+            "itemB": "i26",
+            "basis": "FLOOR_SURFACE_LAYER",
+            "reason": "Flat floor covering/heating layer"
+          },
+          {
+            "itemA": "i30",
+            "itemB": "i29",
+            "basis": "FLOOR_SURFACE_LAYER",
+            "reason": "Flat floor covering/heating layer"
+          },
+          {
+            "itemA": "i30",
+            "itemB": "i31",
+            "basis": "FLOOR_SURFACE_LAYER",
+            "reason": "Flat floor covering/heating layer"
+          },
+          {
+            "itemA": "i26",
+            "itemB": "i27",
+            "basis": "Z_SEPARATED",
+            "reason": "tvst [0..450mm] and tv [900..1600mm] do not overlap vertically"
+          }
+        ],
+        "ergonomicConstraints": [],
+        "engineeringConstraints": [],
+        "unknownConditions": [
+          {
+            "code": "UNVERIFIED_RIM_SUPPORT",
+            "itemId": "i2",
+            "message": "No matching bath rim supports the glass screen."
+          }
+        ]
+      },
+      "roomReachability": {
+        "R1": true,
+        "R2": true,
+        "R3": true
+      },
+      "itemAccessResults": [
+        {
+          "id": "i0",
+          "type": "bath",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0.742,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i1",
+                  "blockerType": "bmix"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i5",
+                  "blockerType": "basin"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i6",
+                  "blockerType": "mirrcab"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i1",
+          "type": "bmix",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i2",
+          "type": "bathscr",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i7",
+          "type": "washcol",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.333,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.333
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_SWING_INTO_WALL",
+                  "insideRatio": 0.333
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i8",
+          "type": "towel",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i3",
+          "type": "inst",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i4",
+          "type": "wc",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i5",
+          "type": "basin",
+          "status": "passed",
+          "requiredSides": 1,
+          "passedSides": 1,
+          "sides": [
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.937,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "id": "i6",
+          "type": "mirrcab",
+          "status": "passed",
+          "requiredSides": 1,
+          "passedSides": 1,
+          "sides": [
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.924,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "id": "i20",
+          "type": "dtable",
+          "status": "blocked",
+          "requiredSides": 2,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            },
+            {
+              "side": "back",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            },
+            {
+              "side": "left",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i9",
+                  "blockerType": "hall"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i10",
+                  "blockerType": "shoes"
+                }
+              ]
+            },
+            {
+              "side": "right",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i15",
+                  "blockerType": "sink"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i16",
+                  "blockerType": "dish"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i19",
+                  "blockerType": "kmodw"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i21",
+          "type": "chair",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "back",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i22",
+          "type": "chair",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "back",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i23",
+          "type": "chair",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "back",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i24",
+          "type": "chair",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "back",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i15",
+          "type": "sink",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.571,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.571
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i16",
+          "type": "dish",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.571,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.571
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_SWING_INTO_WALL",
+                  "insideRatio": 0.571
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i17",
+          "type": "hob",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.625,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.625
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i18",
+          "type": "hoodtel",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i19",
+          "type": "kmodw",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_SWING_INTO_WALL",
+                  "insideRatio": 0.571
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i30",
+          "type": "rug",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i9",
+          "type": "hall",
+          "status": "passed",
+          "requiredSides": 1,
+          "passedSides": 1,
+          "sides": [
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.938,
+              "failures": []
+            }
+          ]
+        },
+        {
+          "id": "i12",
+          "type": "mirrfull",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.827,
+              "reachRatio": 0.5,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.827
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i10",
+          "type": "shoes",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i20",
+                  "blockerType": "dtable"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i22",
+                  "blockerType": "chair"
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_BLOCKED_BY_PERMANENT_OBSTACLE",
+                  "blockerId": "i20"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i11",
+          "type": "banq",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i12",
+                  "blockerType": "mirrfull"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i10",
+                  "blockerType": "shoes"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i13",
+          "type": "kpenfr",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.571,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.571
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_SWING_INTO_WALL",
+                  "insideRatio": 0.571
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i14",
+          "type": "kpenov",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.571,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.571
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_SWING_INTO_WALL",
+                  "insideRatio": 0.571
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i25",
+          "type": "sofa",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.727,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.727
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i28",
+          "type": "coffee",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            },
+            {
+              "side": "back",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i25",
+                  "blockerType": "sofa"
+                }
+              ]
+            },
+            {
+              "side": "left",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            },
+            {
+              "side": "right",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i26",
+          "type": "tvst",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.853,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.853
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i27",
+                  "blockerType": "tv"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i36",
+                  "blockerType": "vanity"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i27",
+          "type": "tv",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i29",
+          "type": "armchair",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i25",
+                  "blockerType": "sofa"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i31",
+          "type": "floorlamp",
+          "status": "not_applicable",
+          "sides": []
+        },
+        {
+          "id": "i36",
+          "type": "vanity",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.846,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.846
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i26",
+                  "blockerType": "tvst"
+                },
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i27",
+                  "blockerType": "tv"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i37",
+          "type": "pouf",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "PERMANENT_OBSTACLE_IN_WORKING_ZONE",
+                  "blockerId": "i32",
+                  "blockerType": "bed2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i32",
+          "type": "bed2",
+          "status": "blocked",
+          "requiredSides": 2,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "left",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            },
+            {
+              "side": "right",
+              "passed": false,
+              "insideRatio": 1,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_UNREACHABLE_FROM_ENTRY",
+                  "reachRatio": 0,
+                  "centerCells": 0
+                }
+              ]
+            },
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.636,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.636
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i33",
+          "type": "nstand",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.636,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.636
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_SWING_INTO_WALL",
+                  "insideRatio": 0.875
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i34",
+          "type": "nstand",
+          "status": "blocked",
+          "requiredSides": 1,
+          "passedSides": 0,
+          "sides": [
+            {
+              "side": "front",
+              "passed": false,
+              "insideRatio": 0.636,
+              "reachRatio": 0,
+              "failures": [
+                {
+                  "reason": "WORKING_ZONE_OUTSIDE_ROOM_OR_FACING_WALL",
+                  "insideRatio": 0.636
+                },
+                {
+                  "side": "front",
+                  "reason": "OPENING_SWING_INTO_WALL",
+                  "insideRatio": 0.875
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "i35",
+          "type": "sliding",
+          "status": "passed",
+          "requiredSides": 1,
+          "passedSides": 1,
+          "sides": [
+            {
+              "side": "front",
+              "passed": true,
+              "insideRatio": 1,
+              "reachRatio": 0.929,
+              "failures": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "engineering": "unknown: no verified connections",
+  "falsePositives": "require case-by-case review"
+}

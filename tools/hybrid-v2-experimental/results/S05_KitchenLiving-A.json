@@ -1,0 +1,70 @@
+{
+  "items": [
+    {
+      "id": "kbase",
+      "type": "kmod",
+      "room": "R1",
+      "groupId": "kbase",
+      "x": 1275,
+      "y": 975,
+      "w": 2400,
+      "d": 600,
+      "h": 850,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "sink1",
+      "type": "sink",
+      "room": "R1",
+      "groupId": "sink1",
+      "x": 375,
+      "y": 375,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "dish1",
+      "type": "dish",
+      "room": "R1",
+      "groupId": "dish1",
+      "x": 975,
+      "y": 225,
+      "w": 450,
+      "d": 600,
+      "h": 850,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "sofa1",
+      "type": "sofa",
+      "room": "R1",
+      "groupId": "sofa1",
+      "x": 1125,
+      "y": 2325,
+      "w": 2000,
+      "d": 900,
+      "h": 850,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "tv1",
+      "type": "tv",
+      "room": "R1",
+      "groupId": "tv1",
+      "x": 675,
+      "y": 75,
+      "w": 1200,
+      "d": 80,
+      "h": 700,
+      "ang": 0,
+      "mount": 900
+    }
+  ],
+  "explanation": "S05_KitchenLiving-A"
+}

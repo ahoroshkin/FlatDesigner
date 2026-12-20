@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "bed1",
+      "type": "bed2",
+      "room": "R1",
+      "groupId": "bed1",
+      "x": 1425,
+      "y": 1125,
+      "w": 1600,
+      "d": 2000,
+      "h": 500,
+      "ang": 0,
+      "mount": 0,
+      "sku": "SKU-BED-160"
+    },
+    {
+      "id": "ns1",
+      "type": "nstand",
+      "room": "R1",
+      "groupId": "ns1",
+      "x": 225,
+      "y": 225,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "ns2",
+      "type": "nstand",
+      "room": "R1",
+      "groupId": "ns2",
+      "x": 225,
+      "y": 975,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "dr1",
+      "type": "dresser",
+      "room": "R1",
+      "groupId": "dr1",
+      "x": 225,
+      "y": 1875,
+      "w": 900,
+      "d": 450,
+      "h": 850,
+      "ang": 90,
+      "mount": 0
+    }
+  ],
+  "explanation": "S02_RectBedroom-A"
+}

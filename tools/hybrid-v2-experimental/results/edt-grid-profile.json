@@ -1,0 +1,11 @@
+{
+  "cells": 12000,
+  "blockedCells": 555,
+  "stepMm": 35,
+  "maxErrorMm": 0,
+  "edtMs": 2.6667500000000004,
+  "directMs": 23.506,
+  "node": "v24.21.0",
+  "platform": "darwin",
+  "arch": "arm64"
+}

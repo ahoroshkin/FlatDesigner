@@ -1,0 +1,83 @@
+{
+  "items": [
+    {
+      "id": "sofa1",
+      "type": "sofa",
+      "room": "R1",
+      "groupId": "sofa1",
+      "x": 1425,
+      "y": 1125,
+      "w": 2000,
+      "d": 900,
+      "h": 850,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "cof1",
+      "type": "coffee",
+      "room": "R1",
+      "groupId": "cof1",
+      "x": 525,
+      "y": 375,
+      "w": 900,
+      "d": 500,
+      "h": 450,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "tvst1",
+      "type": "tvst",
+      "room": "R1",
+      "groupId": "tvst1",
+      "x": 225,
+      "y": 1425,
+      "w": 1400,
+      "d": 400,
+      "h": 450,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "tv1",
+      "type": "tv",
+      "room": "R1",
+      "groupId": "tv1",
+      "x": 675,
+      "y": 75,
+      "w": 1200,
+      "d": 80,
+      "h": 700,
+      "ang": 0,
+      "mount": 900
+    },
+    {
+      "id": "desk1",
+      "type": "desk",
+      "room": "R1",
+      "groupId": "desk1",
+      "x": 1575,
+      "y": 375,
+      "w": 1200,
+      "d": 600,
+      "h": 750,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "ch1",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "ch1",
+      "x": 1425,
+      "y": 225,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    }
+  ],
+  "explanation": "S03_LShapedRoom-A"
+}

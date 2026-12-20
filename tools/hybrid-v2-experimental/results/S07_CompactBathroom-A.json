@@ -1,0 +1,83 @@
+{
+  "items": [
+    {
+      "id": "bath1",
+      "type": "bath",
+      "room": "R1",
+      "groupId": "bath1",
+      "x": 975,
+      "y": 375,
+      "w": 1700,
+      "d": 700,
+      "h": 600,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "scr1",
+      "type": "bathscr",
+      "room": "R1",
+      "groupId": "scr1",
+      "x": 525,
+      "y": 75,
+      "w": 800,
+      "d": 8,
+      "h": 1400,
+      "ang": 0,
+      "mount": 600
+    },
+    {
+      "id": "wc1",
+      "type": "wc",
+      "room": "R1",
+      "groupId": "wc1",
+      "x": 375,
+      "y": 975,
+      "w": 380,
+      "d": 700,
+      "h": 800,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "bas1",
+      "type": "basin",
+      "room": "R1",
+      "groupId": "bas1",
+      "x": 975,
+      "y": 1125,
+      "w": 600,
+      "d": 450,
+      "h": 850,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "wsh1",
+      "type": "wash",
+      "room": "R1",
+      "groupId": "wsh1",
+      "x": 375,
+      "y": 1575,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "dry1",
+      "type": "dryer",
+      "room": "R1",
+      "groupId": "dry1",
+      "x": 375,
+      "y": 525,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 0,
+      "mount": 860
+    }
+  ],
+  "explanation": "S07_CompactBathroom-A"
+}

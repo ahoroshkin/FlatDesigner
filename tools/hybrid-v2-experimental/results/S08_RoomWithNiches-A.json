@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "id": "bed1",
+      "type": "bed2",
+      "room": "R1",
+      "groupId": "bed1",
+      "x": 1875,
+      "y": 1425,
+      "w": 1500,
+      "d": 2000,
+      "h": 500,
+      "ang": 270,
+      "mount": 0,
+      "sku": "CAT-BED-150x200"
+    },
+    {
+      "id": "niche_ward",
+      "type": "sliding",
+      "room": "R1",
+      "groupId": "niche_ward",
+      "x": 375,
+      "y": 1275,
+      "w": 1200,
+      "d": 580,
+      "h": 2400,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "desk1",
+      "type": "desk",
+      "room": "R1",
+      "groupId": "desk1",
+      "x": 1725,
+      "y": 375,
+      "w": 1100,
+      "d": 550,
+      "h": 750,
+      "ang": 0,
+      "mount": 0,
+      "sku": "CAT-DSK-110x55"
+    },
+    {
+      "id": "ch1",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "ch1",
+      "x": 1425,
+      "y": 225,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0,
+      "sku": "CAT-CHR-44"
+    }
+  ],
+  "explanation": "S08_RoomWithNiches-A"
+}

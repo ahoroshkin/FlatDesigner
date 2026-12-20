@@ -1,0 +1,82 @@
+{
+  "items": [
+    {
+      "id": "dt1",
+      "type": "dtable",
+      "room": "R1",
+      "groupId": "dining",
+      "x": 1140,
+      "y": 1700,
+      "w": 1300,
+      "d": 800,
+      "h": 750,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "c1",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "dining",
+      "x": 802,
+      "y": 1219,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "c2",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "dining",
+      "x": 1478,
+      "y": 1219,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "c3",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "dining",
+      "x": 802,
+      "y": 2181,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 180,
+      "mount": 0
+    },
+    {
+      "id": "c4",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "dining",
+      "x": 1478,
+      "y": 2181,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 180,
+      "mount": 0
+    },
+    {
+      "id": "sb1",
+      "type": "dresser",
+      "room": "R1",
+      "x": 3555,
+      "y": 2780,
+      "w": 1200,
+      "d": 450,
+      "h": 850,
+      "ang": 90,
+      "mount": 0
+    }
+  ],
+  "explanation": "S06_DiningGroup4-B-42"
+}

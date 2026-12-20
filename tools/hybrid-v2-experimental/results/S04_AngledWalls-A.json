@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "bed1",
+      "type": "bed2",
+      "room": "R1",
+      "groupId": "bed1",
+      "x": 1425,
+      "y": 1575,
+      "w": 1600,
+      "d": 2000,
+      "h": 500,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "ward1",
+      "type": "sliding",
+      "room": "R1",
+      "groupId": "ward1",
+      "x": 1425,
+      "y": 375,
+      "w": 1600,
+      "d": 600,
+      "h": 2400,
+      "ang": 180,
+      "mount": 0
+    },
+    {
+      "id": "ch1",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "ch1",
+      "x": 225,
+      "y": 225,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    }
+  ],
+  "explanation": "S04_AngledWalls-A"
+}

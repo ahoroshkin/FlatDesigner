@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flatdesigner.local/schemas/SEMANTIC_ITEM_SCHEMA.json",
+  "title": "FlatDesigner Canonical SemanticItem (mm)",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "roomId",
+    "x",
+    "y",
+    "w",
+    "d",
+    "h",
+    "zMin",
+    "zMax",
+    "angleDeg",
+    "facadeStatus",
+    "mountType",
+    "doorType",
+    "requiredAccessibleSides",
+    "workingZones",
+    "openingZones"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "sku": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "type": {
+      "type": "string"
+    },
+    "nameRu": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "roomId": {
+      "type": "string"
+    },
+    "groupId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parentId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "x": {
+      "type": "number"
+    },
+    "y": {
+      "type": "number"
+    },
+    "w": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "d": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "h": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "zMin": {
+      "type": "number",
+      "minimum": 0
+    },
+    "zMax": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "angleDeg": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 360
+    },
+    "mirroredX": {
+      "type": "boolean"
+    },
+    "facadeStatus": {
+      "type": "string",
+      "enum": [
+        "verified",
+        "symmetric",
+        "unknown"
+      ]
+    },
+    "mountType": {
+      "type": "string",
+      "enum": [
+        "floor",
+        "built_in",
+        "rim_mounted",
+        "wall_mounted",
+        "ceiling_mounted"
+      ]
+    },
+    "doorType": {
+      "type": "string",
+      "enum": [
+        "none",
+        "sliding",
+        "hinged_swing",
+        "drawer_pull",
+        "pull_chair"
+      ]
+    },
+    "movable": {
+      "type": "boolean"
+    },
+    "isStorage": {
+      "type": "boolean"
+    },
+    "workingSides": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "front",
+          "back",
+          "left",
+          "right"
+        ]
+      }
+    },
+    "alternativeWorkingSides": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "front",
+          "back",
+          "left",
+          "right"
+        ]
+      }
+    },
+    "requiredAccessibleSides": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "workingZones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "side",
+          "depthMm",
+          "widthRatio",
+          "zMin",
+          "zMax"
+        ],
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "left",
+              "right"
+            ]
+          },
+          "depthMm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "widthRatio": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1.2
+          },
+          "offsetMm": {
+            "type": "number"
+          },
+          "zMin": {
+            "type": "number"
+          },
+          "zMax": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "openingZones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "side",
+          "depthMm",
+          "widthRatio",
+          "zMin",
+          "zMax"
+        ],
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "front",
+              "back",
+              "left",
+              "right"
+            ]
+          },
+          "depthMm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "widthRatio": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1.2
+          },
+          "zMin": {
+            "type": "number"
+          },
+          "zMax": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "sizingPolicy": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "catalog_fixed",
+            "modular",
+            "parametric",
+            "custom_polygon"
+          ]
+        },
+        "wMin": {
+          "type": "number"
+        },
+        "wMax": {
+          "type": "number"
+        },
+        "dMin": {
+          "type": "number"
+        },
+        "dMax": {
+          "type": "number"
+        },
+        "stepMm": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

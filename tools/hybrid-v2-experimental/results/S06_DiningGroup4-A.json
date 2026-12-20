@@ -1,0 +1,70 @@
+{
+  "items": [
+    {
+      "id": "dt1",
+      "type": "dtable",
+      "room": "R1",
+      "groupId": "dt1",
+      "x": 675,
+      "y": 525,
+      "w": 1300,
+      "d": 800,
+      "h": 750,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "c1",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "c1",
+      "x": 225,
+      "y": 225,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "c2",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "c2",
+      "x": 525,
+      "y": 675,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "c3",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "c3",
+      "x": 975,
+      "y": 225,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "c4",
+      "type": "chair",
+      "room": "R1",
+      "groupId": "c4",
+      "x": 975,
+      "y": 675,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0
+    }
+  ],
+  "explanation": "S06_DiningGroup4-A"
+}
