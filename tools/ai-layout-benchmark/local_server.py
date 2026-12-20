@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from benchmark import LIMITS, OUT, ROOT
 from function_loop import run, dispatch
+from knowledge import load_knowledge, scene_context
 
 PORT = 8764
 HOST = f"127.0.0.1:{PORT}"
@@ -89,7 +90,12 @@ class Handler(BaseHTTPRequestHandler):
                 return {}
             return json.loads(pathlib.Path(proc.stdout.strip()).read_text())["response"]
         wishes=data["wishes"]+" Спланируй все переданные комнаты.  Используй place_inventory с отдельными полями room, type, id у каждого предмета. Сначала размести ключевые функциональные группы. Не удаляй предметы ради снижения числа замечаний. Доступные помещения (ID): "+str([r["id"] for r in scene["rooms"]])+". Коды каталога: "+str([i["t"] for i in scene["catalog"]])
-        items=run(send,scene,wishes,turns=4,seconds=180)
+        archive=os.environ.get("FLATDESIGNER_KNOWLEDGE_ARCHIVE")
+        semantic=()
+        if archive:
+            semantic=scene_context(load_knowledge(pathlib.Path(archive)),scene,data.get("jurisdiction"))
+            stages.append(f"Отобрано рекомендаций: {len(semantic)}")
+        items=run(send,scene,wishes,turns=4,seconds=180,semantic_rules=semantic)
         stages.append("Локальное исправление и проверка")
         items=dispatch(scene,items,[{"action":"repair","room":r["id"]} for r in scene["rooms"]])["items"]
         rooms=[r["id"] for r in scene["rooms"]]

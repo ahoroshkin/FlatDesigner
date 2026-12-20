@@ -1,9 +1,15 @@
 """Read-only professional knowledge adapter. The archive is data, never code."""
 import json
+import re
 from zipfile import ZipFile
 
 MAX_MEMBER = 4_000_000
 UNKNOWN = "unknown"
+# Exact rule ID and unconditional marker reviewed against v2. This only
+# reports facts from the independent geometry checker.
+PHYSICAL_CHECKS = {"GEN_COLLISION_001": ("partial", lambda facts:
+    UNKNOWN if facts.get("collision_count") is None else
+    "failed" if facts["collision_count"] else UNKNOWN)}
 
 
 def read_json(archive, name):
@@ -16,6 +22,8 @@ def read_json(archive, name):
 def load_knowledge(path, modules=None):
     """Load v1-compatible archives, or named modules, without extracting anything."""
     with ZipFile(path) as archive:
+        schema=read_json(archive,"DESIGN_RULES_SCHEMA.json")
+        required=set(schema["$defs"]["Rule"]["required"])
         paths = {name[8:-5]:name for name in archive.namelist()
                  if name.startswith("modules/") and name.endswith(".json") and name.count("/")==1}
         selected = sorted(paths) if modules is None else list(dict.fromkeys(modules))
@@ -24,10 +32,10 @@ def load_knowledge(path, modules=None):
         rules = {}
         for module in selected:
             payload = read_json(archive,paths[module])
-            if "schema_version" not in payload or not isinstance(payload.get("rules"),list):
+            if not isinstance(payload.get("schema_version"),str) or not re.fullmatch(r"1\.\d+\.\d+",payload["schema_version"]) or not isinstance(payload.get("rules"),list):
                 raise ValueError("Unsupported knowledge schema")
             for rule in payload["rules"]:
-                if not all(isinstance(rule.get(field),str) and rule[field] for field in ("id","title_ru","description_ru")):
+                if not required.issubset(rule) or not all(isinstance(rule.get(field),str) and rule[field] for field in ("id","title_ru","description_ru")):
                     raise ValueError("Invalid rule")
                 if rule["id"] in rules:
                     raise ValueError(f"Duplicate rule: {rule['id']}")
@@ -66,10 +74,13 @@ def condition(expression, facts):
     return None
 
 
-def relevant(rules, *, modules=(), objects=(), limit=16):
-    requested, tags = set(modules),set(objects)
+def relevant(rules, *, modules=(), objects=(), systems=(), jurisdiction=None, limit=16):
+    requested, tags = set(modules)|set(systems),set(objects)|set(systems)
     ranked=[]
     for rule in rules:
+        applicable=rule.get("jurisdiction") or []
+        if jurisdiction and applicable and jurisdiction not in applicable and "INTL" not in applicable:
+            continue
         matches=tags.intersection(rule.get("objects") or [])
         if matches or rule["module"] in requested:
             ranked.append((bool(matches),len(matches),rule))
@@ -95,13 +106,35 @@ def mathematical_status(rule, facts, registry=None):
     result={"id":rule["id"],"implementation":implementation,"status":UNKNOWN,"blocking":False}
     if implementation not in {"implemented","partial"} or evaluate is None:
         return result
-    applies=[condition(c,facts) for c in rule.get("conditions",[])]
+    applies=[True if c=="always" and rule["id"]=="GEN_COLLISION_001" else condition(c,facts)
+             for c in rule.get("conditions",[])]
     exceptions=[condition(c,facts) for c in rule.get("exceptions",[])]
     if False in applies or True in exceptions:
         result["status"]="not_applicable"
     elif None not in applies and None not in exceptions:
         result["status"]=evaluate(facts)
     return result
+
+
+def scene_context(rules, scene, jurisdiction=None, *, characters=4000):
+    modules={"general","accessibility"}
+    tags={"walkway"}
+    type_modules={"wc":("bathroom","toilet","plumbing"),"basin":("bathroom","sink","plumbing"),
+                  "dish":("kitchen","dishwasher","plumbing"),"sink":("kitchen","sink","plumbing"),
+                  "hob":("kitchen","cooktop","ventilation"),"kpenfr":("kitchen","refrigerator","electrical"),
+                  "bed2":("bedroom","bed","double_bed"),"sofa":("living-room","sofa"),
+                  "dtable":("dining-room","table"),"sliding":("wardrobe","wardrobe"),
+                  "radiator":("heating","radiator"),"socket":("electrical","socket"),
+                  "entry":("hallway","door")}
+    observed={i["type"] for room in scene["rooms"] for i in room.get("fixed",[]) if "type" in i}
+    observed.update(i["type"] for i in scene.get("inventory",[]) if "type" in i)
+    for kind in observed:
+        entry=type_modules.get(kind)
+        if entry:
+            modules.add(entry[0])
+            tags.update(entry[1:])
+            modules.update(t for t in entry[1:] if t in {"plumbing","ventilation","electrical"})
+    return prompt_rules(relevant(rules,modules=modules,objects=tags,jurisdiction=jurisdiction),characters=characters)
 
 
 def coverage(rules, registry=None):
@@ -117,6 +150,27 @@ def coverage(rules, registry=None):
     return {"total":len(rules),"coverage":counts,"modules":modules}
 
 
+def inspect_archive(path):
+    rules=load_knowledge(path)
+    ids={r["id"] for r in rules}
+    with ZipFile(path) as archive:
+        catalog=read_json(archive,"DESIGN_RULES.json")
+        sources=read_json(archive,"DESIGN_RULES_SOURCES.json")["sources"]
+        registry={s["source_id"] for s in sources}
+        cases=read_json(archive,"DESIGN_RULES_TEST_CASES.json")["test_cases"]
+        schema=read_json(archive,"DESIGN_RULES_SCHEMA.json")
+    references={source["source_id"] for rule in rules for source in rule.get("sources",[])
+                if isinstance(source,dict) and "source_id" in source}
+    invalid_cases=[case["test_id"] for case in cases if
+                   not set(case["rules_checked"]).issubset(ids) or not isinstance(case.get("expected_result"),dict)]
+    return {**coverage(rules,PHYSICAL_CHECKS),"version":catalog.get("version"),"schema_version":catalog["schema_version"],
+            "schema_draft":schema["$schema"],"sources":len(sources),"distinct_sources":len(registry),
+            "missing_source_ids":sorted(references-registry),"scenarios":len(cases),
+            "distinct_scenarios":len({case["test_id"] for case in cases}),
+            "invalid_scenario_references":invalid_cases,
+            "execution":{"passed":0,"failed":0,"unknown":len(cases)}}
+
+
 if __name__=="__main__":
     import argparse
     from pathlib import Path
@@ -127,7 +181,7 @@ if __name__=="__main__":
     parser.add_argument("--preview",action="store_true")
     args=parser.parse_args()
     rules=load_knowledge(args.archive,args.module)
-    result=coverage(rules)
+    result=coverage(rules) if args.module else inspect_archive(args.archive)
     if args.preview:
         result["semantic_preview"]=prompt_rules(relevant(rules,modules=args.module or [],objects=args.object))
     print(json.dumps(result,ensure_ascii=False,indent=2))

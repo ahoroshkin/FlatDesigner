@@ -1,0 +1,128 @@
+{
+  "total": 181,
+  "coverage": {
+    "implemented": 0,
+    "partial": 1,
+    "not_implemented": 180
+  },
+  "modules": {
+    "accessibility": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "bathroom": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 33
+    },
+    "bedroom": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 6
+    },
+    "children-room": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "complex-geometry": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 26
+    },
+    "composition": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 4
+    },
+    "dining-room": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 4
+    },
+    "electrical": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 5
+    },
+    "general": {
+      "implemented": 0,
+      "partial": 1,
+      "not_implemented": 4
+    },
+    "hallway": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "heating": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "kitchen": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 46
+    },
+    "laundry": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "lighting": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "living-room": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 6
+    },
+    "office": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "plumbing": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 18
+    },
+    "ventilation": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "wardrobe": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "zoning": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 5
+    }
+  },
+  "version": "2.0.0",
+  "schema_version": "1.1.0",
+  "schema_draft": "https://json-schema.org/draft/2020-12/schema",
+  "sources": 24,
+  "distinct_sources": 24,
+  "missing_source_ids": [],
+  "scenarios": 60,
+  "distinct_scenarios": 60,
+  "invalid_scenario_references": [
+    "TC_038",
+    "TC_052",
+    "TC_057"
+  ],
+  "execution": {
+    "passed": 0,
+    "failed": 0,
+    "unknown": 60
+  }
+}

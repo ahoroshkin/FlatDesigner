@@ -26,3 +26,18 @@ class KnowledgeTests(unittest.TestCase):
         selected=relevant(rules,modules=["kitchen"],objects=["sink"],limit=5)
         self.assertEqual(len(selected),5)
         self.assertLessEqual(sum(len(s)+1 for s in prompt_rules(selected,characters=1200)),1200)
+
+    @unittest.skipUnless(os.environ.get("FLATDESIGNER_KNOWLEDGE_V2"),"путь v2 не задан")
+    def test_v2_contract_and_bad_expectations(self):
+        import json
+        from knowledge import inspect_archive,scene_context
+        path=pathlib.Path(os.environ["FLATDESIGNER_KNOWLEDGE_V2"])
+        audit=inspect_archive(path)
+        self.assertEqual((audit["total"],len(audit["modules"]),audit["sources"],audit["scenarios"]),(181,20,24,60))
+        self.assertEqual(audit["invalid_scenario_references"],["TC_038","TC_052","TC_057"])
+        self.assertEqual(audit["execution"]["unknown"],60)
+        rules=load_knowledge(path)
+        scene=json.loads(pathlib.Path(__file__).with_name("results").joinpath("scene.json").read_text())
+        context=scene_context(rules,scene,jurisdiction="RU_MKD",characters=1200)
+        self.assertTrue(context)
+        self.assertLessEqual(sum(len(s)+1 for s in context),1200)
