@@ -22,3 +22,12 @@ for (const room of scene.rooms) {
   assert(findPositions(room,sample,[locked],{limit:3}).every(p=>!collision(p,locked)));
   assert.equal(JSON.stringify(locked),before);
 }
+const {repairLayout} = require('./repair.cjs');
+const rect={ceiling:2500,points:[[0,0],[1000,0],[1000,1000],[0,1000]]};
+const original={...item,x:25,y:500,ang:0};
+const repaired=repairLayout(rect,[original]);
+assert.equal(repaired.changes.length,1);
+assert.equal(repaired.items[0].w,original.w);
+assert.equal(original.x,25);
+assert.equal(repairLayout(rect,[{...original,locked:true}]).changes.length,0);
+assert.equal(repairLayout(rect,[{...original,w:3000}]).changes.length,0);
