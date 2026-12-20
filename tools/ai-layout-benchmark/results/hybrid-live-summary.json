@@ -1,0 +1,64 @@
+{
+  "model": "Gemini 3.1 Flash Lite",
+  "source": "Gemini 3.6 Flash initial",
+  "calls": [
+    {
+      "seconds": 0.8266432078089565,
+      "tokens": 354,
+      "actions": [
+        "room",
+        "room",
+        "room",
+        "validate",
+        "validate",
+        "validate"
+      ]
+    },
+    {
+      "seconds": 5.2969708340242505,
+      "tokens": 441,
+      "actions": [
+        "catalog",
+        "find"
+      ]
+    },
+    {
+      "seconds": 0.9929287920240313,
+      "tokens": 2081,
+      "actions": [
+        "room",
+        "room",
+        "room",
+        "validate",
+        "validate",
+        "validate"
+      ]
+    },
+    {
+      "seconds": 0.6871676670853049,
+      "tokens": 2162,
+      "actions": [
+        "find"
+      ]
+    }
+  ],
+  "elapsed_seconds": 15.08,
+  "baseline": {
+    "items": 38,
+    "geometry": 17,
+    "empty_rooms": [],
+    "blocked_approaches": 34
+  },
+  "local_repair": {
+    "items": 38,
+    "geometry": 7,
+    "empty_rooms": [],
+    "blocked_approaches": 34
+  },
+  "hybrid": {
+    "items": 38,
+    "geometry": 7,
+    "empty_rooms": [],
+    "blocked_approaches": 34
+  }
+}

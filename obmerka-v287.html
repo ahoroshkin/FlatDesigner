@@ -21982,6 +21982,12 @@ const renderBeforeView259=render;render=function(){const result=renderBeforeView
 const reportBase229=reportParts215;
 reportParts215=function(...args){const d=new DOMParser().parseFromString(reportBase229(...args),'text/html'),pages=[...d.body.children].filter(x=>x.classList?.contains('sheetpg')),total=pages.length;pages.forEach((x,i)=>x.dataset.sheetno229=`${i+1} из ${total}`);return d.body.innerHTML;};
 window.__reports215.build=reportParts215;
+window.__aiLayoutEditor={
+  get project(){return S.project;},
+  byType,CAT,furnBox,polygonClipping,area242,furnitureConflicts242,uid,
+  apply(next,before){histPrev=before;S.project=next;save();render();}
+};
+
 })();
 </script>
 <style data-source-tail265>

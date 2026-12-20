@@ -1,4 +1,7 @@
 (() => {
+  const editor=window.__aiLayoutEditor;
+  if(!editor)return;
+  const {byType,CAT,furnBox,polygonClipping,area242,furnitureConflicts242,uid}=editor;
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn';
@@ -21,7 +24,92 @@
   const close = document.createElement('button');
   close.textContent = 'Закрыть';
   close.onclick = () => dialog.close();
-  dialog.append(title,file,scope,note,svg,explanation,close);
+  const wishes = document.createElement('textarea');
+  wishes.placeholder='Пожелания к планировке';
+  wishes.maxLength=3000;
+  const model=document.createElement('select');
+  model.setAttribute('aria-label','Модель Gemini');
+  const generate=document.createElement('button');
+  generate.textContent='Сгенерировать';
+  const apply=document.createElement('button');
+  apply.textContent='Применить';
+  apply.disabled=true;
+  const progress=document.createElement('p');
+  progress.setAttribute('role','status');
+  const local=location.origin==='http://127.0.0.1:8764';
+  for(const control of [wishes,model,generate]) control.hidden=!local;
+  async function snapshot(project) {
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(project)));
+    return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('');
+  }
+  const pick=(item,keys)=>Object.fromEntries(keys.filter(k=>item[k]!=null).map(k=>[k,item[k]]));
+  function exportScene(project) {
+    return {units:'mm',rooms:project.rooms.map((r,i)=>({
+      ...pick(r,['points','ceiling','thickness','wallT','wopen','wids']),id:'R'+(i+1),
+      fixed:(r.items||[]).map(it=>byType[it.type]?.furn&&Number.isFinite(it.x)&&Number.isFinite(it.y) ?
+        {...pick(it,['type','x','y','ang','mount']),w:furnBox(it).w,d:furnBox(it).d,h:it.h||byType[it.type].h} :
+        pick(it,['type','wall','wid','t','h','w','oh','d','hinge','swingDir','tref','wallGap']))
+    })),catalog:CAT.filter(c=>c.furn&&c.w&&c.d&&c.h).map(c=>pick(c,['t','n','w','d','h','mount','built']))};
+  }
+  async function status() {
+    const response=await fetch('/ai-layout/status',{cache:'no-store'});
+    if(!response.ok) throw Error();
+    return response.json();
+  }
+  generate.onclick=async()=>{
+    if(!source || source!==editor.project) return;
+    generate.disabled=true;
+    apply.disabled=true;
+    file.disabled=true;
+    progress.textContent='Подготовка снимка';
+    const interval=setInterval(async()=>{
+      try {const state=await status(); if(state.stages.length) progress.textContent=state.stages.join(' → ');}
+      catch {}
+    },800);
+    try {
+      const frozen=JSON.parse(JSON.stringify(source));
+      const digest=await snapshot(frozen);
+      const response=await fetch('/ai-layout/generate',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({snapshot:digest,scene:exportScene(frozen),model:model.value,room:scope.value,wishes:wishes.value})});
+      const result=await response.json();
+      if(!response.ok) throw Error(result.error);
+      proposal=result;
+      draw();
+      progress.textContent=result.stages.join(' → ');
+    } catch (error) {
+      progress.textContent=error.message||'Ошибка локального сервера.';
+    } finally {clearInterval(interval);generate.disabled=false;file.disabled=false;}
+  };
+  apply.onclick=async()=>{
+    const candidate=proposal, project=editor.project;
+    if(window.OBM_RO || !candidate?.snapshot || !project || !candidate.items.length) return;
+    const before=JSON.stringify(project);
+    if(await snapshot(project)!==candidate.snapshot || editor.project!==project || JSON.stringify(project)!==before) {
+      progress.textContent='Проект изменился. Сформируйте новый вариант.';
+      return;
+    }
+    const next=JSON.parse(before);
+    const added=[];
+    for(const item of candidate.items) {
+      const room=next.rooms[Number(item.room.slice(1))-1], def=byType[item.type];
+      if(!room || !def?.furn || ['w','d','h'].some(key=>item[key]!==def[key])) {
+        progress.textContent='Вариант содержит несовместимые предметы.';
+        return;
+      }
+      const obj={...pick(item,['type','x','y','w','d','h','ang','mount']),id:uid(),free:true};
+      if(obj.mount<0 || obj.mount+obj.h>room.ceiling) {progress.textContent='Нарушена высота установки.';return;}
+      room.items.push(obj);
+      added.push({room,obj});
+    }
+    if(added.some(({room,obj})=>furnitureConflicts242(next,obj,obj.id,null,room).length)) {
+      progress.textContent='Штатная проверка выявила пересечения. Применение остановлено.';
+      return;
+    }
+    if(!confirm('Добавить '+added.length+' предметов одним действием?')) return;
+    editor.apply(next,before);
+    dialog.close();
+  };
+  dialog.append(title,file,scope,wishes,model,generate,progress,note,svg,explanation,apply,close);
   document.body.append(button,dialog);
 
   let proposal = null;
@@ -36,8 +124,9 @@
   }
 
   function draw() {
+    apply.disabled=!proposal?.snapshot || !proposal.items.length || Boolean(proposal.issues?.length);
     svg.replaceChildren();
-    if(!source || source!==S.project) {
+    if(!source || source!==editor.project) {
       note.textContent = 'Откройте проект заново для предпросмотра.';
       return;
     }
@@ -61,19 +150,22 @@
       const room=rooms.find(r=>r.id===item.room).room;
       const box=furnBox(item).c;
       const outside=area242(polygonClipping.difference([box],[room.points]))>1;
-      polygon(box,outside?'#f7a8a0aa':'#79c499aa',outside?'#b42318':'#16734a');
+      const flagged=outside || (proposal?.issues||[]).some(issue=>item.id && (issue===item.room+': '+item.id || issue.startsWith(item.room+': '+item.id+' —')));
+      polygon(box,flagged?'#f7a8a0aa':'#79c499aa',flagged?'#b42318':'#16734a');
     }
-    note.textContent='Серый — исходная мебель. Зелёный — предложение. Красный — выход за контур. Предметов: '+shown.length+'.';
-    explanation.textContent=proposal?.explanation||'';
+    note.textContent='Серый — исходная мебель. Зелёный — предложение. Красный — обнаружено нарушение. Предметов: '+shown.length+'.';
+    explanation.textContent=[proposal?.explanation,...(proposal?.issues||[]),...(proposal?.unknown||[])].filter(Boolean).join(' · ');
   }
 
-  button.onclick = () => {
-    source=S.project;
+  button.onclick = async () => {
+    source=editor.project;
     proposal=null;
     file.value='';
     scope.replaceChildren(new Option('Вся квартира',''));
     source?.rooms.forEach((room,i)=>scope.add(new Option(room.name,'R'+(i+1))));
+    progress.textContent="";
     dialog.showModal();
+    if(local) {try {model.replaceChildren(...(await status()).models.map(name=>new Option(name,name)));} catch {progress.textContent="Локальный сервер недоступен.";}}
     draw();
   };
   scope.onchange=draw;

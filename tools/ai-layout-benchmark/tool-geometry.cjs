@@ -1,3 +1,4 @@
+const {operatingZones} = require('./opening-zones.cjs');
 const fs = require('node:fs');
 const {findPositions} = require('./positions.cjs');
 const {repairLayout} = require('./repair.cjs');
@@ -24,13 +25,21 @@ for(const op of operations.slice(0,32)) {
   else if(op.action==='catalog') responses.push(scene.catalog.filter(c=>!op.type||c.t.includes(op.type)).slice(0,40));
   else if(!room) responses.push({error:'unknown room'});
   else if(op.action==='room') responses.push({room,items:local});
+  else if(op.action==='openings') responses.push(operatingZones(room,items));
   else if(op.action==='validate') responses.push(local.filter(i=>!valid(room,i,[...fixed,...local.filter(o=>o!==i)])).map(i=>i.id));
   else if(op.action==='repair'){
     const result=repairLayout(room,local);
     for(const change of result.changes) items[items.indexOf(local[change.index])]=change.after;
     responses.push(result.changes);
   } else if(op.action==='find' && pose) responses.push(findPositions(room,pose,local,{limit:5}));
-  else if(op.action==='remove' && old?.room===op.room && !old.locked && !old.fixed) {
+  else if(op.action==='place_best' && pose && op.id && !old) {
+    const alternatives=findPositions(room,pose,local,{limit:8});
+    const best=alternatives.find(p=>valid(room,p,[...fixed,...local]) &&
+      !operatingZones(room,[...local,{...p,id:op.id}]).issues.some(issue=>issue.item===op.id || issue.blocking===op.id));
+    if(best) {items.push({...best,id:op.id});responses.push({placed:best});}
+    else responses.push({error:'no feasible position in sample'});
+  }
+  else if(op.action==='remove'  && old?.room===op.room && !old.locked && !old.fixed) {
     items.splice(index,1);
     responses.push({ok:true});
   } else if(op.action==='place' || op.action==='move'){

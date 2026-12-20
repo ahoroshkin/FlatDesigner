@@ -1,0 +1,36 @@
+{
+  "model": "Gemini 3.1 Flash Lite",
+  "api_calls": 2,
+  "tokens": 3378,
+  "seconds": 6.24,
+  "measurement": {
+    "items": 9,
+    "geometry": 0,
+    "empty_rooms": [],
+    "blocked_approaches": 5
+  },
+  "types_by_room": {
+    "R1": [
+      "wc",
+      "basin",
+      "shower"
+    ],
+    "R2": [
+      "sink",
+      "hob",
+      "dtable",
+      "sofa"
+    ],
+    "R3": [
+      "bed2",
+      "sliding"
+    ]
+  },
+  "stages": [
+    "Запрос Gemini 1",
+    "Запрос Gemini 2",
+    "Локальное исправление и проверка"
+  ],
+  "operating_issues": [],
+  "unknown": []
+}

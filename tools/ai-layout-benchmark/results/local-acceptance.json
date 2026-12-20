@@ -1,0 +1,157 @@
+{
+  "source_sha256": "76056c82b8ea3550eb80bc7fe5854ed130e3697ad472aa81d3a65dd82c3c8b1d",
+  "results": [
+    {
+      "case": "Вся квартира",
+      "before": {
+        "items": 38,
+        "geometry": 17,
+        "empty_rooms": [],
+        "blocked_approaches": 34
+      },
+      "after": {
+        "items": 38,
+        "geometry": 7,
+        "empty_rooms": [],
+        "blocked_approaches": 34
+      },
+      "changed": 10,
+      "seconds": 0.365,
+      "api_calls": 0,
+      "tokens": 0
+    },
+    {
+      "case": "Четырёхугольник",
+      "before": {
+        "items": 9,
+        "geometry": 3,
+        "empty_rooms": [],
+        "blocked_approaches": 5
+      },
+      "after": {
+        "items": 9,
+        "geometry": 0,
+        "empty_rooms": [],
+        "blocked_approaches": 5
+      },
+      "changed": 3,
+      "seconds": 0.106,
+      "api_calls": 0,
+      "tokens": 0
+    },
+    {
+      "case": "Контур 5 вершин",
+      "before": {
+        "items": 6,
+        "geometry": 2,
+        "empty_rooms": [],
+        "blocked_approaches": 6
+      },
+      "after": {
+        "items": 6,
+        "geometry": 1,
+        "empty_rooms": [],
+        "blocked_approaches": 6
+      },
+      "changed": 1,
+      "seconds": 0.099,
+      "api_calls": 0,
+      "tokens": 0
+    },
+    {
+      "case": "Контур 19 вершин",
+      "before": {
+        "items": 23,
+        "geometry": 12,
+        "empty_rooms": [],
+        "blocked_approaches": 23
+      },
+      "after": {
+        "items": 23,
+        "geometry": 6,
+        "empty_rooms": [],
+        "blocked_approaches": 23
+      },
+      "changed": 6,
+      "seconds": 0.31,
+      "api_calls": 0,
+      "tokens": 0
+    },
+    {
+      "case": "Кухня-гостиная",
+      "before": {
+        "items": 23,
+        "geometry": 12,
+        "empty_rooms": [],
+        "blocked_approaches": 23
+      },
+      "after": {
+        "items": 23,
+        "geometry": 6,
+        "empty_rooms": [],
+        "blocked_approaches": 23
+      },
+      "changed": 6,
+      "seconds": 0.305,
+      "api_calls": 0,
+      "tokens": 0
+    },
+    {
+      "case": "Компактный санузел",
+      "before": {
+        "items": 9,
+        "geometry": 3,
+        "empty_rooms": [],
+        "blocked_approaches": 5
+      },
+      "after": {
+        "items": 9,
+        "geometry": 0,
+        "empty_rooms": [],
+        "blocked_approaches": 5
+      },
+      "changed": 3,
+      "seconds": 0.104,
+      "api_calls": 0,
+      "tokens": 0
+    },
+    {
+      "case": "Зафиксированная мебель",
+      "before": {
+        "items": 38,
+        "geometry": 17,
+        "empty_rooms": [],
+        "blocked_approaches": 34
+      },
+      "after": {
+        "items": 38,
+        "geometry": 8,
+        "empty_rooms": [],
+        "blocked_approaches": 34
+      },
+      "changed": 9,
+      "seconds": 0.343,
+      "api_calls": 0,
+      "tokens": 0
+    },
+    {
+      "case": "Две допустимые пары стул–стол",
+      "before": {
+        "items": 4,
+        "geometry": 0,
+        "empty_rooms": [],
+        "blocked_approaches": 4
+      },
+      "after": {
+        "items": 4,
+        "geometry": 0,
+        "empty_rooms": [],
+        "blocked_approaches": 4
+      },
+      "changed": 0,
+      "seconds": 0.076,
+      "api_calls": 0,
+      "tokens": 0
+    }
+  ]
+}

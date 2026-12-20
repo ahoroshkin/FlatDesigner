@@ -1,0 +1,30 @@
+{
+  "model": "Gemini 3.1 Flash Lite",
+  "api_calls": 4,
+  "tokens": 28128,
+  "seconds": 14.08,
+  "measurement": {
+    "items": 0,
+    "geometry": 4,
+    "empty_rooms": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "blocked_approaches": 0
+  },
+  "types_by_room": {
+    "R1": [],
+    "R2": [],
+    "R3": []
+  },
+  "stages": [
+    "Запрос Gemini 1",
+    "Запрос Gemini 2",
+    "Запрос Gemini 3",
+    "Запрос Gemini 4",
+    "Локальное исправление и проверка"
+  ],
+  "operating_issues": [],
+  "unknown": []
+}

@@ -1,0 +1,41 @@
+const {footprint, overlapArea} = require('./geometry-core.cjs');
+
+// Experimental rectangular operating envelopes. A hinge or product sweep
+// requires measured hardware geometry and is reported as unknown separately.
+const depths = {ward:600,ward1:600,wardsh:600,kmod:500,kmodw:500,dish:650,
+  washer:500,dryer:500,kpenov:500,kpenfr:650,fridge:650};
+function operatingZones(room, items) {
+  const issues=[], unknown=[];
+  const obstacles=items.filter(item=>item.room===room.id);
+  for(const item of obstacles) {
+    const depth=depths[item.type];
+    if(!depth) continue;
+    const angle=item.ang*Math.PI/180, distance=(item.d+depth)/2;
+    const zone=footprint({...item,x:item.x-Math.sin(angle)*distance,
+      y:item.y+Math.cos(angle)*distance,d:depth});
+    for(const other of obstacles) {
+      if(other!==item && Math.min(item.mount+item.h,other.mount+other.h)>Math.max(item.mount,other.mount)
+          && overlapArea(zone,footprint(other))>1) issues.push({item:item.id,blocking:other.id,code:'operating_clearance'});
+    }
+    unknown.push({item:item.id,code:'manufacturer_sweep_unknown'});
+  }
+  for(const opening of room.fixed||[]) {
+    if(!['door','entry','arch'].includes(opening.type)) continue;
+    const ring=room.points, a=ring[opening.wall], b=ring[(opening.wall+1)%ring.length];
+    if(!a||!b||!Number.isFinite(opening.w)) {unknown.push({code:'opening_geometry_unknown'});continue;}
+    const dx=b[0]-a[0],dy=b[1]-a[1], length=Math.hypot(dx,dy);
+    if(!length) continue;
+    const winding=ring.reduce((sum,[x,y],i)=>{const [u,v]=ring[(i+1)%ring.length];return sum+x*v-y*u;},0);
+    const side=Math.sign(winding);
+    const along=Math.max(0,Math.min(opening.t||0,length-opening.w))+opening.w/2;
+    const d=opening.swingDir==='out'||opening.type==='arch'?600:Math.max(600,opening.w);
+    const zone=footprint({x:a[0]+dx/length*along-dy/length*side*d/2,
+      y:a[1]+dy/length*along+dx/length*side*d/2,w:opening.w,d,ang:Math.atan2(dy,dx)*180/Math.PI});
+    for(const item of obstacles) {
+      if(item.mount<(opening.oh||2100) && overlapArea(zone,footprint(item))>1)
+        issues.push({item:item.id,code:'door_approach_or_sweep'});
+    }
+  }
+  return {issues,unknown};
+}
+module.exports={operatingZones};
