@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {"id":"inside","version":"1","source":"Экспериментальная геометрия v287","kind":"physical","metric":"outside_area_mm2","op":"le","value":1,"weight":1},
+    {"id":"path","version":"1","source":"Экспериментальный проход 600 мм","kind":"ergonomic","metric":"accessible_at_600_mm","op":"eq","value":true,"weight":0.5},
+    {"id":"service","version":"1","source":"Экспериментальный запрос данных подключения","kind":"engineering","metric":"connection_verified","op":"eq","value":true,"weight":1,"when":{"requires_connection":true}}
+  ]
+}
