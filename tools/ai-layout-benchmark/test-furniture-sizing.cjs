@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {sizeOptions,allowedSize,productAlternatives,furnitureSummary,classify}=require('./furniture-sizing.cjs');
+const wardrobe={id:'w',room:'R',type:'sliding',x:0,y:0,ang:0,w:2000,d:650,h:2300,mount:0};
+const options=sizeOptions(wardrobe);
+assert(options.some(i=>i.w<wardrobe.w));
+assert(options.some(i=>i.w>wardrobe.w));
+assert(options.slice(1).every(i=>i.furnitureSpec.id==='w'&&allowedSize(i,wardrobe)));
+assert.deepEqual(sizeOptions({...wardrobe,productId:'X'}).map(x=>x.w),[2000]);
+assert.deepEqual(sizeOptions({...wardrobe,type:'dish'}).map(x=>x.w),[2000]);
+assert.equal(sizeOptions(wardrobe,{mode:'ready'}).length,1);
+assert.equal(sizeOptions(wardrobe,{lockedIds:['w']}).length,1);
+assert.equal(classify({...wardrobe,locked:true,furnitureSpec:{category:'customer',resizable:true}}).resizable,true);
+assert.equal(furnitureSummary([options[1]]).counts.custom,1);
+const products=[{type:'sliding',art:'P1',name:'Тестовый товар',w:1800,d:600,h:2200}];
+const [product]=productAlternatives(wardrobe,products);
+assert(allowedSize(product,wardrobe,products));
+assert(!allowedSize({...product,w:1750},wardrobe,products));
+assert(!allowedSize({...options[1],productId:'P1'},wardrobe,products));

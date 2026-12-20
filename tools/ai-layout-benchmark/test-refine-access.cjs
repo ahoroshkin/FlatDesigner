@@ -12,3 +12,8 @@ assert.equal(JSON.stringify(plan),initial);
 assert.equal(result.rooms[0].status,'passed');
 assert.equal(result.accepted,true);
 assert.throws(()=>refineAccess(scene,{...plan,unresolved:['x']}),/mandatory/);
+const {capacitySafe}=require('./refine-access.cjs');
+const access={portals:0,blocked:1,missing:1,passed:['a'],available:[['a',4],['b',0]]};
+assert(!capacitySafe({...access,passed:['b']},access));
+assert(!capacitySafe({...access,available:[['a',3],['b',0]]},access));
+assert(capacitySafe({...access,available:[['a',5],['b',0]]},access));

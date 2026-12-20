@@ -21982,9 +21982,31 @@ const renderBeforeView259=render;render=function(){const result=renderBeforeView
 const reportBase229=reportParts215;
 reportParts215=function(...args){const d=new DOMParser().parseFromString(reportBase229(...args),'text/html'),pages=[...d.body.children].filter(x=>x.classList?.contains('sheetpg')),total=pages.length;pages.forEach((x,i)=>x.dataset.sheetno229=`${i+1} из ${total}`);return d.body.innerHTML;};
 window.__reports215.build=reportParts215;
+const aiFurnSVGBase=furnSVG;
+furnSVG=function(r,it,c,T,...args){
+  const body=aiFurnSVGBase(r,it,c,T,...args);
+  const own=it.furnitureSpec?.category==="custom";
+  if(!own)return '<g class="ai-ready-furniture">'+body+'</g>';
+  const cp=W2S(T,[it.x,it.y]), shape=furnBox(it).c.map(p=>W2S(T,p).join(",")).join(" ");
+  return '<g class="ai-custom-furniture">'+body+
+    '<g class="ai-order-mark" pointer-events="none"><polygon points="'+shape+
+    '" fill="none" stroke="#e77616" stroke-width="2"/><text x="'+cp[0]+'" y="'+cp[1]+
+    '" fill="#a94a08" font-size="12" font-weight="700" text-anchor="middle">З</text></g></g>';
+};
 window.__aiLayoutEditor={
   get project(){return S.project;},
-  byType,CAT,furnBox,polygonClipping,area242,furnitureConflicts242,uid,
+  byType,CAT,furnBox,polygonClipping,
+  products(){return Object.entries(DIVAN_CAT).flatMap(([type,cat])=>DIVAN_MODELS.filter(m=>m.cat===cat&&
+    (!(type==="bed1"||type==="bed2")||Number(m.sleep?.[1])>=(type==="bed2"?1400:0)&&
+      (type!=="bed1"||Number(m.sleep?.[1])<1400))).map(m=>({type,name:m.name,art:String(m.art),w:m.w,d:m.d,h:m.h})));},
+  applyProduct(r,it,art){const m=DIVAN_MODELS.find(v=>DIVAN_CAT[it.type]===v.cat&&String(v.art)===art);
+    if(!m)return false;
+    const size=divanDimensions280(m);
+    if(["w","d","h"].some(k=>size[k]!==it[k]))return false;
+    if(m.sh)Object.assign(it,m.sh);
+    if(m.fold){it.fold=true;it.foldL=m.fold;}
+    divanPick(it,m,0);
+    return true;},area242,furnitureConflicts242,uid,
   apply(next,before){histPrev=before;S.project=next;save();render();}
 };
 

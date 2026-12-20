@@ -1,0 +1,5888 @@
+{
+  "items": [
+    {
+      "room": "R1",
+      "type": "bath",
+      "x": 920,
+      "y": 2190,
+      "w": 1700,
+      "d": 700,
+      "h": 600,
+      "ang": 180,
+      "mount": 0,
+      "id": "i0",
+      "groupId": "bathing"
+    },
+    {
+      "room": "R1",
+      "type": "bmix",
+      "x": 920,
+      "y": 1880,
+      "w": 300,
+      "d": 200,
+      "h": 1250,
+      "ang": 180,
+      "mount": 750,
+      "id": "i1",
+      "groupId": "bathing"
+    },
+    {
+      "room": "R1",
+      "type": "bathscr",
+      "x": 1320,
+      "y": 2190,
+      "w": 800,
+      "d": 8,
+      "h": 1400,
+      "ang": 180,
+      "mount": 600,
+      "id": "i2",
+      "groupId": "bathing"
+    },
+    {
+      "room": "R1",
+      "type": "washcol",
+      "x": 1450,
+      "y": 400,
+      "w": 600,
+      "d": 600,
+      "h": 1700,
+      "ang": 180,
+      "mount": 0,
+      "id": "i7",
+      "groupId": "laundry"
+    },
+    {
+      "room": "R1",
+      "type": "towel",
+      "x": 50,
+      "y": 1100,
+      "w": 500,
+      "d": 100,
+      "h": 800,
+      "ang": 90,
+      "mount": 1000,
+      "id": "i8",
+      "groupId": "laundry"
+    },
+    {
+      "room": "R1",
+      "type": "inst",
+      "x": 371,
+      "y": 820,
+      "w": 500,
+      "d": 200,
+      "h": 1130,
+      "ang": 360,
+      "mount": 0,
+      "id": "i3",
+      "groupId": "toilet"
+    },
+    {
+      "room": "R1",
+      "type": "wc",
+      "x": 370.99999999999994,
+      "y": 370,
+      "w": 380,
+      "d": 700,
+      "h": 800,
+      "ang": 540,
+      "mount": 0,
+      "id": "i4",
+      "groupId": "toilet"
+    },
+    {
+      "room": "R1",
+      "type": "basin",
+      "x": 300,
+      "y": 1400,
+      "w": 600,
+      "d": 450,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i5",
+      "groupId": "washbasin"
+    },
+    {
+      "room": "R1",
+      "type": "mirrcab",
+      "x": 450,
+      "y": 1400,
+      "w": 600,
+      "d": 150,
+      "h": 700,
+      "ang": 270,
+      "mount": 1100,
+      "id": "i6",
+      "groupId": "washbasin"
+    },
+    {
+      "room": "R2",
+      "type": "dtable",
+      "x": 4385,
+      "y": 1801,
+      "w": 1200,
+      "d": 800,
+      "h": 750,
+      "ang": 0,
+      "mount": 0,
+      "id": "i20",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4095,
+      "y": 1371,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0,
+      "id": "i21",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4095,
+      "y": 2231,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 180,
+      "mount": 0,
+      "id": "i22",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4675,
+      "y": 1371,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0,
+      "id": "i23",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4675,
+      "y": 2231,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 180,
+      "mount": 0,
+      "id": "i24",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "sink",
+      "x": 5285,
+      "y": 1601,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i15",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "dish",
+      "x": 5285,
+      "y": 2126,
+      "w": 450,
+      "d": 600,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i16",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "hob",
+      "x": 5285,
+      "y": 2651,
+      "w": 600,
+      "d": 520,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i17",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "hoodtel",
+      "x": 5285,
+      "y": 2651,
+      "w": 600,
+      "d": 300,
+      "h": 250,
+      "ang": 270,
+      "mount": 1550,
+      "id": "i18",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "kmodw",
+      "x": 5410,
+      "y": 1601,
+      "w": 600,
+      "d": 350,
+      "h": 720,
+      "ang": 270,
+      "mount": 1400,
+      "id": "i19",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "rug",
+      "x": 4100,
+      "y": 4600,
+      "w": 2000,
+      "d": 3000,
+      "h": 10,
+      "ang": 180,
+      "mount": 0,
+      "id": "i30",
+      "groupId": "living-floor"
+    },
+    {
+      "room": "R2",
+      "type": "hall",
+      "x": 3185,
+      "y": 1601,
+      "w": 1000,
+      "d": 450,
+      "h": 2200,
+      "ang": 90,
+      "mount": 0,
+      "id": "i9",
+      "groupId": "entry-storage"
+    },
+    {
+      "room": "R2",
+      "type": "mirrfull",
+      "x": 3135,
+      "y": 2951,
+      "w": 600,
+      "d": 50,
+      "h": 1800,
+      "ang": 90,
+      "mount": 100,
+      "id": "i12",
+      "groupId": "entry-storage"
+    },
+    {
+      "room": "R2",
+      "type": "shoes",
+      "x": 3485,
+      "y": 2501,
+      "w": 800,
+      "d": 400,
+      "h": 600,
+      "ang": 270,
+      "mount": 0,
+      "id": "i10",
+      "groupId": "entry-seating",
+      "furnitureSpec": {
+        "id": "i10",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "shoes",
+        "room": "R2",
+        "original": {
+          "w": 800,
+          "d": 350,
+          "h": 600
+        },
+        "final": {
+          "w": 800,
+          "d": 400,
+          "h": 600
+        },
+        "configuration": "shoe-storage",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    },
+    {
+      "room": "R2",
+      "type": "banq",
+      "x": 3385,
+      "y": 3451,
+      "w": 800,
+      "d": 400,
+      "h": 450,
+      "ang": 180,
+      "mount": 0,
+      "id": "i11",
+      "groupId": "entry-seating"
+    },
+    {
+      "room": "R2",
+      "type": "kpenfr",
+      "x": 5285,
+      "y": 401,
+      "w": 600,
+      "d": 600,
+      "h": 2100,
+      "ang": 270,
+      "mount": 0,
+      "id": "i13",
+      "groupId": "tall-appliances"
+    },
+    {
+      "room": "R2",
+      "type": "kpenov",
+      "x": 5285,
+      "y": 1001,
+      "w": 600,
+      "d": 600,
+      "h": 2100,
+      "ang": 270,
+      "mount": 0,
+      "id": "i14",
+      "groupId": "tall-appliances"
+    },
+    {
+      "room": "R2",
+      "type": "sofa",
+      "x": 5000,
+      "y": 4400,
+      "w": 2000,
+      "d": 900,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i25",
+      "groupId": "sofa-and-coffee"
+    },
+    {
+      "room": "R2",
+      "type": "coffee",
+      "x": 4300,
+      "y": 4400,
+      "w": 900,
+      "d": 500,
+      "h": 450,
+      "ang": 90,
+      "mount": 0,
+      "id": "i28",
+      "groupId": "sofa-and-coffee"
+    },
+    {
+      "room": "R2",
+      "type": "tvst",
+      "x": 3170,
+      "y": 4500,
+      "w": 1500,
+      "d": 400,
+      "h": 450,
+      "ang": 90,
+      "mount": 0,
+      "id": "i26",
+      "groupId": "media",
+      "furnitureSpec": {
+        "id": "i26",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "tvst",
+        "room": "R2",
+        "original": {
+          "w": 1400,
+          "d": 400,
+          "h": 450
+        },
+        "final": {
+          "w": 1500,
+          "d": 400,
+          "h": 450
+        },
+        "configuration": "media-storage",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    },
+    {
+      "room": "R2",
+      "type": "tv",
+      "x": 3000,
+      "y": 4500,
+      "w": 1200,
+      "d": 80,
+      "h": 700,
+      "ang": 90,
+      "mount": 900,
+      "id": "i27",
+      "groupId": "media"
+    },
+    {
+      "room": "R2",
+      "type": "armchair",
+      "x": 3935,
+      "y": 5951,
+      "w": 800,
+      "d": 850,
+      "h": 850,
+      "ang": 225,
+      "mount": 0,
+      "id": "i29",
+      "groupId": "reading"
+    },
+    {
+      "room": "R2",
+      "type": "floorlamp",
+      "x": 4735,
+      "y": 6051,
+      "w": 400,
+      "d": 400,
+      "h": 1700,
+      "ang": 0,
+      "mount": 0,
+      "id": "i31",
+      "groupId": "reading"
+    },
+    {
+      "room": "R3",
+      "type": "vanity",
+      "x": 2546,
+      "y": 4166,
+      "w": 1200,
+      "d": 500,
+      "h": 750,
+      "ang": 270,
+      "mount": 0,
+      "id": "i36",
+      "groupId": "vanity",
+      "furnitureSpec": {
+        "id": "i36",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "vanity",
+        "room": "R3",
+        "original": {
+          "w": 1000,
+          "d": 450,
+          "h": 750
+        },
+        "final": {
+          "w": 1200,
+          "d": 500,
+          "h": 750
+        },
+        "configuration": "vanity",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    },
+    {
+      "room": "R3",
+      "type": "pouf",
+      "x": 1946,
+      "y": 4166,
+      "w": 500,
+      "d": 500,
+      "h": 400,
+      "ang": 0,
+      "mount": 0,
+      "id": "i37",
+      "groupId": "vanity"
+    },
+    {
+      "room": "R3",
+      "type": "bed2",
+      "x": 1446,
+      "y": 5466,
+      "w": 1600,
+      "d": 2000,
+      "h": 500,
+      "ang": 360,
+      "mount": 0,
+      "id": "i32",
+      "groupId": "sleeping"
+    },
+    {
+      "room": "R3",
+      "type": "nstand",
+      "x": 346.0000000000002,
+      "y": 6241,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 360,
+      "mount": 0,
+      "id": "i33",
+      "groupId": "sleeping"
+    },
+    {
+      "room": "R3",
+      "type": "nstand",
+      "x": 2546,
+      "y": 6241,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 360,
+      "mount": 0,
+      "id": "i34",
+      "groupId": "sleeping"
+    },
+    {
+      "room": "R3",
+      "type": "sliding",
+      "x": 1046,
+      "y": 3566,
+      "w": 2000,
+      "d": 650,
+      "h": 2500,
+      "ang": 180,
+      "mount": 0,
+      "id": "i35",
+      "groupId": "bedroom-storage",
+      "furnitureSpec": {
+        "id": "i35",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "sliding",
+        "room": "R3",
+        "original": {
+          "w": 2000,
+          "d": 650,
+          "h": 2400
+        },
+        "final": {
+          "w": 2000,
+          "d": 650,
+          "h": 2500
+        },
+        "configuration": "sliding-wardrobe",
+        "mountingGapMm": 20,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    }
+  ],
+  "unresolved": [],
+  "geometry": [],
+  "openings": [],
+  "groups": [
+    {
+      "id": "bathing",
+      "turn": 180,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "laundry",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "toilet",
+      "turn": 270,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "washbasin",
+      "turn": 180,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "dining",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": [
+        "DIN_SEAT_001",
+        "DIN_CLEAR_001"
+      ]
+    },
+    {
+      "id": "cooking",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": [
+        "KIT_WORKTOP_001"
+      ]
+    },
+    {
+      "id": "living-floor",
+      "turn": 90,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "entry-storage",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "entry-seating",
+      "turn": 180,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "tall-appliances",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "sofa-and-coffee",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "media",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "reading",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "vanity",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "sleeping",
+      "turn": 270,
+      "mirror": 1,
+      "preferences": [
+        "BED_ACCESS_001",
+        "BED_ACCESS_002"
+      ]
+    },
+    {
+      "id": "bedroom-storage",
+      "turn": 0,
+      "mirror": -1,
+      "preferences": []
+    }
+  ],
+  "problems": [],
+  "visited": 37940,
+  "engineering": "unknown",
+  "rooms": [
+    {
+      "room": "R1",
+      "status": "passed"
+    },
+    {
+      "room": "R2",
+      "status": "passed"
+    },
+    {
+      "room": "R3",
+      "status": "passed"
+    }
+  ],
+  "access": [
+    {
+      "room": "R1",
+      "id": "i0",
+      "status": "passed",
+      "kind": "all",
+      "reason": null,
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              324.99999999999994,
+              1540
+            ],
+            [
+              580,
+              1540
+            ],
+            [
+              920,
+              1540
+            ],
+            [
+              1260,
+              1540
+            ],
+            [
+              1515,
+              1540
+            ]
+          ],
+          "clear": 2,
+          "obstruction": [
+            {
+              "point": [
+                324.99999999999994,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i8",
+                "i5",
+                "i6"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                580,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i5",
+                "i6"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                920,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i1"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            1
+          ],
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i1",
+      "status": "passed",
+      "kind": "linked",
+      "parent": "i0",
+      "reason": "linked_to_working_item",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              324.99999999999994,
+              1540
+            ],
+            [
+              580,
+              1540
+            ],
+            [
+              920,
+              1540
+            ],
+            [
+              1260,
+              1540
+            ],
+            [
+              1515,
+              1540
+            ]
+          ],
+          "clear": 2,
+          "obstruction": [
+            {
+              "point": [
+                324.99999999999994,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i8",
+                "i5",
+                "i6"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                580,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i5",
+                "i6"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                920,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i1"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            1
+          ],
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i2",
+      "status": "passed",
+      "kind": "linked",
+      "parent": "i0",
+      "reason": "linked_to_working_item",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              324.99999999999994,
+              1540
+            ],
+            [
+              580,
+              1540
+            ],
+            [
+              920,
+              1540
+            ],
+            [
+              1260,
+              1540
+            ],
+            [
+              1515,
+              1540
+            ]
+          ],
+          "clear": 2,
+          "obstruction": [
+            {
+              "point": [
+                324.99999999999994,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i8",
+                "i5",
+                "i6"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                580,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i5",
+                "i6"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                920,
+                1540
+              ],
+              "wall": false,
+              "items": [
+                "i1"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            1
+          ],
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i7",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              1240,
+              -199.99999999999994
+            ],
+            [
+              1330,
+              -199.99999999999997
+            ],
+            [
+              1450,
+              -200
+            ],
+            [
+              1570,
+              -200.00000000000003
+            ],
+            [
+              1660,
+              -200.00000000000006
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                1240,
+                -199.99999999999994
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                1330,
+                -199.99999999999997
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                1450,
+                -200
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                1570,
+                -200.00000000000003
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                1660,
+                -200.00000000000006
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i8",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              -300,
+              1275
+            ],
+            [
+              -300,
+              1200
+            ],
+            [
+              -300,
+              1100
+            ],
+            [
+              -300,
+              1000
+            ],
+            [
+              -300,
+              925
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                -300,
+                1275
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                -300,
+                1200
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                -300,
+                1100
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                -300,
+                1000
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                -300,
+                925
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i3",
+      "status": "blocked",
+      "kind": "linked",
+      "parent": "i4",
+      "reason": "linked_to_working_item",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              237.99999999999974,
+              -279.99999999999994
+            ],
+            [
+              294.9999999999997,
+              -280
+            ],
+            [
+              370.9999999999998,
+              -280
+            ],
+            [
+              446.9999999999998,
+              -280
+            ],
+            [
+              503.9999999999998,
+              -280.00000000000006
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                237.99999999999974,
+                -279.99999999999994
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                294.9999999999997,
+                -280
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                370.9999999999998,
+                -280
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                446.9999999999998,
+                -280
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                503.9999999999998,
+                -280.00000000000006
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i4",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              237.99999999999974,
+              -279.99999999999994
+            ],
+            [
+              294.9999999999997,
+              -280
+            ],
+            [
+              370.9999999999998,
+              -280
+            ],
+            [
+              446.9999999999998,
+              -280
+            ],
+            [
+              503.9999999999998,
+              -280.00000000000006
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                237.99999999999974,
+                -279.99999999999994
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                294.9999999999997,
+                -280
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                370.9999999999998,
+                -280
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                446.9999999999998,
+                -280
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                503.9999999999998,
+                -280.00000000000006
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i5",
+      "status": "passed",
+      "kind": "all",
+      "reason": null,
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              825,
+              1190
+            ],
+            [
+              825,
+              1280
+            ],
+            [
+              825,
+              1400
+            ],
+            [
+              825,
+              1520
+            ],
+            [
+              825,
+              1610
+            ]
+          ],
+          "clear": 3,
+          "obstruction": [
+            {
+              "point": [
+                825,
+                1520
+              ],
+              "wall": false,
+              "items": [
+                "i1"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                825,
+                1610
+              ],
+              "wall": false,
+              "items": [
+                "i0",
+                "i1"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            1
+          ],
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R1",
+      "id": "i6",
+      "status": "passed",
+      "kind": "linked",
+      "parent": "i5",
+      "reason": "linked_to_working_item",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              825,
+              1190
+            ],
+            [
+              825,
+              1280
+            ],
+            [
+              825,
+              1400
+            ],
+            [
+              825,
+              1520
+            ],
+            [
+              825,
+              1610
+            ]
+          ],
+          "clear": 3,
+          "obstruction": [
+            {
+              "point": [
+                825,
+                1520
+              ],
+              "wall": false,
+              "items": [
+                "i1"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                825,
+                1610
+              ],
+              "wall": false,
+              "items": [
+                "i0",
+                "i1"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            1
+          ],
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i20",
+      "status": "blocked",
+      "kind": "any",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 0,
+          "probes": [
+            [
+              3965,
+              1101
+            ],
+            [
+              4145,
+              1101
+            ],
+            [
+              4385,
+              1101
+            ],
+            [
+              4625,
+              1101
+            ],
+            [
+              4805,
+              1101
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                3965,
+                1101
+              ],
+              "wall": true,
+              "items": [
+                "i21"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4145,
+                1101
+              ],
+              "wall": false,
+              "items": [
+                "i21"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4385,
+                1101
+              ],
+              "wall": false,
+              "items": [
+                "i21",
+                "i23"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4625,
+                1101
+              ],
+              "wall": false,
+              "items": [
+                "i23"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4805,
+                1101
+              ],
+              "wall": false,
+              "items": [
+                "i23",
+                "i15",
+                "i14"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        },
+        {
+          "edge": 1,
+          "probes": [
+            [
+              5285,
+              1521
+            ],
+            [
+              5285,
+              1641
+            ],
+            [
+              5285,
+              1801
+            ],
+            [
+              5285,
+              1961
+            ],
+            [
+              5285,
+              2081
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5285,
+                1521
+              ],
+              "wall": false,
+              "items": [
+                "i15",
+                "i19",
+                "i14"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5285,
+                1641
+              ],
+              "wall": false,
+              "items": [
+                "i15",
+                "i16",
+                "i19"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5285,
+                1801
+              ],
+              "wall": false,
+              "items": [
+                "i15",
+                "i16",
+                "i19"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5285,
+                1961
+              ],
+              "wall": false,
+              "items": [
+                "i15",
+                "i16",
+                "i19"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5285,
+                2081
+              ],
+              "wall": false,
+              "items": [
+                "i15",
+                "i16",
+                "i17",
+                "i18",
+                "i19"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        },
+        {
+          "edge": 2,
+          "probes": [
+            [
+              4805,
+              2501
+            ],
+            [
+              4625,
+              2501
+            ],
+            [
+              4385,
+              2501
+            ],
+            [
+              4145,
+              2501
+            ],
+            [
+              3965,
+              2501
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                4805,
+                2501
+              ],
+              "wall": false,
+              "items": [
+                "i24",
+                "i16",
+                "i17"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4625,
+                2501
+              ],
+              "wall": false,
+              "items": [
+                "i24"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4385,
+                2501
+              ],
+              "wall": false,
+              "items": [
+                "i22",
+                "i24"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4145,
+                2501
+              ],
+              "wall": false,
+              "items": [
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3965,
+                2501
+              ],
+              "wall": false,
+              "items": [
+                "i22",
+                "i10"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        },
+        {
+          "edge": 3,
+          "probes": [
+            [
+              3485,
+              2081
+            ],
+            [
+              3485,
+              1961
+            ],
+            [
+              3485,
+              1801
+            ],
+            [
+              3485,
+              1641
+            ],
+            [
+              3485,
+              1521
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                3485,
+                2081
+              ],
+              "wall": false,
+              "items": [
+                "i9",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3485,
+                1961
+              ],
+              "wall": false,
+              "items": [
+                "i9",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3485,
+                1801
+              ],
+              "wall": false,
+              "items": [
+                "i9"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3485,
+                1641
+              ],
+              "wall": false,
+              "items": [
+                "i9"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3485,
+                1521
+              ],
+              "wall": false,
+              "items": [
+                "i9"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i21",
+      "status": "blocked",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "sides": [
+        {
+          "edge": 0,
+          "probes": [
+            [
+              3937.5,
+              846
+            ],
+            [
+              4005,
+              846
+            ],
+            [
+              4095,
+              846
+            ],
+            [
+              4185,
+              846
+            ],
+            [
+              4252.5,
+              846
+            ]
+          ],
+          "clear": 3,
+          "obstruction": [
+            {
+              "point": [
+                3937.5,
+                846
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                4005,
+                846
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [
+            6
+          ],
+          "reachable": false
+        },
+        {
+          "edge": 1,
+          "probes": [
+            [
+              4620,
+              1213.5
+            ],
+            [
+              4620,
+              1281
+            ],
+            [
+              4620,
+              1371
+            ],
+            [
+              4620,
+              1461
+            ],
+            [
+              4620,
+              1528.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                4620,
+                1213.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i23"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                1281
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i23"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                1371
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i23"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                1461
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i23"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                1528.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i23"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        },
+        {
+          "edge": 3,
+          "probes": [
+            [
+              3570,
+              1528.5
+            ],
+            [
+              3570,
+              1461
+            ],
+            [
+              3570,
+              1371
+            ],
+            [
+              3570,
+              1281
+            ],
+            [
+              3570,
+              1213.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                3570,
+                1528.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i9"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                1461
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i9"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                1371
+              ],
+              "wall": true,
+              "items": [
+                "i20",
+                "i9"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                1281
+              ],
+              "wall": true,
+              "items": [
+                "i20",
+                "i9"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                1213.5
+              ],
+              "wall": true,
+              "items": [
+                "i20",
+                "i9"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i22",
+      "status": "blocked",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "sides": [
+        {
+          "edge": 0,
+          "probes": [
+            [
+              4252.5,
+              2756
+            ],
+            [
+              4185,
+              2756
+            ],
+            [
+              4095,
+              2756
+            ],
+            [
+              4005,
+              2756
+            ],
+            [
+              3937.5,
+              2756
+            ]
+          ],
+          "clear": 4,
+          "obstruction": [
+            {
+              "point": [
+                3937.5,
+                2756
+              ],
+              "wall": false,
+              "items": [
+                "i10"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            5
+          ],
+          "reachable": false
+        },
+        {
+          "edge": 1,
+          "probes": [
+            [
+              3570,
+              2388.5
+            ],
+            [
+              3570,
+              2321
+            ],
+            [
+              3570,
+              2231
+            ],
+            [
+              3570,
+              2141
+            ],
+            [
+              3570,
+              2073.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                3570,
+                2388.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                2321
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i9",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                2231
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i9",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                2141
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i9",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3570,
+                2073.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i9",
+                "i10"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        },
+        {
+          "edge": 3,
+          "probes": [
+            [
+              4620,
+              2073.5
+            ],
+            [
+              4620,
+              2141
+            ],
+            [
+              4620,
+              2231
+            ],
+            [
+              4620,
+              2321
+            ],
+            [
+              4620,
+              2388.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                4620,
+                2073.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i24"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                2141
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i24"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                2231
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i24"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                2321
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i24"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4620,
+                2388.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i24"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i23",
+      "status": "blocked",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "sides": [
+        {
+          "edge": 0,
+          "probes": [
+            [
+              4517.5,
+              846
+            ],
+            [
+              4585,
+              846
+            ],
+            [
+              4675,
+              846
+            ],
+            [
+              4765,
+              846
+            ],
+            [
+              4832.5,
+              846
+            ]
+          ],
+          "clear": 3,
+          "obstruction": [
+            {
+              "point": [
+                4765,
+                846
+              ],
+              "wall": false,
+              "items": [
+                "i13",
+                "i14"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4832.5,
+                846
+              ],
+              "wall": false,
+              "items": [
+                "i13",
+                "i14"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            6
+          ],
+          "reachable": false
+        },
+        {
+          "edge": 1,
+          "probes": [
+            [
+              5200,
+              1213.5
+            ],
+            [
+              5200,
+              1281
+            ],
+            [
+              5200,
+              1371
+            ],
+            [
+              5200,
+              1461
+            ],
+            [
+              5200,
+              1528.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5200,
+                1213.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i15",
+                "i19",
+                "i14"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                1281
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i15",
+                "i19",
+                "i14"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                1371
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i15",
+                "i19",
+                "i14"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                1461
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i15",
+                "i19",
+                "i14"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                1528.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i15",
+                "i19",
+                "i14"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        },
+        {
+          "edge": 3,
+          "probes": [
+            [
+              4150,
+              1528.5
+            ],
+            [
+              4150,
+              1461
+            ],
+            [
+              4150,
+              1371
+            ],
+            [
+              4150,
+              1281
+            ],
+            [
+              4150,
+              1213.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                4150,
+                1528.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i21"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                1461
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i21"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                1371
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i21"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                1281
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i21"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                1213.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i21"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i24",
+      "status": "blocked",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "sides": [
+        {
+          "edge": 0,
+          "probes": [
+            [
+              4832.5,
+              2756
+            ],
+            [
+              4765,
+              2756
+            ],
+            [
+              4675,
+              2756
+            ],
+            [
+              4585,
+              2756
+            ],
+            [
+              4517.5,
+              2756
+            ]
+          ],
+          "clear": 3,
+          "obstruction": [
+            {
+              "point": [
+                4832.5,
+                2756
+              ],
+              "wall": false,
+              "items": [
+                "i17"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4765,
+                2756
+              ],
+              "wall": false,
+              "items": [
+                "i17"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            5
+          ],
+          "reachable": false
+        },
+        {
+          "edge": 1,
+          "probes": [
+            [
+              4150,
+              2388.5
+            ],
+            [
+              4150,
+              2321
+            ],
+            [
+              4150,
+              2231
+            ],
+            [
+              4150,
+              2141
+            ],
+            [
+              4150,
+              2073.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                4150,
+                2388.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                2321
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                2231
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                2141
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4150,
+                2073.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i22"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        },
+        {
+          "edge": 3,
+          "probes": [
+            [
+              5200,
+              2073.5
+            ],
+            [
+              5200,
+              2141
+            ],
+            [
+              5200,
+              2231
+            ],
+            [
+              5200,
+              2321
+            ],
+            [
+              5200,
+              2388.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5200,
+                2073.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i15",
+                "i16",
+                "i17",
+                "i18",
+                "i19"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                2141
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i15",
+                "i16",
+                "i17",
+                "i18",
+                "i19"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                2231
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i16",
+                "i17",
+                "i18"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                2321
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i16",
+                "i17",
+                "i18"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5200,
+                2388.5
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i16",
+                "i17",
+                "i18"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i15",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5885,
+              1391
+            ],
+            [
+              5885,
+              1481
+            ],
+            [
+              5885,
+              1601
+            ],
+            [
+              5885,
+              1721
+            ],
+            [
+              5885,
+              1811
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5885,
+                1391
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1481
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1601
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1721
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1811
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i16",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5885,
+              1968.5
+            ],
+            [
+              5885,
+              2036
+            ],
+            [
+              5885,
+              2126
+            ],
+            [
+              5885,
+              2216
+            ],
+            [
+              5885,
+              2283.5
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5885,
+                1968.5
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                2036
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                2126
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                2216
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                2283.5
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i17",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5845,
+              2441
+            ],
+            [
+              5845,
+              2531
+            ],
+            [
+              5845,
+              2651
+            ],
+            [
+              5845,
+              2771
+            ],
+            [
+              5845,
+              2861
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5845,
+                2441
+              ],
+              "wall": true,
+              "items": [
+                "i16"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2531
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2651
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2771
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2861
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i18",
+      "status": "blocked",
+      "kind": "linked",
+      "parent": "i17",
+      "reason": "linked_to_working_item",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5845,
+              2441
+            ],
+            [
+              5845,
+              2531
+            ],
+            [
+              5845,
+              2651
+            ],
+            [
+              5845,
+              2771
+            ],
+            [
+              5845,
+              2861
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5845,
+                2441
+              ],
+              "wall": true,
+              "items": [
+                "i16"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2531
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2651
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2771
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5845,
+                2861
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i19",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5885,
+              1391
+            ],
+            [
+              5885,
+              1481
+            ],
+            [
+              5885,
+              1601
+            ],
+            [
+              5885,
+              1721
+            ],
+            [
+              5885,
+              1811
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5885,
+                1391
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1481
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1601
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1721
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1811
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i30",
+      "status": "not_applicable",
+      "kind": "none",
+      "reason": null,
+      "sides": []
+    },
+    {
+      "room": "R2",
+      "id": "i9",
+      "status": "passed",
+      "kind": "all",
+      "reason": null,
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              2660,
+              1951
+            ],
+            [
+              2660,
+              1801
+            ],
+            [
+              2660,
+              1601
+            ],
+            [
+              2660,
+              1401
+            ],
+            [
+              2660,
+              1251
+            ]
+          ],
+          "clear": 5,
+          "obstruction": [],
+          "components": [
+            1
+          ],
+          "reachable": true
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i12",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              2810,
+              3161
+            ],
+            [
+              2810,
+              3071
+            ],
+            [
+              2810,
+              2951
+            ],
+            [
+              2810,
+              2831
+            ],
+            [
+              2810,
+              2741
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                2810,
+                3161
+              ],
+              "wall": true,
+              "items": [
+                "i11"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2810,
+                3071
+              ],
+              "wall": true,
+              "items": [
+                "i11"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2810,
+                2951
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                2810,
+                2831
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                2810,
+                2741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i10",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "required_side_not_reached",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              3985,
+              2221
+            ],
+            [
+              3985,
+              2341
+            ],
+            [
+              3985,
+              2501
+            ],
+            [
+              3985,
+              2661
+            ],
+            [
+              3985,
+              2781
+            ]
+          ],
+          "clear": 1,
+          "obstruction": [
+            {
+              "point": [
+                3985,
+                2221
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3985,
+                2341
+              ],
+              "wall": false,
+              "items": [
+                "i20",
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3985,
+                2501
+              ],
+              "wall": false,
+              "items": [
+                "i22"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3985,
+                2661
+              ],
+              "wall": false,
+              "items": [
+                "i22"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            5
+          ],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i11",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              3105,
+              2951
+            ],
+            [
+              3225,
+              2951
+            ],
+            [
+              3385,
+              2951
+            ],
+            [
+              3545,
+              2951
+            ],
+            [
+              3665,
+              2951
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                3105,
+                2951
+              ],
+              "wall": true,
+              "items": [
+                "i12",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3225,
+                2951
+              ],
+              "wall": true,
+              "items": [
+                "i12",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3385,
+                2951
+              ],
+              "wall": false,
+              "items": [
+                "i12",
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3545,
+                2951
+              ],
+              "wall": false,
+              "items": [
+                "i10"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                3665,
+                2951
+              ],
+              "wall": false,
+              "items": [
+                "i10"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i13",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5885,
+              190.99999999999994
+            ],
+            [
+              5885,
+              280.99999999999994
+            ],
+            [
+              5885,
+              400.99999999999994
+            ],
+            [
+              5885,
+              521
+            ],
+            [
+              5885,
+              611
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5885,
+                190.99999999999994
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                280.99999999999994
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                400.99999999999994
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                521
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                611
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i14",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5885,
+              791
+            ],
+            [
+              5885,
+              881
+            ],
+            [
+              5885,
+              1001
+            ],
+            [
+              5885,
+              1121
+            ],
+            [
+              5885,
+              1211
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5885,
+                791
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                881
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1001
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1121
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5885,
+                1211
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i25",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              5750,
+              3700
+            ],
+            [
+              5750,
+              4000
+            ],
+            [
+              5750,
+              4400
+            ],
+            [
+              5750,
+              4800
+            ],
+            [
+              5750,
+              5100
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                5750,
+                3700
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5750,
+                4000
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5750,
+                4400
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5750,
+                4800
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                5750,
+                5100
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i28",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "required_side_not_reached",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              3750,
+              4715
+            ],
+            [
+              3750,
+              4580
+            ],
+            [
+              3750,
+              4400
+            ],
+            [
+              3750,
+              4220
+            ],
+            [
+              3750,
+              4085
+            ]
+          ],
+          "clear": 5,
+          "obstruction": [],
+          "components": [
+            4
+          ],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i26",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              2670,
+              5025
+            ],
+            [
+              2670,
+              4800
+            ],
+            [
+              2670,
+              4500
+            ],
+            [
+              2670,
+              4200
+            ],
+            [
+              2670,
+              3975
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                2670,
+                5025
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                4800
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                4500
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                4200
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                3975
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i27",
+      "status": "blocked",
+      "kind": "linked",
+      "parent": "i26",
+      "reason": "linked_to_working_item",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              2670,
+              5025
+            ],
+            [
+              2670,
+              4800
+            ],
+            [
+              2670,
+              4500
+            ],
+            [
+              2670,
+              4200
+            ],
+            [
+              2670,
+              3975
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                2670,
+                5025
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                4800
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                4500
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                4200
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2670,
+                3975
+              ],
+              "wall": true,
+              "items": [
+                "i27"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i29",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_grid_connection",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              4249.662517628013,
+              5240.35768490752
+            ],
+            [
+              4334.515331370399,
+              5325.210498649905
+            ],
+            [
+              4447.652416360246,
+              5438.347583639753
+            ],
+            [
+              4560.789501350094,
+              5551.4846686296005
+            ],
+            [
+              4645.64231509248,
+              5636.337482371986
+            ]
+          ],
+          "clear": 1,
+          "obstruction": [
+            {
+              "point": [
+                4334.515331370399,
+                5325.210498649905
+              ],
+              "wall": false,
+              "items": [
+                "i25"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4447.652416360246,
+                5438.347583639753
+              ],
+              "wall": false,
+              "items": [
+                "i25"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4560.789501350094,
+                5551.4846686296005
+              ],
+              "wall": false,
+              "items": [
+                "i25",
+                "i31"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                4645.64231509248,
+                5636.337482371986
+              ],
+              "wall": false,
+              "items": [
+                "i25",
+                "i31"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R2",
+      "id": "i31",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              4875,
+              6551
+            ],
+            [
+              4815,
+              6551
+            ],
+            [
+              4735,
+              6551
+            ],
+            [
+              4655,
+              6551
+            ],
+            [
+              4595,
+              6551
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                4875,
+                6551
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                4815,
+                6551
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                4735,
+                6551
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                4655,
+                6551
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                4595,
+                6551
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "id": "i36",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              3096,
+              3746
+            ],
+            [
+              3096,
+              3926
+            ],
+            [
+              3096,
+              4166
+            ],
+            [
+              3096,
+              4406
+            ],
+            [
+              3096,
+              4586
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                3096,
+                3746
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                3096,
+                3926
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                3096,
+                4166
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                3096,
+                4406
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                3096,
+                4586
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "id": "i37",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              2121,
+              4716
+            ],
+            [
+              2046,
+              4716
+            ],
+            [
+              1946,
+              4716
+            ],
+            [
+              1846,
+              4716
+            ],
+            [
+              1771,
+              4716
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                2121,
+                4716
+              ],
+              "wall": false,
+              "items": [
+                "i36",
+                "i32"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2046,
+                4716
+              ],
+              "wall": false,
+              "items": [
+                "i36",
+                "i32"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                1946,
+                4716
+              ],
+              "wall": false,
+              "items": [
+                "i32"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                1846,
+                4716
+              ],
+              "wall": false,
+              "items": [
+                "i32"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                1771,
+                4716
+              ],
+              "wall": false,
+              "items": [
+                "i32"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "id": "i32",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "required_side_not_reached",
+      "sides": [
+        {
+          "edge": 1,
+          "probes": [
+            [
+              2545.9999999999995,
+              4766
+            ],
+            [
+              2546,
+              5066
+            ],
+            [
+              2546,
+              5466
+            ],
+            [
+              2546,
+              5866
+            ],
+            [
+              2546.0000000000005,
+              6166
+            ]
+          ],
+          "clear": 2,
+          "obstruction": [
+            {
+              "point": [
+                2545.9999999999995,
+                4766
+              ],
+              "wall": false,
+              "items": [
+                "i36"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2546,
+                5866
+              ],
+              "wall": false,
+              "items": [
+                "i34"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                2546.0000000000005,
+                6166
+              ],
+              "wall": false,
+              "items": [
+                "i34"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [
+            2
+          ],
+          "reachable": false
+        },
+        {
+          "edge": 3,
+          "probes": [
+            [
+              346.0000000000001,
+              6166
+            ],
+            [
+              346.0000000000001,
+              5866
+            ],
+            [
+              346,
+              5466
+            ],
+            [
+              345.9999999999999,
+              5066
+            ],
+            [
+              345.9999999999999,
+              4766
+            ]
+          ],
+          "clear": 3,
+          "obstruction": [
+            {
+              "point": [
+                346.0000000000001,
+                6166
+              ],
+              "wall": false,
+              "items": [
+                "i33"
+              ],
+              "fixed": false
+            },
+            {
+              "point": [
+                346.0000000000001,
+                5866
+              ],
+              "wall": false,
+              "items": [
+                "i33"
+              ],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "id": "i33",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              503.5000000000002,
+              6741
+            ],
+            [
+              436.0000000000002,
+              6741
+            ],
+            [
+              346.0000000000002,
+              6741
+            ],
+            [
+              256.0000000000003,
+              6741
+            ],
+            [
+              188.50000000000028,
+              6741
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                503.5000000000002,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                436.0000000000002,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                346.0000000000002,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                256.0000000000003,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                188.50000000000028,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "id": "i34",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              2703.5,
+              6741
+            ],
+            [
+              2636,
+              6741
+            ],
+            [
+              2546,
+              6741
+            ],
+            [
+              2456,
+              6741
+            ],
+            [
+              2388.5,
+              6741
+            ]
+          ],
+          "clear": 0,
+          "obstruction": [
+            {
+              "point": [
+                2703.5,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                2636,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                2546,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": false
+            },
+            {
+              "point": [
+                2456,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            },
+            {
+              "point": [
+                2388.5,
+                6741
+              ],
+              "wall": true,
+              "items": [],
+              "fixed": true
+            }
+          ],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "id": "i35",
+      "status": "blocked",
+      "kind": "all",
+      "reason": "no_grid_connection",
+      "sides": [
+        {
+          "edge": 2,
+          "probes": [
+            [
+              345.99999999999994,
+              2941
+            ],
+            [
+              646,
+              2941
+            ],
+            [
+              1046,
+              2941
+            ],
+            [
+              1446,
+              2941
+            ],
+            [
+              1746,
+              2941
+            ]
+          ],
+          "clear": 5,
+          "obstruction": [],
+          "components": [],
+          "reachable": false
+        }
+      ]
+    }
+  ],
+  "accepted": false,
+  "explanation": "Локальная корректировка рабочих площадок с сохранением комплектности",
+  "seconds": 20.944669042,
+  "changes": [
+    {
+      "room": "R2",
+      "group": "dining",
+      "shift": [
+        0,
+        -400
+      ],
+      "before": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            3
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            4
+          ],
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i10",
+            0
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i25",
+            5
+          ],
+          [
+            "i28",
+            0
+          ],
+          [
+            "i26",
+            0
+          ],
+          [
+            "i29",
+            0
+          ],
+          [
+            "i31",
+            0
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 14
+      },
+      "after": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i10",
+            1
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i25",
+            5
+          ],
+          [
+            "i28",
+            0
+          ],
+          [
+            "i26",
+            0
+          ],
+          [
+            "i29",
+            0
+          ],
+          [
+            "i31",
+            0
+          ],
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            4
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            3
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 13
+      }
+    },
+    {
+      "room": "R2",
+      "group": "sofa-and-coffee",
+      "shift": [
+        400,
+        -100
+      ],
+      "before": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i10",
+            1
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i25",
+            5
+          ],
+          [
+            "i28",
+            0
+          ],
+          [
+            "i26",
+            0
+          ],
+          [
+            "i29",
+            0
+          ],
+          [
+            "i31",
+            0
+          ],
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            4
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            3
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 13
+      },
+      "after": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i10",
+            1
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i26",
+            0
+          ],
+          [
+            "i29",
+            1
+          ],
+          [
+            "i31",
+            0
+          ],
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            4
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            3
+          ],
+          [
+            "i25",
+            0
+          ],
+          [
+            "i28",
+            5
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 12
+      }
+    },
+    {
+      "room": "R2",
+      "id": "i10",
+      "before": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i10",
+            1
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i26",
+            0
+          ],
+          [
+            "i29",
+            1
+          ],
+          [
+            "i31",
+            0
+          ],
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            4
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            3
+          ],
+          [
+            "i25",
+            0
+          ],
+          [
+            "i28",
+            5
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 12
+      },
+      "after": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i26",
+            0
+          ],
+          [
+            "i29",
+            1
+          ],
+          [
+            "i31",
+            0
+          ],
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            4
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            3
+          ],
+          [
+            "i25",
+            0
+          ],
+          [
+            "i28",
+            5
+          ],
+          [
+            "i10",
+            1
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 12
+      },
+      "custom": {
+        "id": "i10",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "shoes",
+        "room": "R2",
+        "original": {
+          "w": 800,
+          "d": 350,
+          "h": 600
+        },
+        "final": {
+          "w": 800,
+          "d": 400,
+          "h": 600
+        },
+        "configuration": "shoe-storage",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    },
+    {
+      "room": "R2",
+      "id": "i26",
+      "before": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i26",
+            0
+          ],
+          [
+            "i29",
+            1
+          ],
+          [
+            "i31",
+            0
+          ],
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            4
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            3
+          ],
+          [
+            "i25",
+            0
+          ],
+          [
+            "i28",
+            5
+          ],
+          [
+            "i10",
+            1
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 12
+      },
+      "after": {
+        "passed": [
+          "i9"
+        ],
+        "available": [
+          [
+            "i15",
+            0
+          ],
+          [
+            "i16",
+            0
+          ],
+          [
+            "i17",
+            0
+          ],
+          [
+            "i19",
+            0
+          ],
+          [
+            "i9",
+            5
+          ],
+          [
+            "i12",
+            0
+          ],
+          [
+            "i11",
+            0
+          ],
+          [
+            "i13",
+            0
+          ],
+          [
+            "i14",
+            0
+          ],
+          [
+            "i29",
+            1
+          ],
+          [
+            "i31",
+            0
+          ],
+          [
+            "i20",
+            0
+          ],
+          [
+            "i21",
+            3
+          ],
+          [
+            "i22",
+            4
+          ],
+          [
+            "i23",
+            3
+          ],
+          [
+            "i24",
+            3
+          ],
+          [
+            "i25",
+            0
+          ],
+          [
+            "i28",
+            5
+          ],
+          [
+            "i10",
+            1
+          ],
+          [
+            "i26",
+            0
+          ]
+        ],
+        "portals": 0,
+        "blocked": 19,
+        "missing": 12
+      },
+      "custom": {
+        "id": "i26",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "tvst",
+        "room": "R2",
+        "original": {
+          "w": 1400,
+          "d": 400,
+          "h": 450
+        },
+        "final": {
+          "w": 1500,
+          "d": 400,
+          "h": 450
+        },
+        "configuration": "media-storage",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    },
+    {
+      "room": "R3",
+      "group": "sleeping",
+      "shift": [
+        100,
+        0
+      ],
+      "before": {
+        "passed": [],
+        "available": [
+          [
+            "i36",
+            0
+          ],
+          [
+            "i37",
+            0
+          ],
+          [
+            "i32",
+            2
+          ],
+          [
+            "i33",
+            0
+          ],
+          [
+            "i34",
+            0
+          ],
+          [
+            "i35",
+            5
+          ]
+        ],
+        "portals": 0,
+        "blocked": 6,
+        "missing": 5
+      },
+      "after": {
+        "passed": [],
+        "available": [
+          [
+            "i36",
+            0
+          ],
+          [
+            "i37",
+            0
+          ],
+          [
+            "i35",
+            5
+          ],
+          [
+            "i32",
+            5
+          ],
+          [
+            "i33",
+            0
+          ],
+          [
+            "i34",
+            0
+          ]
+        ],
+        "portals": 0,
+        "blocked": 6,
+        "missing": 4
+      }
+    },
+    {
+      "room": "R3",
+      "id": "i36",
+      "before": {
+        "passed": [],
+        "available": [
+          [
+            "i36",
+            0
+          ],
+          [
+            "i37",
+            0
+          ],
+          [
+            "i35",
+            5
+          ],
+          [
+            "i32",
+            5
+          ],
+          [
+            "i33",
+            0
+          ],
+          [
+            "i34",
+            0
+          ]
+        ],
+        "portals": 0,
+        "blocked": 6,
+        "missing": 4
+      },
+      "after": {
+        "passed": [],
+        "available": [
+          [
+            "i37",
+            0
+          ],
+          [
+            "i35",
+            5
+          ],
+          [
+            "i32",
+            5
+          ],
+          [
+            "i33",
+            0
+          ],
+          [
+            "i34",
+            0
+          ],
+          [
+            "i36",
+            0
+          ]
+        ],
+        "portals": 0,
+        "blocked": 6,
+        "missing": 4
+      },
+      "custom": {
+        "id": "i36",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "vanity",
+        "room": "R3",
+        "original": {
+          "w": 1000,
+          "d": 450,
+          "h": 750
+        },
+        "final": {
+          "w": 1200,
+          "d": 500,
+          "h": 750
+        },
+        "configuration": "vanity",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    },
+    {
+      "room": "R3",
+      "id": "i35",
+      "before": {
+        "passed": [],
+        "available": [
+          [
+            "i37",
+            0
+          ],
+          [
+            "i35",
+            5
+          ],
+          [
+            "i32",
+            5
+          ],
+          [
+            "i33",
+            0
+          ],
+          [
+            "i34",
+            0
+          ],
+          [
+            "i36",
+            0
+          ]
+        ],
+        "portals": 0,
+        "blocked": 6,
+        "missing": 4
+      },
+      "after": {
+        "passed": [],
+        "available": [
+          [
+            "i37",
+            0
+          ],
+          [
+            "i32",
+            5
+          ],
+          [
+            "i33",
+            0
+          ],
+          [
+            "i34",
+            0
+          ],
+          [
+            "i36",
+            0
+          ],
+          [
+            "i35",
+            5
+          ]
+        ],
+        "portals": 0,
+        "blocked": 6,
+        "missing": 4
+      },
+      "custom": {
+        "id": "i35",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "sliding",
+        "room": "R3",
+        "original": {
+          "w": 2000,
+          "d": 650,
+          "h": 2400
+        },
+        "final": {
+          "w": 2000,
+          "d": 650,
+          "h": 2500
+        },
+        "configuration": "sliding-wardrobe",
+        "mountingGapMm": 20,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем."
+      }
+    }
+  ],
+  "furniture": {
+    "counts": {
+      "ready": 34,
+      "custom": 4,
+      "modular": 0,
+      "customer": 0
+    },
+    "changes": [
+      {
+        "id": "i10",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "shoes",
+        "room": "R2",
+        "original": {
+          "w": 800,
+          "d": 350,
+          "h": 600
+        },
+        "final": {
+          "w": 800,
+          "d": 400,
+          "h": 600
+        },
+        "configuration": "shoe-storage",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем.",
+        "volumeChangeM3": 0.024
+      },
+      {
+        "id": "i26",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "tvst",
+        "room": "R2",
+        "original": {
+          "w": 1400,
+          "d": 400,
+          "h": 450
+        },
+        "final": {
+          "w": 1500,
+          "d": 400,
+          "h": 450
+        },
+        "configuration": "media-storage",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем.",
+        "volumeChangeM3": 0.018
+      },
+      {
+        "id": "i36",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "vanity",
+        "room": "R3",
+        "original": {
+          "w": 1000,
+          "d": 450,
+          "h": 750
+        },
+        "final": {
+          "w": 1200,
+          "d": 500,
+          "h": 750
+        },
+        "configuration": "vanity",
+        "mountingGapMm": 15,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем.",
+        "volumeChangeM3": 0.1125
+      },
+      {
+        "id": "i35",
+        "category": "custom",
+        "resizable": true,
+        "lockedPosition": false,
+        "name": "sliding",
+        "room": "R3",
+        "original": {
+          "w": 2000,
+          "d": 650,
+          "h": 2400
+        },
+        "final": {
+          "w": 2000,
+          "d": 650,
+          "h": 2500
+        },
+        "configuration": "sliding-wardrobe",
+        "mountingGapMm": 20,
+        "reason": "Подбор хранения под доступную геометрию и подходы",
+        "constructionStatus": "experimental",
+        "materials": null,
+        "interior": null,
+        "cost": null,
+        "catalogAlternative": "unknown",
+        "comments": "Монтаж и наполнение требуют проверки изготовителем.",
+        "volumeChangeM3": 0.13
+      }
+    ],
+    "storageVolumeM3": 5.152,
+    "cost": null,
+    "usefulStorageM3": null
+  },
+  "refinement_seconds": 24.516370959
+}

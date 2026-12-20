@@ -47,5 +47,9 @@
   "refine_step_mm": 100,
   "refine_radius_steps": 4,
   "refine_passes": 2,
-  "refine_pair_distance_mm": 2300
+  "refine_pair_distance_mm": 2300,
+  "refine_compound_sizes": 4,
+  "storage_wall_depth_mm": 450,
+  "storage_wall_minimum_mm": 600,
+  "storage_wall_sample_mm": 50
 }

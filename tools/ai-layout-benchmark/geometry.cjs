@@ -1,3 +1,4 @@
+const {allowedSize,installationFootprint}=require('./furniture-sizing.cjs');
 const fs = require('node:fs');
 const {catalog, footprint, outsideArea, overlapArea, collision} = require('./geometry-core.cjs');
 const input = JSON.parse(fs.readFileSync(0,'utf8'));
@@ -15,11 +16,11 @@ if(process.argv[2]==='export'){
     if (!it || typeof it!=="object") {errors.push([i,"schema"]);continue;}
     const room=scene.rooms.find(r=>r.id===it.room), c=scene.catalog.find(c=>c.t===it.type);
     if(!room||!c||!['x','y','ang','w','d','h','mount'].every(k=>Number.isFinite(it[k]))){errors.push([i,'schema']);continue;}
-    if(['w','d','h'].some(k=>it[k]!==c[k])) errors.push([i,'catalog dimensions']);
+    if(!allowedSize(it,c,scene.products||[])) errors.push([i,'catalog dimensions']);
     if(it.mount<0||it.mount+it.h>room.ceiling)errors.push([i,'height']);
     if (['w','d','h'].some(k=>it[k]<=0)) {errors.push([i,'schema']);continue;}
     const box=footprint(it);
-    if(outsideArea(box,room.points)>1) errors.push([i,'outside']);
+    if(outsideArea(installationFootprint(it),room.points)>1) errors.push([i,'outside']);
     for(const fixed of room.fixed || []) {
       if (['x','y','w','d','h'].every(k=>Number.isFinite(fixed[k])) &&
           collision(it,{ang:0,mount:0,...fixed},box)) errors.push([i,'fixed obstacle']);

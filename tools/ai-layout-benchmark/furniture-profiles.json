@@ -1,0 +1,12 @@
+{
+  "version": 1, "status": "experimental", "defaultMode": "mixed",
+  "types": {
+    "sliding": {"axes":{"w":[1600,2000,2400,100],"d":[600,650,700,25],"h":[2100,2300,2500,100]},"gap":20,"configuration":"sliding-wardrobe"},
+    "hall": {"axes":{"w":[800,1000,1200,100],"d":[350,450,500,50]},"gap":15,"configuration":"entry-storage"},
+    "shoes": {"axes":{"w":[600,800,1000,100],"d":[300,350,400,50]},"gap":15,"configuration":"shoe-storage"},
+    "vanity": {"axes":{"w":[800,1000,1200,100],"d":[400,450,500,50]},"gap":15,"configuration":"vanity"},
+    "tvst": {"axes":{"w":[1200,1400,1800,100],"d":[350,400,500,50]},"gap":15,"configuration":"media-storage"},
+    "ward1": {"axes":{"w":[400,450,600,50],"d":[550,600,650,50]},"gap":20,"configuration":"hinged-wardrobe"},
+    "kmod": {"axes":{"w":[400,600,800,50]},"gap":15,"configuration":"base-cabinet"}
+  }
+}

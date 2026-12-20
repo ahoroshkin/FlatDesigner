@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(403,{"error":"Недопустимый хост"})
         route=urlsplit(self.path).path
         if route=="/ai-layout/status":
-            return self.json(200,{"models":list(LIMITS),"stages":list(STAGES)})
+            return self.json(200,{"models":list(LIMITS),"stages":list(STAGES),"furnitureProfiles":json.loads((ROOT/"furniture-profiles.json").read_text())})
         if route=="/":
             route="/index.html"
         permitted=route in ("/index.html","/sw.js","/manifest.json","/tools/ai-layout-benchmark/preview.js") or route.startswith(
@@ -98,6 +98,24 @@ class Handler(BaseHTTPRequestHandler):
         items=run(send,scene,wishes,turns=4,seconds=180,semantic_rules=semantic)
         stages.append("Локальное исправление и проверка")
         items=dispatch(scene,items,[{"action":"repair","room":r["id"]} for r in scene["rooms"]])["items"]
+        sizing=data.get("sizing",{})
+        mode=sizing.get("mode","mixed")
+        if mode not in {"ready","mixed","custom"}:
+            raise ValueError()
+        furniture=None
+        if items and (mode!="ready" or sizing.get("replaceModels")):
+            stages.append("Подбор размеров и проверка подходов")
+            payload={"scene":scene,"items":items,"sizing":{"mode":mode,
+                "capacity":sizing.get("capacity") is True,"replaceModels":sizing.get("replaceModels") is True,
+                "lockedIds":sizing.get("lockedIds",[])}}
+            try:
+                output=subprocess.check_output(["node",str(ROOT/"sizing-refine-api.cjs")],
+                    input=json.dumps(payload).encode(),timeout=40)
+                adapted=json.loads(output)
+                items=adapted["items"]
+                furniture=adapted["furniture"]
+            except subprocess.TimeoutExpired:
+                stages.append("Локальный подбор остановлен по времени")
         rooms=[r["id"] for r in scene["rooms"]]
         check=dispatch(scene,items,[{"action":"validate","room":r} for r in rooms])
         issues=[f"{room}: {item}" for room,invalid in zip(rooms,check["responses"]) for item in invalid]
@@ -120,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
                 for warning in evaluate({**scene,"rooms":accessible_rooms},plan,check["placed"]):
                     i=items[warning[0]]
                     issues.append(f"{i['room']}: {i['id']} — {warning[-1]}")
-        self.json(200,{"unknown":unknown,"snapshot":snapshot,"items":items,"issues":issues,"stages":stages})
+        self.json(200,{"furniture":furniture,"unknown":unknown,"snapshot":snapshot,"items":items,"issues":issues,"stages":stages})
 
 
 if __name__=="__main__":

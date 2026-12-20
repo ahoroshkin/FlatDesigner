@@ -1,0 +1,1071 @@
+{
+  "passageMm": 600,
+  "blocked": [
+    {
+      "id": "i7",
+      "type": "washcol",
+      "room": "R1",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i8",
+      "type": "towel",
+      "room": "R1",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i3",
+      "type": "inst",
+      "room": "R1",
+      "kind": "linked",
+      "parent": "i4",
+      "reason": "linked_to_working_item",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i4",
+      "type": "wc",
+      "room": "R1",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "type": "dtable",
+      "room": "R2",
+      "kind": "any",
+      "reason": "no_clear_working_probe",
+      "blockers": [
+        {
+          "id": "i21",
+          "type": "chair"
+        },
+        {
+          "id": "i23",
+          "type": "chair"
+        },
+        {
+          "id": "i15",
+          "type": "sink"
+        },
+        {
+          "id": "i14",
+          "type": "kpenov"
+        },
+        {
+          "id": "i19",
+          "type": "kmodw"
+        },
+        {
+          "id": "i16",
+          "type": "dish"
+        },
+        {
+          "id": "i17",
+          "type": "hob"
+        },
+        {
+          "id": "i18",
+          "type": "hoodtel"
+        },
+        {
+          "id": "i24",
+          "type": "chair"
+        },
+        {
+          "id": "i22",
+          "type": "chair"
+        },
+        {
+          "id": "i10",
+          "type": "shoes"
+        },
+        {
+          "id": "i9",
+          "type": "hall"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 0,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        },
+        {
+          "edge": 1,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 3,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i21",
+      "type": "chair",
+      "room": "R2",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "blockers": [
+        {
+          "id": "i20",
+          "type": "dtable"
+        },
+        {
+          "id": "i23",
+          "type": "chair"
+        },
+        {
+          "id": "i9",
+          "type": "hall"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 0,
+          "clear": 3,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        },
+        {
+          "edge": 1,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 3,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i22",
+      "type": "chair",
+      "room": "R2",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "blockers": [
+        {
+          "id": "i10",
+          "type": "shoes"
+        },
+        {
+          "id": "i20",
+          "type": "dtable"
+        },
+        {
+          "id": "i9",
+          "type": "hall"
+        },
+        {
+          "id": "i24",
+          "type": "chair"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 0,
+          "clear": 4,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 1,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 3,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i23",
+      "type": "chair",
+      "room": "R2",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "blockers": [
+        {
+          "id": "i13",
+          "type": "kpenfr"
+        },
+        {
+          "id": "i14",
+          "type": "kpenov"
+        },
+        {
+          "id": "i20",
+          "type": "dtable"
+        },
+        {
+          "id": "i15",
+          "type": "sink"
+        },
+        {
+          "id": "i19",
+          "type": "kmodw"
+        },
+        {
+          "id": "i21",
+          "type": "chair"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 0,
+          "clear": 3,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 1,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 3,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i24",
+      "type": "chair",
+      "room": "R2",
+      "kind": "any",
+      "reason": "required_side_not_reached",
+      "blockers": [
+        {
+          "id": "i17",
+          "type": "hob"
+        },
+        {
+          "id": "i20",
+          "type": "dtable"
+        },
+        {
+          "id": "i22",
+          "type": "chair"
+        },
+        {
+          "id": "i15",
+          "type": "sink"
+        },
+        {
+          "id": "i16",
+          "type": "dish"
+        },
+        {
+          "id": "i18",
+          "type": "hoodtel"
+        },
+        {
+          "id": "i19",
+          "type": "kmodw"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 0,
+          "clear": 3,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 1,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 3,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i15",
+      "type": "sink",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i16",
+      "type": "dish",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i17",
+      "type": "hob",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [
+        {
+          "id": "i16",
+          "type": "dish"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i18",
+      "type": "hoodtel",
+      "room": "R2",
+      "kind": "linked",
+      "parent": "i17",
+      "reason": "linked_to_working_item",
+      "blockers": [
+        {
+          "id": "i16",
+          "type": "dish"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i19",
+      "type": "kmodw",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i12",
+      "type": "mirrfull",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [
+        {
+          "id": "i11",
+          "type": "banq"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i10",
+      "type": "shoes",
+      "room": "R2",
+      "kind": "all",
+      "reason": "required_side_not_reached",
+      "blockers": [
+        {
+          "id": "i20",
+          "type": "dtable"
+        },
+        {
+          "id": "i22",
+          "type": "chair"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 1,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i11",
+      "type": "banq",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [
+        {
+          "id": "i12",
+          "type": "mirrfull"
+        },
+        {
+          "id": "i10",
+          "type": "shoes"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i13",
+      "type": "kpenfr",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i14",
+      "type": "kpenov",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i25",
+      "type": "sofa",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i28",
+      "type": "coffee",
+      "room": "R2",
+      "kind": "all",
+      "reason": "required_side_not_reached",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 5,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i26",
+      "type": "tvst",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [
+        {
+          "id": "i27",
+          "type": "tv"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i27",
+      "type": "tv",
+      "room": "R2",
+      "kind": "linked",
+      "parent": "i26",
+      "reason": "linked_to_working_item",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i29",
+      "type": "armchair",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_grid_connection",
+      "blockers": [
+        {
+          "id": "i25",
+          "type": "sofa"
+        },
+        {
+          "id": "i31",
+          "type": "floorlamp"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 1,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i31",
+      "type": "floorlamp",
+      "room": "R2",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "i36",
+      "type": "vanity",
+      "room": "R3",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i37",
+      "type": "pouf",
+      "room": "R3",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [
+        {
+          "id": "i36",
+          "type": "vanity"
+        },
+        {
+          "id": "i32",
+          "type": "bed2"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i32",
+      "type": "bed2",
+      "room": "R3",
+      "kind": "all",
+      "reason": "required_side_not_reached",
+      "blockers": [
+        {
+          "id": "i36",
+          "type": "vanity"
+        },
+        {
+          "id": "i34",
+          "type": "nstand"
+        },
+        {
+          "id": "i33",
+          "type": "nstand"
+        }
+      ],
+      "sides": [
+        {
+          "edge": 1,
+          "clear": 2,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        },
+        {
+          "edge": 3,
+          "clear": 3,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    },
+    {
+      "id": "i33",
+      "type": "nstand",
+      "room": "R3",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "i34",
+      "type": "nstand",
+      "room": "R3",
+      "kind": "all",
+      "reason": "no_clear_working_probe",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 0,
+          "reachable": false,
+          "wall": true,
+          "fixed": true
+        }
+      ]
+    },
+    {
+      "id": "i35",
+      "type": "sliding",
+      "room": "R3",
+      "kind": "all",
+      "reason": "no_grid_connection",
+      "blockers": [],
+      "sides": [
+        {
+          "edge": 2,
+          "clear": 5,
+          "reachable": false,
+          "wall": false,
+          "fixed": false
+        }
+      ]
+    }
+  ],
+  "mostFrequent": [
+    {
+      "id": "i20",
+      "count": 5,
+      "type": "dtable"
+    },
+    {
+      "id": "i16",
+      "count": 4,
+      "type": "dish"
+    },
+    {
+      "id": "i15",
+      "count": 3,
+      "type": "sink"
+    },
+    {
+      "id": "i19",
+      "count": 3,
+      "type": "kmodw"
+    },
+    {
+      "id": "i22",
+      "count": 3,
+      "type": "chair"
+    },
+    {
+      "id": "i10",
+      "count": 3,
+      "type": "shoes"
+    },
+    {
+      "id": "i9",
+      "count": 3,
+      "type": "hall"
+    },
+    {
+      "id": "i21",
+      "count": 2,
+      "type": "chair"
+    }
+  ],
+  "walls": [
+    {
+      "room": "R1",
+      "free": [],
+      "niches": []
+    },
+    {
+      "room": "R2",
+      "free": [
+        {
+          "edge": 4,
+          "start": 0,
+          "stop": 600,
+          "depth": 450
+        },
+        {
+          "edge": 5,
+          "start": 50,
+          "stop": 950,
+          "depth": 450
+        },
+        {
+          "edge": 9,
+          "start": 0,
+          "stop": 1100,
+          "depth": 450
+        },
+        {
+          "edge": 10,
+          "start": 50,
+          "stop": 1200,
+          "depth": 450
+        },
+        {
+          "edge": 11,
+          "start": 5450,
+          "stop": 6700,
+          "depth": 450
+        },
+        {
+          "edge": 18,
+          "start": 0,
+          "stop": 750,
+          "depth": 450
+        },
+        {
+          "edge": 18,
+          "start": 1600,
+          "stop": 2500,
+          "depth": 450
+        }
+      ],
+      "niches": [
+        {
+          "contour": [
+            [
+              2046,
+              16
+            ],
+            [
+              2050,
+              -124
+            ],
+            [
+              3027,
+              -122
+            ],
+            [
+              3031,
+              18
+            ]
+          ],
+          "faces": [
+            {
+              "points": [
+                [
+                  2046,
+                  16
+                ],
+                [
+                  2050,
+                  -124
+                ]
+              ],
+              "inward": 1
+            },
+            {
+              "points": [
+                [
+                  2050,
+                  -124
+                ],
+                [
+                  3027,
+                  -122
+                ]
+              ],
+              "inward": 1
+            },
+            {
+              "points": [
+                [
+                  3027,
+                  -122
+                ],
+                [
+                  3031,
+                  18
+                ]
+              ],
+              "inward": 1
+            }
+          ]
+        },
+        {
+          "contour": [
+            [
+              3031,
+              18
+            ],
+            [
+              3662,
+              -2
+            ],
+            [
+              3669,
+              999
+            ],
+            [
+              3055,
+              980
+            ]
+          ],
+          "faces": [
+            {
+              "points": [
+                [
+                  3031,
+                  18
+                ],
+                [
+                  3662,
+                  -2
+                ]
+              ],
+              "inward": 1
+            },
+            {
+              "points": [
+                [
+                  3662,
+                  -2
+                ],
+                [
+                  3669,
+                  999
+                ]
+              ],
+              "inward": 1
+            },
+            {
+              "points": [
+                [
+                  3669,
+                  999
+                ],
+                [
+                  3055,
+                  980
+                ]
+              ],
+              "inward": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "room": "R3",
+      "free": [
+        {
+          "edge": 1,
+          "start": 700,
+          "stop": 2800,
+          "depth": 450
+        },
+        {
+          "edge": 2,
+          "start": 50,
+          "stop": 1885.012997302671,
+          "depth": 450
+        },
+        {
+          "edge": 4,
+          "start": 50,
+          "stop": 900,
+          "depth": 450
+        },
+        {
+          "edge": 4,
+          "start": 2150,
+          "stop": 3400,
+          "depth": 450
+        }
+      ],
+      "niches": []
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+const {classify,sizeOptions,installationFootprint,furnitureSummary}=require('./furniture-sizing.cjs');
 const {reserveRoutes,respectsReservation}=require('./reservation.cjs');
 const {apartmentReport}=require('./routing.cjs');
 const {footprint,outsideArea,collision}=require('./geometry-core.cjs');
@@ -5,7 +6,7 @@ const {operatingZones}=require('./opening-zones.cjs');
 const {jointLayout,penalty,workingSpacePenalty}=require('./joint-groups.cjs');
 const settings=require('./ergonomics-experimental.json');
 
-function arrangements(group, room, inventory, reserved, config) {
+function arrangements(group, room, inventory, reserved, config, sizing={mode:"ready"}) {
   const members=group.members.map(id=>inventory.get(id));
   const obstacles=(room.fixed||[]).filter(i=>['x','y','w','d','h'].every(k=>Number.isFinite(i[k])))
     .map(i=>({mount:0,ang:0,...i}));
@@ -33,14 +34,14 @@ function arrangements(group, room, inventory, reserved, config) {
         const original=inventory.get(item.id);
         const moves=group.flexible?.includes(item.id)?[0,-step,step,-2*step,2*step]:[0];
         let found;
-        for(const dx of moves) for(const dy of moves) {
+        for(const size of sizeOptions(item,sizing)) for(const dx of moves) for(const dy of moves) {
           if(found)continue;
-          const pose={...item,x:item.x+x+dx,y:item.y+y+dy};
+          const pose={...size,x:item.x+x+dx,y:item.y+y+dy};
           if((item.fixed||item.locked)&&(Math.abs(pose.x-original.x)>1e-6||Math.abs(pose.y-original.y)>1e-6||
             ((pose.ang-original.ang)%360+360)%360!==0))continue;
           const box=footprint(pose);
           if(box.some(([u,v])=>u<Math.min(...xs)-1||u>maxX+1||v<Math.min(...ys)-1||v>maxY+1)||
-             outsideArea(box,room.points)>1||!respectsReservation(pose,reserved)||
+             outsideArea(installationFootprint(pose),room.points)>1||!respectsReservation(pose,reserved)||
              [...obstacles,...poses].some(p=>collision(pose,p,box)))continue;
           found=pose;
         }
@@ -65,7 +66,8 @@ function arrangements(group, room, inventory, reserved, config) {
   return selected;
 }
 
-function solveGroups(scene, items, template, {config=settings,mode=0,preferWorkingSpace=false}={}) {
+function solveGroups(scene, items, template, {config=settings,mode=0,preferWorkingSpace=false,sizing={mode:"ready"}}={}) {
+  items=items.map(item=>classify(item).lockedPosition&&!item.locked?{...item,locked:true}:item);
   const inventory=new Map(items.map(item=>[item.id,item]));
   const covered=template.groups.flatMap(group=>group.members);
   if(inventory.size!==items.length||covered.length!==items.length||new Set(covered).size!==covered.length||
@@ -79,7 +81,7 @@ function solveGroups(scene, items, template, {config=settings,mode=0,preferWorki
       if(group.members.some(id=>inventory.get(id).room!==room.id))throw Error('Cross-room group');
       const search=template.jointRooms?.includes(room.id)?{...config,
         group_grid_mm:config.joint_group_grid_mm,group_candidate_limit:config.joint_group_candidate_limit}:config;
-      return {group,candidates:arrangements(group,room,inventory,envelopes,search)};
+      return {group,candidates:arrangements(group,room,inventory,envelopes,search,sizing)};
     }).sort((a,b)=>{
       const preferred=template.priorityProfiles?.[mode]?.[room.id];
       if(preferred) {
@@ -138,7 +140,7 @@ function solveGroups(scene, items, template, {config=settings,mode=0,preferWorki
       selected.some(o=>o!==p&&o.room===p.room&&collision(p,o));
   }).map(i=>i.id);
   return {items:selected,unresolved,geometry,openings,groups:alternatives,problems,visited,
-    engineering:"unknown",
+    engineering:"unknown",furniture:furnitureSummary(selected),
     rooms:route.rooms.map(({room,status})=>({room,status})),access:route.items,
     accepted:!unresolved.length&&!geometry.length&&!openings.length&&route.rooms.every(r=>r.status==='passed')&&route.items.every(r=>r.status==='passed'||r.status==='not_applicable')};
 }
