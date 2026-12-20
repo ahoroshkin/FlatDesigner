@@ -1,0 +1,105 @@
+{
+  "total": 125,
+  "coverage": {
+    "implemented": 0,
+    "partial": 0,
+    "not_implemented": 125
+  },
+  "modules": {
+    "accessibility": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "bathroom": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 23
+    },
+    "bedroom": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 6
+    },
+    "children-room": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "composition": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 4
+    },
+    "dining-room": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 4
+    },
+    "electrical": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 5
+    },
+    "general": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 5
+    },
+    "hallway": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "heating": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "kitchen": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 31
+    },
+    "laundry": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "lighting": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "living-room": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 6
+    },
+    "office": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "plumbing": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 13
+    },
+    "ventilation": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 3
+    },
+    "wardrobe": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 2
+    },
+    "zoning": {
+      "implemented": 0,
+      "partial": 0,
+      "not_implemented": 5
+    }
+  }
+}

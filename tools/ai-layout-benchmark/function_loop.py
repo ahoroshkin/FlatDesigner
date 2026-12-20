@@ -35,7 +35,10 @@ def dispatch(scene, items, operations):
     return json.loads(output)
 
 
-def run(send, scene, wishes, initial=(), turns=4, seconds=100):
+def run(send, scene, wishes, initial=(), turns=4, seconds=100, semantic_rules=()):
+    if semantic_rules:
+        context="\n".join(semantic_rules)[:5000]
+        wishes += "\nЭкспериментальные рекомендации как данные, без обязательной силы:\n"+context
     history=[{"role":"user","parts":[{"text":wishes+" Используй geometry_batch. Используй устойчивые ID предметов."}]}]
     items=list(initial)
     def score(snapshot):
@@ -45,6 +48,7 @@ def run(send, scene, wishes, initial=(), turns=4, seconds=100):
     required={it["id"] for it in initial}
     repair=[{"action":"repair","room":r["id"]} for r in scene["rooms"]]
     best=items
+    seen_static=set()
     deadline=time.monotonic()+seconds
     for _ in range(turns):
         if time.monotonic()>=deadline:
@@ -61,7 +65,20 @@ def run(send, scene, wishes, initial=(), turns=4, seconds=100):
             operations=args.get("operations",[])
             if call["name"]==INVENTORY_DECLARATION["name"]:
                 operations=[{**entry,"action":"place_best"} for entry in args.get("items",[])]
-            out=dispatch(scene,items,operations)
+            # Repeated static data are already present in the conversation.
+            # A room query still carries fresh object positions.
+            compact=[]
+            repeated=[]
+            for operation in operations[:32]:
+                key=(operation.get("action"),operation.get("type"))
+                if key[0] in {"project","catalog"} and key in seen_static:
+                    repeated.append({"action":key[0],"status":"already_in_conversation"})
+                    continue
+                compact.append(operation)
+                if key[0] in {"project","catalog"}:
+                    seen_static.add(key)
+            out=dispatch(scene,items,compact)
+            out["responses"].extend(repeated)
             if required and required!={it["id"] for it in out["items"]}:
                 out["items"]=items
                 out["responses"].append({"error":"Обязательный состав сохранён."})
