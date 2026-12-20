@@ -1,6 +1,7 @@
 """Read-only professional knowledge adapter. The archive is data, never code."""
 import json
 import re
+from pathlib import Path
 from zipfile import ZipFile
 
 MAX_MEMBER = 4_000_000
@@ -161,14 +162,23 @@ def inspect_archive(path):
         schema=read_json(archive,"DESIGN_RULES_SCHEMA.json")
     references={source["source_id"] for rule in rules for source in rule.get("sources",[])
                 if isinstance(source,dict) and "source_id" in source}
-    invalid_cases=[case["test_id"] for case in cases if
-                   not set(case["rules_checked"]).issubset(ids) or not isinstance(case.get("expected_result"),dict)]
+    quarantine=json.loads(Path(__file__).with_name("knowledge-v2-quarantine.json").read_text())
+    isolated={}
+    invalid_cases=[]
+    for case in cases:
+        missing=sorted(set(case["rules_checked"])-ids)
+        if missing or not isinstance(case.get("expected_result"),dict):
+            invalid_cases.append(case["test_id"])
+        if (catalog.get("version")==quarantine["version"] and missing and
+                missing==quarantine["cases"].get(case["test_id"])):
+            isolated[case["test_id"]]=missing
     return {**coverage(rules,PHYSICAL_CHECKS),"version":catalog.get("version"),"schema_version":catalog["schema_version"],
             "schema_draft":schema["$schema"],"sources":len(sources),"distinct_sources":len(registry),
             "missing_source_ids":sorted(references-registry),"scenarios":len(cases),
             "distinct_scenarios":len({case["test_id"] for case in cases}),
-            "invalid_scenario_references":invalid_cases,
-            "execution":{"passed":0,"failed":0,"unknown":len(cases)}}
+            "invalid_scenario_references":invalid_cases,"quarantined_scenarios":isolated,
+            "unexpected_invalid_scenarios":[i for i in invalid_cases if i not in isolated],
+            "execution":{"passed":0,"failed":0,"unknown":len(cases)-len(isolated),"quarantined":len(isolated)}}
 
 
 if __name__=="__main__":

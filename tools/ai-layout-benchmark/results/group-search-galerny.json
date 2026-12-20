@@ -1,0 +1,792 @@
+{
+  "items": [
+    {
+      "room": "R1",
+      "type": "washcol",
+      "x": 1450,
+      "y": 400,
+      "w": 600,
+      "d": 600,
+      "h": 1700,
+      "ang": 180,
+      "mount": 0,
+      "id": "i7",
+      "groupId": "laundry"
+    },
+    {
+      "room": "R1",
+      "type": "towel",
+      "x": 50,
+      "y": 1100,
+      "w": 500,
+      "d": 100,
+      "h": 800,
+      "ang": 90,
+      "mount": 1000,
+      "id": "i8",
+      "groupId": "laundry"
+    },
+    {
+      "room": "R1",
+      "type": "bath",
+      "x": 920,
+      "y": 2190,
+      "w": 1700,
+      "d": 700,
+      "h": 600,
+      "ang": 180,
+      "mount": 0,
+      "id": "i0",
+      "groupId": "bathing"
+    },
+    {
+      "room": "R1",
+      "type": "bmix",
+      "x": 920,
+      "y": 1880,
+      "w": 300,
+      "d": 200,
+      "h": 1250,
+      "ang": 180,
+      "mount": 750,
+      "id": "i1",
+      "groupId": "bathing"
+    },
+    {
+      "room": "R1",
+      "type": "bathscr",
+      "x": 1320,
+      "y": 2190,
+      "w": 800,
+      "d": 8,
+      "h": 1400,
+      "ang": 180,
+      "mount": 600,
+      "id": "i2",
+      "groupId": "bathing"
+    },
+    {
+      "room": "R1",
+      "type": "inst",
+      "x": 371,
+      "y": 820,
+      "w": 500,
+      "d": 200,
+      "h": 1130,
+      "ang": 360,
+      "mount": 0,
+      "id": "i3",
+      "groupId": "toilet"
+    },
+    {
+      "room": "R1",
+      "type": "wc",
+      "x": 370.99999999999994,
+      "y": 370,
+      "w": 380,
+      "d": 700,
+      "h": 800,
+      "ang": 540,
+      "mount": 0,
+      "id": "i4",
+      "groupId": "toilet"
+    },
+    {
+      "room": "R1",
+      "type": "basin",
+      "x": 300,
+      "y": 1400,
+      "w": 600,
+      "d": 450,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i5",
+      "groupId": "washbasin"
+    },
+    {
+      "room": "R1",
+      "type": "mirrcab",
+      "x": 450,
+      "y": 1400,
+      "w": 600,
+      "d": 150,
+      "h": 700,
+      "ang": 270,
+      "mount": 1100,
+      "id": "i6",
+      "groupId": "washbasin"
+    },
+    {
+      "room": "R2",
+      "type": "dtable",
+      "x": 4385,
+      "y": 2201,
+      "w": 1200,
+      "d": 800,
+      "h": 750,
+      "ang": 0,
+      "mount": 0,
+      "id": "i20",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4095,
+      "y": 1771,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0,
+      "id": "i21",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4095,
+      "y": 2631,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 180,
+      "mount": 0,
+      "id": "i22",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4675,
+      "y": 1771,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 0,
+      "mount": 0,
+      "id": "i23",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "chair",
+      "x": 4675,
+      "y": 2631,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 180,
+      "mount": 0,
+      "id": "i24",
+      "groupId": "dining"
+    },
+    {
+      "room": "R2",
+      "type": "sink",
+      "x": 5285,
+      "y": 1601,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i15",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "dish",
+      "x": 5285,
+      "y": 2126,
+      "w": 450,
+      "d": 600,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i16",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "hob",
+      "x": 5285,
+      "y": 2651,
+      "w": 600,
+      "d": 520,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i17",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "hoodtel",
+      "x": 5285,
+      "y": 2651,
+      "w": 600,
+      "d": 300,
+      "h": 250,
+      "ang": 270,
+      "mount": 1550,
+      "id": "i18",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "kmodw",
+      "x": 5410,
+      "y": 1601,
+      "w": 600,
+      "d": 350,
+      "h": 720,
+      "ang": 270,
+      "mount": 1400,
+      "id": "i19",
+      "groupId": "cooking"
+    },
+    {
+      "room": "R2",
+      "type": "rug",
+      "x": 4100,
+      "y": 4600,
+      "w": 2000,
+      "d": 3000,
+      "h": 10,
+      "ang": 180,
+      "mount": 0,
+      "id": "i30",
+      "groupId": "living-floor"
+    },
+    {
+      "room": "R2",
+      "type": "hall",
+      "x": 3185,
+      "y": 1601,
+      "w": 1000,
+      "d": 450,
+      "h": 2200,
+      "ang": 90,
+      "mount": 0,
+      "id": "i9",
+      "groupId": "entry-storage"
+    },
+    {
+      "room": "R2",
+      "type": "mirrfull",
+      "x": 3135,
+      "y": 2951,
+      "w": 600,
+      "d": 50,
+      "h": 1800,
+      "ang": 90,
+      "mount": 100,
+      "id": "i12",
+      "groupId": "entry-storage"
+    },
+    {
+      "room": "R2",
+      "type": "shoes",
+      "x": 4235,
+      "y": 1001,
+      "w": 800,
+      "d": 350,
+      "h": 600,
+      "ang": 360,
+      "mount": 0,
+      "id": "i10",
+      "groupId": "entry-seating"
+    },
+    {
+      "room": "R2",
+      "type": "banq",
+      "x": 3285,
+      "y": 451.0000000000002,
+      "w": 800,
+      "d": 400,
+      "h": 450,
+      "ang": 270,
+      "mount": 0,
+      "id": "i11",
+      "groupId": "entry-seating"
+    },
+    {
+      "room": "R2",
+      "type": "kpenfr",
+      "x": 5285,
+      "y": 401,
+      "w": 600,
+      "d": 600,
+      "h": 2100,
+      "ang": 270,
+      "mount": 0,
+      "id": "i13",
+      "groupId": "tall-appliances"
+    },
+    {
+      "room": "R2",
+      "type": "kpenov",
+      "x": 5285,
+      "y": 1001,
+      "w": 600,
+      "d": 600,
+      "h": 2100,
+      "ang": 270,
+      "mount": 0,
+      "id": "i14",
+      "groupId": "tall-appliances"
+    },
+    {
+      "room": "R2",
+      "type": "sofa",
+      "x": 4600,
+      "y": 4500,
+      "w": 2000,
+      "d": 900,
+      "h": 850,
+      "ang": 270,
+      "mount": 0,
+      "id": "i25",
+      "groupId": "sofa-and-coffee"
+    },
+    {
+      "room": "R2",
+      "type": "coffee",
+      "x": 3900,
+      "y": 4500,
+      "w": 900,
+      "d": 500,
+      "h": 450,
+      "ang": 90,
+      "mount": 0,
+      "id": "i28",
+      "groupId": "sofa-and-coffee"
+    },
+    {
+      "room": "R2",
+      "type": "tvst",
+      "x": 3170,
+      "y": 4500,
+      "w": 1400,
+      "d": 400,
+      "h": 450,
+      "ang": 90,
+      "mount": 0,
+      "id": "i26",
+      "groupId": "media"
+    },
+    {
+      "room": "R2",
+      "type": "tv",
+      "x": 3000,
+      "y": 4500,
+      "w": 1200,
+      "d": 80,
+      "h": 700,
+      "ang": 90,
+      "mount": 900,
+      "id": "i27",
+      "groupId": "media"
+    },
+    {
+      "room": "R2",
+      "type": "armchair",
+      "x": 3935,
+      "y": 5951,
+      "w": 800,
+      "d": 850,
+      "h": 850,
+      "ang": 225,
+      "mount": 0,
+      "id": "i29",
+      "groupId": "reading"
+    },
+    {
+      "room": "R2",
+      "type": "floorlamp",
+      "x": 4735,
+      "y": 6051,
+      "w": 400,
+      "d": 400,
+      "h": 1700,
+      "ang": 0,
+      "mount": 0,
+      "id": "i31",
+      "groupId": "reading"
+    },
+    {
+      "room": "R3",
+      "type": "vanity",
+      "x": 2621,
+      "y": 4041,
+      "w": 1000,
+      "d": 450,
+      "h": 750,
+      "ang": 270,
+      "mount": 0,
+      "id": "i36",
+      "groupId": "vanity"
+    },
+    {
+      "room": "R3",
+      "type": "pouf",
+      "x": 2021,
+      "y": 4041,
+      "w": 500,
+      "d": 500,
+      "h": 400,
+      "ang": 0,
+      "mount": 0,
+      "id": "i37",
+      "groupId": "vanity"
+    },
+    {
+      "room": "R3",
+      "type": "bed2",
+      "x": 1121,
+      "y": 5091,
+      "w": 1600,
+      "d": 2000,
+      "h": 500,
+      "ang": 90,
+      "mount": 0,
+      "id": "i32",
+      "groupId": "sleeping"
+    },
+    {
+      "room": "R3",
+      "type": "nstand",
+      "x": 346,
+      "y": 3991,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 90,
+      "mount": 0,
+      "id": "i33",
+      "groupId": "sleeping"
+    },
+    {
+      "room": "R3",
+      "type": "nstand",
+      "x": 346,
+      "y": 6191,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 90,
+      "mount": 0,
+      "id": "i34",
+      "groupId": "sleeping"
+    }
+  ],
+  "unresolved": [
+    "i35"
+  ],
+  "geometry": [],
+  "openings": [],
+  "groups": [
+    {
+      "id": "laundry",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "bathing",
+      "turn": 180,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "toilet",
+      "turn": 270,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "washbasin",
+      "turn": 180,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "dining",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": [
+        "DIN_SEAT_001",
+        "DIN_CLEAR_001"
+      ]
+    },
+    {
+      "id": "cooking",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": [
+        "KIT_WORKTOP_001"
+      ]
+    },
+    {
+      "id": "living-floor",
+      "turn": 90,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "entry-storage",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "entry-seating",
+      "turn": 270,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "tall-appliances",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "sofa-and-coffee",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "media",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "reading",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "vanity",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": []
+    },
+    {
+      "id": "sleeping",
+      "turn": 0,
+      "mirror": 1,
+      "preferences": [
+        "BED_ACCESS_001",
+        "BED_ACCESS_002"
+      ]
+    }
+  ],
+  "problems": [],
+  "visited": 44281,
+  "engineering": "unknown",
+  "rooms": [
+    {
+      "room": "R1",
+      "status": "passed"
+    },
+    {
+      "room": "R2",
+      "status": "passed"
+    },
+    {
+      "room": "R3",
+      "status": "passed"
+    }
+  ],
+  "access": [
+    {
+      "room": "R1",
+      "id": "i7",
+      "status": "blocked"
+    },
+    {
+      "room": "R1",
+      "id": "i8",
+      "status": "blocked"
+    },
+    {
+      "room": "R1",
+      "id": "i0",
+      "status": "passed"
+    },
+    {
+      "room": "R1",
+      "id": "i1",
+      "status": "passed"
+    },
+    {
+      "room": "R1",
+      "id": "i2",
+      "status": "blocked"
+    },
+    {
+      "room": "R1",
+      "id": "i3",
+      "status": "blocked"
+    },
+    {
+      "room": "R1",
+      "id": "i4",
+      "status": "blocked"
+    },
+    {
+      "room": "R1",
+      "id": "i5",
+      "status": "passed"
+    },
+    {
+      "room": "R1",
+      "id": "i6",
+      "status": "passed"
+    },
+    {
+      "room": "R2",
+      "id": "i20",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i21",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i22",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i23",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i24",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i15",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i16",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i17",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i18",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i19",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i9",
+      "status": "passed"
+    },
+    {
+      "room": "R2",
+      "id": "i12",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i10",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i11",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i13",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i14",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i25",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i28",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i26",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i27",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i29",
+      "status": "blocked"
+    },
+    {
+      "room": "R2",
+      "id": "i31",
+      "status": "blocked"
+    },
+    {
+      "room": "R3",
+      "id": "i36",
+      "status": "blocked"
+    },
+    {
+      "room": "R3",
+      "id": "i37",
+      "status": "blocked"
+    },
+    {
+      "room": "R3",
+      "id": "i32",
+      "status": "passed"
+    },
+    {
+      "room": "R3",
+      "id": "i33",
+      "status": "blocked"
+    },
+    {
+      "room": "R3",
+      "id": "i34",
+      "status": "blocked"
+    }
+  ],
+  "accepted": false,
+  "explanation": "Групповой поиск с резервом проходов",
+  "seconds": 10.499613209
+}

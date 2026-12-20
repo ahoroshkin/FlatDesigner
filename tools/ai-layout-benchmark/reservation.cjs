@@ -1,4 +1,4 @@
-const {roomRoute}=require('./routing.cjs');
+const {roomRoute,routeObstacle}=require('./routing.cjs');
 const {withSharedPortals}=require('./portals.cjs');
 const {footprint,overlapArea}=require('./geometry-core.cjs');
 const config=require('./ergonomics-experimental.json');
@@ -55,7 +55,7 @@ function reserveRoutes(rooms, mode=0) {
 }
 
 function respectsReservation(item, envelopes) {
-  if(item.mount>=config.obstacle_height_mm)return true;
+  if(!routeObstacle(item))return true;
   const box=footprint(item);
   return envelopes.every(zone=>overlapArea(zone,box)<=1);
 }

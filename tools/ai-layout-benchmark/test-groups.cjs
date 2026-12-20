@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const {solveGroups}=require('./group-planner.cjs');
+const settings=require('./ergonomics-experimental.json');
+const room={id:'R',ceiling:2800,points:[[0,0],[3600,0],[3600,3400],[0,3400]],
+  fixed:[{type:'entry',wall:0,t:1300,w:900}]};
+const table={id:'t',room:'R',type:'dtable',w:1200,d:800,h:750,mount:0,x:1800,y:1800,ang:0,locked:true};
+const seat={id:'s',room:'R',type:'chair',w:450,d:450,h:900,mount:0,x:1800,y:2230,ang:180};
+const template={version:1,groups:[{id:'dining',members:['t','s']}]};
+const result=solveGroups({rooms:[room]},[table,seat],template,{config:{...settings,group_grid_mm:200}});
+assert.equal(result.items.length,2);
+assert.deepEqual(result.unresolved,[]);
+assert.deepEqual(result.geometry,[]);
+assert.equal(result.rooms[0].status,'passed');
+assert.equal(result.items[0].x,table.x);
+assert.equal(result.items[0].y,table.y);
+assert.equal(result.items[0].ang,table.ang);
+const oversized={...seat,w:8000};
+const partial=solveGroups({rooms:[room]},[table,oversized],template);
+assert.deepEqual(partial.unresolved,['s']);
+assert.deepEqual(partial.items,[table]);
+assert.equal(partial.accepted,false);
+assert.throws(()=>solveGroups({rooms:[room]},[table,seat],{groups:[{id:'bad',members:['t','t']}]}));

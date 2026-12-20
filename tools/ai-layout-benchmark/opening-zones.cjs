@@ -14,7 +14,8 @@ function operatingZones(room, items) {
     const zone=footprint({...item,x:item.x-Math.sin(angle)*distance,
       y:item.y+Math.cos(angle)*distance,d:depth});
     for(const other of obstacles) {
-      if(other!==item && Math.min(item.mount+item.h,other.mount+other.h)>Math.max(item.mount,other.mount)
+      const ownSeat=item.type==='dtable' && other.type==='chair' && item.groupId && item.groupId===other.groupId;
+      if(other!==item && !ownSeat && other.type!=='rug' && Math.min(item.mount+item.h,other.mount+other.h)>Math.max(item.mount,other.mount)
           && overlapArea(zone,footprint(other))>1) issues.push({item:item.id,blocking:other.id,code:'operating_clearance'});
     }
     unknown.push({item:item.id,code:'manufacturer_sweep_unknown'});

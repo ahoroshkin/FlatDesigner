@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "cases": {
+    "TC_038": ["GEN_CEIL_001"],
+    "TC_052": ["LIV_SOFA_001"],
+    "TC_057": ["VENT_COMBINE_001"]
+  }
+}

@@ -28,5 +28,8 @@
   "door_probe_extra_mm": 60,
   "window_proxy_depth_mm": 100,
   "variant_delta_mm": 250,
-  "pose_access_checks": 16
+  "pose_access_checks": 16,
+  "group_grid_mm": 150,
+  "group_candidate_limit": 96,
+  "group_beam_width": 40
 }

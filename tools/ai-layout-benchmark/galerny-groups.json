@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "zones": {
+    "R1": "sanitary",
+    "R2": "entry-kitchen-dining-living",
+    "R3": "bedroom"
+  },
+  "groups": [
+    {
+      "id": "bathing",
+      "members": [
+        "i0",
+        "i1",
+        "i2"
+      ],
+      "flip": true
+    },
+    {
+      "id": "toilet",
+      "members": [
+        "i3",
+        "i4"
+      ],
+      "offsets": {
+        "i4": [
+          450,
+          0
+        ]
+      },
+      "angles": {
+        "i4": 270
+      }
+    },
+    {
+      "id": "washbasin",
+      "members": [
+        "i5",
+        "i6"
+      ]
+    },
+    {
+      "id": "laundry",
+      "members": [
+        "i7",
+        "i8"
+      ],
+      "flexible": [
+        "i8"
+      ]
+    },
+    {
+      "id": "entry-storage",
+      "members": [
+        "i9",
+        "i12"
+      ],
+      "flexible": [
+        "i12"
+      ]
+    },
+    {
+      "id": "entry-seating",
+      "members": [
+        "i10",
+        "i11"
+      ],
+      "flexible": [
+        "i11"
+      ]
+    },
+    {
+      "id": "cooking",
+      "members": [
+        "i15",
+        "i16",
+        "i17",
+        "i18",
+        "i19"
+      ],
+      "flip": true,
+      "preferences": [
+        "KIT_WORKTOP_001"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "tall-appliances",
+      "members": [
+        "i13",
+        "i14"
+      ],
+      "flexible": [
+        "i14"
+      ]
+    },
+    {
+      "id": "dining",
+      "members": [
+        "i20",
+        "i21",
+        "i22",
+        "i23",
+        "i24"
+      ],
+      "flip": true,
+      "offsets": {
+        "i21": [
+          -290,
+          -430
+        ],
+        "i22": [
+          -290,
+          430
+        ],
+        "i23": [
+          290,
+          -430
+        ],
+        "i24": [
+          290,
+          430
+        ]
+      },
+      "angles": {
+        "i21": 0,
+        "i22": 180,
+        "i23": 0,
+        "i24": 180
+      },
+      "preferences": [
+        "DIN_SEAT_001",
+        "DIN_CLEAR_001"
+      ],
+      "priority": 4
+    },
+    {
+      "id": "sofa-and-coffee",
+      "members": [
+        "i25",
+        "i28"
+      ],
+      "flip": true
+    },
+    {
+      "id": "media",
+      "members": [
+        "i26",
+        "i27"
+      ]
+    },
+    {
+      "id": "reading",
+      "members": [
+        "i29",
+        "i31"
+      ],
+      "flexible": [
+        "i31"
+      ]
+    },
+    {
+      "id": "living-floor",
+      "members": [
+        "i30"
+      ]
+    },
+    {
+      "id": "sleeping",
+      "members": [
+        "i32",
+        "i33",
+        "i34"
+      ],
+      "flip": true,
+      "preferences": [
+        "BED_ACCESS_001",
+        "BED_ACCESS_002"
+      ],
+      "priority": 3
+    },
+    {
+      "id": "bedroom-storage",
+      "members": [
+        "i35"
+      ],
+      "flip": true,
+      "priority": 4
+    },
+    {
+      "id": "vanity",
+      "members": [
+        "i36",
+        "i37"
+      ],
+      "flexible": [
+        "i37"
+      ]
+    }
+  ],
+  "preferences": [
+    "ZON_PRIV_001",
+    "ZON_ACOUSTIC_001"
+  ],
+  "priorityProfiles": {
+    "2": {
+      "R3": [
+        "vanity"
+      ]
+    }
+  }
+}

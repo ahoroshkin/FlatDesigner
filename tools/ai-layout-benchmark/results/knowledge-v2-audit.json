@@ -120,9 +120,22 @@
     "TC_052",
     "TC_057"
   ],
+  "quarantined_scenarios": {
+    "TC_038": [
+      "GEN_CEIL_001"
+    ],
+    "TC_052": [
+      "LIV_SOFA_001"
+    ],
+    "TC_057": [
+      "VENT_COMBINE_001"
+    ]
+  },
+  "unexpected_invalid_scenarios": [],
   "execution": {
     "passed": 0,
     "failed": 0,
-    "unknown": 60
+    "unknown": 57,
+    "quarantined": 3
   }
 }
