@@ -1,8 +1,8 @@
 # Обмерка
 
-Версия программы в этой ветке: **v288**.
+Версия программы в этой ветке: **v291**.
 
-[Изменения сборки v288](docs/v288.md) · [v287](docs/v287.md) · [v286](docs/v286.md) · [v285](docs/v285.md) · [v284](docs/v284.md) · [v283](docs/v283.md) · [v282](docs/v282.md) · [v281](docs/v281.md) · [v280](docs/v280.md) · [v279](docs/v279.md) · [v278](docs/v278.md) · [v277](docs/v277.md) · [v276](docs/v276.md) · [v275](docs/v275.md) · [v274](docs/v274.md) · [v273](docs/v273.md) · [v272](docs/v272.md) · [v271](docs/v271.md) · [v270](docs/v270.md) · [v269](docs/v269.md) · [v268](docs/v268.md) · [v267](docs/v267.md) · [v266](docs/v266.md) · [v265](docs/v265.md) · [v264](docs/v264.md) · [v263](docs/v263.md) · [v262](docs/v262.md) · [v261](docs/v261.md) · [v260](docs/v260.md) · [v259](docs/v259.md) · [v258](docs/v258.md) · [v257](docs/v257.md) · [v256](docs/v256.md) · [v255](docs/v255.md) · [v254](docs/v254.md) · [v253](docs/v253.md) · [v252](docs/v252.md) · [v251](docs/v251.md) · [v250](docs/v250.md) · [v249](docs/v249.md) · [v248](docs/v248.md) · [v247](docs/v247.md) · [v246](docs/v246.md).
+[Изменения сборки v291](docs/v291.md) · [v290](docs/v290.md) · [v289](docs/v289.md) · [v288](docs/v288.md) · [v287](docs/v287.md) · [v286](docs/v286.md) · [v285](docs/v285.md) · [v284](docs/v284.md) · [v283](docs/v283.md) · [v282](docs/v282.md) · [v281](docs/v281.md) · [v280](docs/v280.md) · [v279](docs/v279.md) · [v278](docs/v278.md) · [v277](docs/v277.md) · [v276](docs/v276.md) · [v275](docs/v275.md) · [v274](docs/v274.md) · [v273](docs/v273.md) · [v272](docs/v272.md) · [v271](docs/v271.md) · [v270](docs/v270.md) · [v269](docs/v269.md) · [v268](docs/v268.md) · [v267](docs/v267.md) · [v266](docs/v266.md) · [v265](docs/v265.md) · [v264](docs/v264.md) · [v263](docs/v263.md) · [v262](docs/v262.md) · [v261](docs/v261.md) · [v260](docs/v260.md) · [v259](docs/v259.md) · [v258](docs/v258.md) · [v257](docs/v257.md) · [v256](docs/v256.md) · [v255](docs/v255.md) · [v254](docs/v254.md) · [v253](docs/v253.md) · [v252](docs/v252.md) · [v251](docs/v251.md) · [v250](docs/v250.md) · [v249](docs/v249.md) · [v248](docs/v248.md) · [v247](docs/v247.md) · [v246](docs/v246.md).
 
 Открыть: https://ahoroshkin.github.io/FlatDesigner/
 
@@ -18,6 +18,10 @@
 
 Согласованные изменения сохраняются в локальной папке проекта и в этом репозитории. Главная страница — index.html; каждый выпуск дополнительно хранится в obmerka-vNNN.html. При выпуске обновляется имя кэша в sw.js. После push проверяется удалённый коммит и версия на GitHub Pages.
 
+Сборка v291: `python3 tools/build_v291.py` (основа v290); проверка: `node tools/t291_finish.cjs`.
+
+Сборка v290: `python3 tools/build_v290.py` (основа v289); проверка: `node tools/t290_finish.cjs`.
+
 Сборка v286: `python3 tools/build_v286.py`, проверка `node tools/t286_geometry.cjs`; браузерная проверка `node tools/t286_bathroom.cjs` (Playwright и Chromium).
 
 Сборка v197: `python3 tools/build_v197.py` (основа obmerka-v196.html). Проверка: `node tools/make_test.js obmerka-v197.html`, затем `node tools/t197.js <файл проекта.json>`.
@@ -31,3 +35,5 @@
 Сборка v287: `python3 tools/build_v287.py`, проверка `node tools/t287_geometry.cjs`.
 
 Сборка v288: `python3 tools/build_v288.py`; расчётный тест `node tools/t288_geometry.cjs`; браузерный тест `node tools/t288_finish.cjs`.
+
+Сборка v289: `python3 tools/build_v289.py`.
