@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {computeSurfaceLayout,subtractRects,computeAlignmentOffset,wallOpenings,boxWallCuts} from '../modules/tile-layout-professional.mjs';
+import {computeSurfaceLayout,subtractRects,computeAlignmentOffset,wallOpenings,boxWallCuts,buildTileTakeoff,optimizeCutting} from '../modules/tile-layout-professional.mjs';
 
 test('rectangular surface produces stable tile count and IDs',()=>{
  const r=computeSurfaceLayout({width:2400,height:1200,tileWidth:600,tileHeight:1200,joint:2});
@@ -20,4 +20,28 @@ test('alignment modes return finite offsets',()=>{
 test('door/window cuts are derived from room JSON',()=>{
  const r={points:[[0,0],[3000,0],[3000,2500],[0,2500]],ceiling:2700,items:[{id:'d',type:'door',wall:0,t:800,w:900,oh:2100}]};
  assert.equal(wallOpenings(r,0)[0].x1,800);
+});
+
+test('one tile blank cut by an opening remains one required tile position',()=>{
+ const r=computeSurfaceLayout({width:600,height:1200,tileWidth:600,tileHeight:1200,cuts:[{x1:250,y1:0,x2:350,y2:900}]});
+ assert.equal(r.summary.netTiles,1);
+ assert.equal(r.summary.cuts,1);
+ assert.ok(r.pieces.length>=1);
+});
+test('L-shaped contour stays one connected physical piece without helper seams',()=>{
+ const r=computeSurfaceLayout({width:600,height:1200,tileWidth:600,tileHeight:1200,cuts:[{x1:200,y1:0,x2:600,y2:800}]});
+ assert.equal(r.pieces.length,1);
+ assert.equal(r.pieces[0].rectangular,false);
+ assert.equal(r.summary.netTiles,1);
+});
+test('purchase reserve is applied to unique tile positions, not fragments',()=>{
+ const layout=computeSurfaceLayout({width:1200,height:1200,tileWidth:600,tileHeight:1200,cuts:[{x1:200,y1:0,x2:600,y2:900}]});
+ const takeoff=buildTileTakeoff([{layout}],{reservePct:10});
+ assert.equal(takeoff.summary.baseTiles,2);
+ assert.equal(takeoff.summary.purchaseTiles,3);
+});
+test('cutting heuristic never reports a piece placed beyond stock bounds',()=>{
+ const r=optimizeCutting([{id:'too-big',width:900,height:1500,area:1350000,whole:false}],{stockWidth:600,stockHeight:1200});
+ assert.equal(r.placements.length,0);
+ assert.equal(r.unplaced.length,1);
 });
