@@ -175,11 +175,14 @@ export function optimizeCutting(pieces,{stockWidth=600,stockHeight=1200,kerf=3,m
   return {stockWidth,stockHeight,sheets,placements,offcuts,unplaced,algorithm:'Guillotine best-short-side heuristic; rectangular bounds only'};
 }
 export function buildTileTakeoff(layouts,{reservePct=7,stockWidth,stockHeight,kerf=3,minOffcut=60,allowRotate=false}={}) {
-  const all=layouts.flatMap(x=>x.layout.pieces), cellIds=new Set(all.map(p=>p.cellId));
+  // Prefix cell IDs by surface index: row/column coordinates repeat on every wall.
+  const all=layouts.flatMap((x,i)=>x.layout.pieces.map(p=>({...p,cellId:i+':'+p.cellId,surfaceIndex:i})));
+  const cellIds=new Set(all.map(p=>p.cellId));
   const tileWidth=layouts[0]?.layout.tileWidth||600,tileHeight=layouts[0]?.layout.tileHeight||1200;
   const baseTiles=cellIds.size, reserve=Math.max(0,num(reservePct));
+  const wholeCells=new Set(all.filter(p=>p.whole).map(p=>p.cellId));
   const summary={surfaces:layouts.length,pieces:all.length,areaM2:Number((all.reduce((s,p)=>s+p.area,0)/1e6).toFixed(2)),
-    whole:all.filter(p=>p.whole).length,cut:[...cellIds].filter(id=>!all.some(p=>p.cellId===id&&p.whole)).length,
+    whole:wholeCells.size,cut:baseTiles-wholeCells.size,
     baseTiles,purchaseTiles:Math.ceil(baseTiles*(1+reserve/100)),reservePct:reserve};
   const cutting=optimizeCutting(all,{stockWidth:stockWidth||tileWidth,stockHeight:stockHeight||tileHeight,kerf,minOffcut,allowRotate});
   return {summary,layouts,cutting,warnings:layouts.flatMap(x=>x.layout.warnings)};
