@@ -53,3 +53,15 @@ test('takeoff does not merge same row/column positions from separate walls',()=>
  assert.equal(result.summary.baseTiles,2);
  assert.equal(result.summary.purchaseTiles,2);
 });
+
+test('window opening uses sill height and opening height from native JSON',()=>{
+ const r={points:[[0,0],[3000,0],[3000,2500],[0,2500]],ceiling:2700,items:[{id:'w',type:'window',wall:0,t:500,w:1200,h:850,oh:1400}]};
+ const c=wallOpenings(r,0)[0];
+ assert.equal(c.y1,850);assert.equal(c.y2,2250);
+});
+test('cutting detail IDs are unique across surfaces',()=>{
+ const a=computeSurfaceLayout({width:600,height:1200,tileWidth:600,tileHeight:1200,cuts:[{x1:250,y1:0,x2:350,y2:900}]});
+ const r=buildTileTakeoff([{layout:a},{layout:a}],{reservePct:0});
+ const ids=r.cutting.placements.map(p=>p.pieceId);
+ assert.equal(new Set(ids).size,ids.length);
+});
