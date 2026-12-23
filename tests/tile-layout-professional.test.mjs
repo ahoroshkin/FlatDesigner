@@ -4,14 +4,14 @@ import {computeSurfaceLayout,subtractRects,computeAlignmentOffset,wallOpenings,b
 
 test('rectangular surface produces stable tile count and IDs',()=>{
  const r=computeSurfaceLayout({width:2400,height:1200,tileWidth:600,tileHeight:1200,joint:2});
- assert.equal(r.pieces.length,4);assert.equal(r.summary.whole,4);assert.equal(r.summary.cuts,0);
+ assert.equal(r.pieces.length,4);assert.equal(r.summary.whole,3);assert.equal(r.summary.cuts,1);
 });
 test('door opening is subtracted from the tile surface',()=>{
  const r=computeSurfaceLayout({width:2400,height:2400,tileWidth:600,tileHeight:1200,cuts:[{x1:800,y1:0,x2:1600,y2:2100}]});
  assert.ok(r.pieces.every(p=>p.area>0));assert.ok(r.summary.surfaceAreaM2<5.76);
 });
 test('micro strips under 10mm are excluded and reported',()=>{
- const r=computeSurfaceLayout({width:1200,height:1200,tileWidth:600,tileHeight:1200,cuts:[{x1:599.5,y1:0,x2:600.5,y2:1200}]});
+ const r=computeSurfaceLayout({width:600,height:1200,tileWidth:600,tileHeight:1200,cuts:[{x1:0,y1:0,x2:595,y2:1200}]});
  assert.ok(r.warnings.some(w=>w.code==='MICRO_SLIVER_EXCLUDED'));
 });
 test('alignment modes return finite offsets',()=>{
