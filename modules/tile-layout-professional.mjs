@@ -57,7 +57,7 @@ export function getWallGeometry(room,index) {
 }
 export function wallOpenings(room,index) {
   return (room.items||[]).filter(it=>['door','window','opening','arch'].includes(it.type) && num(it.wall,-1)===index)
-    .map(it=>({x1:num(it.t),x2:num(it.t)+num(it.w),y1:0,y2:num(it.oh,num(it.h,2100)),id:it.id,type:it.type,label:it.label||it.type}));
+    .map(it=>{const sill=it.type==='window'?num(it.h):0; const openingHeight=num(it.type==='window'?it.oh:it.oh,num(it.h,2100)); return {x1:num(it.t),x2:num(it.t)+num(it.w),y1:sill,y2:sill+openingHeight,id:it.id,type:it.type,label:it.label||it.type};});
 }
 export function boxWallCuts(room,index) {
   const wall=getWallGeometry(room,index), out=[];
