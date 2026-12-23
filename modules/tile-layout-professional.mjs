@@ -176,7 +176,7 @@ export function optimizeCutting(pieces,{stockWidth=600,stockHeight=1200,kerf=3,m
 }
 export function buildTileTakeoff(layouts,{reservePct=7,stockWidth,stockHeight,kerf=3,minOffcut=60,allowRotate=false}={}) {
   // Prefix cell IDs by surface index: row/column coordinates repeat on every wall.
-  const all=layouts.flatMap((x,i)=>x.layout.pieces.map(p=>({...p,cellId:i+':'+p.cellId,surfaceIndex:i})));
+  const all=layouts.flatMap((x,i)=>x.layout.pieces.map(p=>({...p,id:'S'+(i+1)+'-'+p.id,cellId:i+':'+p.cellId,surfaceIndex:i})));
   const cellIds=new Set(all.map(p=>p.cellId));
   const tileWidth=layouts[0]?.layout.tileWidth||600,tileHeight=layouts[0]?.layout.tileHeight||1200;
   const baseTiles=cellIds.size, reserve=Math.max(0,num(reservePct));
