@@ -12,7 +12,7 @@ test('door opening is subtracted from the tile surface',()=>{
 });
 test('micro strips under 10mm are excluded and reported',()=>{
  const r=computeSurfaceLayout({width:600,height:1200,tileWidth:600,tileHeight:1200,cuts:[{x1:0,y1:0,x2:595,y2:1200}]});
- assert.ok(r.warnings.some(w=>w.code==='MICRO_SLIVER_EXCLUDED'));
+ assert.ok(r.warnings.some(w=>w.code==='MICRO_FRAGMENT'));
 });
 test('alignment modes return finite offsets',()=>{
  for(const mode of ['joint','tile_center','tile_start'])assert.ok(Number.isFinite(computeAlignmentOffset(1200,0,600,2,mode)));
@@ -44,4 +44,12 @@ test('cutting heuristic never reports a piece placed beyond stock bounds',()=>{
  const r=optimizeCutting([{id:'too-big',width:900,height:1500,area:1350000,whole:false}],{stockWidth:600,stockHeight:1200});
  assert.equal(r.placements.length,0);
  assert.equal(r.unplaced.length,1);
+});
+
+test('takeoff does not merge same row/column positions from separate walls',()=>{
+ const a=computeSurfaceLayout({width:600,height:1200,tileWidth:600,tileHeight:1200});
+ const b=computeSurfaceLayout({width:600,height:1200,tileWidth:600,tileHeight:1200});
+ const result=buildTileTakeoff([{layout:a},{layout:b}],{reservePct:0});
+ assert.equal(result.summary.baseTiles,2);
+ assert.equal(result.summary.purchaseTiles,2);
 });
