@@ -82,5 +82,15 @@ show=function(blob){
  const css=[...document.querySelectorAll('style')].map(x=>x.outerHTML).join(''),source=document.getElementById('print').outerHTML;
  w.document.open();w.document.write('<!doctype html><html class="pv-on" lang="ru"><head><meta charset="utf-8">'+css+'<style>@page{size:auto;margin:8mm}html,body{height:auto!important;overflow:visible!important;background:#fff!important}#print{overflow:visible!important;transform:none!important}.sheetpg{break-after:page;page-break-after:always;box-shadow:none!important;outline:none!important}.sheetpg:last-child{break-after:auto;page-break-after:auto}svg{max-width:100%}</style></head><body class="pv-on">'+source+'</body></html>');w.document.close();w.addEventListener('load',()=>setTimeout(()=>w.print(),700),{once:true});};
 };
+const buildPrintBase296=buildPrint;
+buildPrint=async function(){
+ const result=await buildPrintBase296.apply(this,arguments),p=exportProject211(S.project),rows=[];
+ for(const r of p.rooms||[])for(const it of r.items||[])if(it.type==='bath'&&it.bathTile296?.kind){
+  const C=bathCalc(it),F=tileCfg({...material288(it.bathTile296.kind),...it.bathTile296});
+  for(const face of C.faces)rows.push('<section class="sheetpg"><h1>Облицовка ванны плиткой — '+esc(r.name)+'</h1><h3>'+esc(it.label||'Ванна')+' · '+esc(face.name)+'</h3>'+surfaceSvg291(face.C,face.name)+'<table class="t"><tr><th>Материал</th><th>Формат, мм</th><th>Шов, мм</th><th>Площадь, м²</th><th>Целых</th><th>Подрезка</th><th>К закупке</th></tr><tr><td>'+esc(F.name)+'</td><td>'+F.w+'×'+F.h+'</td><td>'+F.gap+'</td><td>'+m2(face.C.area)+'</td><td>'+face.C.full+'</td><td>'+face.C.cut+'</td><td>'+face.C.withRes+'</td></tr></table></section>');
+ }
+ if(rows.length)document.getElementById('print')?.insertAdjacentHTML('beforeend',rows.join(''));
+ return result;
+};
 window.__tileFixes296={bathFaces,bathCalc,version:'296'};
 })();
