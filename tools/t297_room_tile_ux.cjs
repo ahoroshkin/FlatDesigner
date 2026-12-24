@@ -15,4 +15,8 @@ for(const token of ['data-tile-dir297="h"','data-tile-dir297="v"','tileOrderButt
 assert.match(source297,/insertAdjacentElement\('afterend',q\)/,'purchase popover trigger is attached immediately below the section control');
 assert.match(source297,/v3TilePat\(F\.w,F\.h,F\.gap/,'bath screen uses tiled surface material in 3D');
 assert.match(source297,/if\(m\)st\.faces\[id\]=\{\.\.\.m,dir\}/,'room-wide direction preserves hidden face overrides');
+assert.match(index,/smartWCFloor297:'умный унитаз/,'catalog search recognizes colloquial smart toilet query');
+assert.match(source297,/setInterval\(installOrderButton297,500\)/,'purchase button is reattached after dynamic toolbar renders');
+assert.match(source297,/const elevPanelBase297=elevPanel/,'bath screen is drawn on room elevations');
+assert.match(source297,/boxFace291:hit\.pick\.boxFace291\|\|'front'/,'3D box face selection opens its tile controls');
 console.log('PASS v297 tile UX: integration syntax, 3D floor/box tile and grout controls, room-wide direction, live takeoff placement, bath screen settings and release copy parity');
