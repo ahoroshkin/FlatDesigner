@@ -12,4 +12,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - run: node --check tools/tile-fixes296.js
       - run: node --test tests/*.test.mjs
