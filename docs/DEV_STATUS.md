@@ -17,6 +17,7 @@
 - Новый тест `t298_bath_takeoff.cjs`: геометрия фронта, совместное использование остатков, изоляция другой партии.
 - Тесты `t297_room_tile_ux.cjs`, `t296_takeoff.cjs`, `t295_finish.cjs`, `t294_finish.cjs`.
 - Совпадение `index.html` и `obmerka-v296.html`; `git diff --check`.
+- GitHub Pages переключён на `release/v296-kv109-smart-wc` (корень ветки); опубликованный URL проверен, свежий HTML содержит расчёт экрана и сводку переиспользуемых остатков.
 - Совпадение `index.html` и `obmerka-v296.html`.
 
 ## Ограничения
