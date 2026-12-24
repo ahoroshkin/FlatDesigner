@@ -1,0 +1,18 @@
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const release=fs.readFileSync(path.join(root,'obmerka-v296.html'),'utf8');
+const source297=fs.readFileSync(path.join(__dirname,'room_tile_ux297.js'),'utf8');
+assert.equal(index,release,'browser and standalone release copies must match');
+assert(index.includes('<script data-source-tail265 data-room-tile-ux297>'));
+assert(index.includes(source297.trim()),'standalone integration source must be embedded in the app');
+for(const [,script] of index.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(script);
+for(const token of ['data-floor-3d297="col"','data-floor-3d297="gcol"','data-box-3d297="col"','data-box-3d297="gcol"'])assert(source297.includes(token),token);
+for(const token of ['data-tile-dir297="h"','data-tile-dir297="v"','tileOrderButton297','roomTileSummary297','bathScreen297','Экран ванны из плитки'])assert(source297.includes(token),token);
+assert.match(source297,/insertAdjacentElement\('afterend',q\)/,'purchase popover trigger is attached immediately below the section control');
+assert.match(source297,/v3TilePat\(F\.w,F\.h,F\.gap/,'bath screen uses tiled surface material in 3D');
+assert.match(source297,/if\(m\)st\.faces\[id\]=\{\.\.\.m,dir\}/,'room-wide direction preserves hidden face overrides');
+console.log('PASS v297 tile UX: integration syntax, 3D floor/box tile and grout controls, room-wide direction, live takeoff placement, bath screen settings and release copy parity');
