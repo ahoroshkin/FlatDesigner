@@ -28,7 +28,16 @@ function whereText297(v){return Array.isArray(v)?v.join(', '):v instanceof Set?[
 function roomSummaryHTML297(r){const t=roomTakeoff297(r);
  return `<section class="tileSummary297" id="roomTileSummary297"><b>Плитка к закупке · ${htmlEsc(r.name||'Помещение')}</b><div class="row297"><span>Текущий расчёт со всеми поверхностями</span><strong>${t.qty==null?"—":t.qty+" шт."}</strong></div>${t.groups.map(g=>`<div class="row297"><span>${htmlEsc(g.name||'Плитка')} <small>${htmlEsc(whereText297(g.where))}${g.reused?` · использовано обрезков: ${g.reused}`:''}</small></span><strong>${g.qty} шт.<br><small>${g.net} + ${g.reserve} запас</small></strong></div>`).join('')}<small>Обрезок учитывается только в своей группе материала и только при достаточных размерах детали.</small></section>`;
 }
-function tileEditorActive297(r){return !!r&&(!S.sheet||['floor','item','finish239'].includes(S.sheet))&&(S.work==='cover'||S.work==='wallfin'||S.sel?.kind==='item'&&r.items?.[S.sel.i]?.type==='gkbox'||r.tiles?.length||r.items?.some(i=>i.type==='gkbox'));}
+function tileMode297(r){
+ if(!r||V3.open)return false;
+ if(S.work==='wallfin')return true;
+ if(S.work!=='cover')return false;
+ const target=covTarget(S.project,r,curPart(S.project,r));
+ return !target.cfg.roll&&!!kindOf(target.cfg.kind)?.tileLike;
+}
+function tileEditorActive297(r){
+ return tileMode297(r)&&(!S.sheet||['floor','item','finish239'].includes(S.sheet));
+}
 function addTileEditor297(){const r=activeRoom(),body=document.getElementById('sheetBody');if(!body)return;body.querySelectorAll('.tileSummary297,.tileBulk297').forEach(x=>x.remove());if(!tileEditorActive297(r))return;
  const bulk=document.createElement('section');bulk.className='tileBulk297';bulk.innerHTML=`<b>Раскладка плитки в помещении</b><button class="btn" data-tile-dir297="h">Всю плитку горизонтально</button><button class="btn" data-tile-dir297="v">Всю плитку вертикально</button>`;
  if(S.sheet!=="item"){
@@ -56,7 +65,11 @@ function popup297(){let p=document.getElementById('tileOrder297');if(!p){p=docum
    p.append(link);
  }
  posPopup297();}
-function installOrderButton297(){const b=document.getElementById('sections251')?.getClientRects().length ? document.getElementById('sections251') : [...document.querySelectorAll('[data-nav-open242]')].find(el=>el.getClientRects().length);let q=document.getElementById('tileOrderButton297');if(!b||b.hidden||!b.getClientRects().length){if(q)q.hidden=true;return;}if(!q){q=document.createElement('button');q.id='tileOrderButton297';q.type='button';q.textContent='▦ К заказу плитки';q.setAttribute('aria-expanded','false');b.insertAdjacentElement('afterend',q);q.addEventListener('click',()=>{popup297();const p=document.getElementById('tileOrder297'),open=!p.classList.contains('open');p.classList.toggle('open',open);q.setAttribute('aria-expanded',String(open));posPopup297();});}else if(q.previousElementSibling!==b)b.insertAdjacentElement('afterend',q);const rect=b.getBoundingClientRect();q.hidden=false;q.style.left=rect.left+'px';q.style.top=(rect.bottom+5)+'px';
+function installOrderButton297(){const b=document.getElementById('sections251')?.getClientRects().length ? document.getElementById('sections251') : [...document.querySelectorAll('[data-nav-open242]')].find(el=>el.getClientRects().length);let q=document.getElementById('tileOrderButton297');if(!tileMode297(activeRoom())||!b||b.hidden||!b.getClientRects().length){
+ if(q){q.hidden=true;q.setAttribute('aria-expanded','false');}
+ document.getElementById('tileOrder297')?.classList.remove('open');
+ return;
+ }if(!q){q=document.createElement('button');q.id='tileOrderButton297';q.type='button';q.textContent='▦ К заказу плитки';q.setAttribute('aria-expanded','false');b.insertAdjacentElement('afterend',q);q.addEventListener('click',()=>{popup297();const p=document.getElementById('tileOrder297'),open=!p.classList.contains('open');p.classList.toggle('open',open);q.setAttribute('aria-expanded',String(open));posPopup297();});}else if(q.previousElementSibling!==b)b.insertAdjacentElement('afterend',q);const rect=b.getBoundingClientRect();q.hidden=false;q.style.left=rect.left+'px';q.style.top=(rect.bottom+5)+'px';
 }
 setInterval(installOrderButton297,500);
 const renderBase297=render;render=function(){const z=renderBase297.apply(this,arguments);requestAnimationFrame(()=>{installOrderButton297();if(document.getElementById('tileOrder297')?.classList.contains('open'))popup297();});return z;};
