@@ -7454,6 +7454,18 @@ const FLOOR_KINDS=[
   {k:"spc",      n:"Кварцвинил SPC 1220×180", g:"Штучные", w:1220, h:180, gap:0, under:true, th:4},
   {k:"spc2",     n:"Кварцвинил SPC 1524×228", g:"Штучные", w:1524, h:228, gap:0, under:true, th:4},
   {k:"lvt",      n:"Кварцвинил плиткой 610×305", g:"Штучные", w:610, h:305, gap:0, glue:0.5, th:2.5},
+  {k:"lamImd8247",n:"Quick-Step Impressive Design Cumin Oak IMD8247",g:"Каталог · ламинат",
+   w:655,h:131,th:8,gap:0,under:true,article:"IMD8247",perBox:14,areaBox:1.201,
+   pattern:"herringbone",mounting:"Плавающая укладка · универсальный замок Unizip",
+   source:"https://int.quick-step.com/en/laminate/impressive-design/imd8247_cumin-oak"},
+  {k:"vinylCiro40362",n:"Quick-Step Ciro Botanic Beige AVHBU40362",g:"Каталог · кварцвинил",
+   w:630,h:126,th:6,gap:0,article:"AVHBU40362",perBox:10,areaBox:.794,
+   pattern:"herringbone",mounting:"Плавающая укладка · Unizip · встроенная подложка",
+   source:"https://int.quick-step.com/en/vinyl/ciro/avhbu40362_botanic-beige"},
+  {k:"vinylAlpineEco161",n:"Alpine Floor Parquet LVT Дуб Фантазия ECO 16-1",g:"Каталог · кварцвинил",
+   w:590,h:118,th:2.5,gap:0,glue:.5,article:"ECO 16-1",perBox:32,areaBox:2.2278,
+   pattern:"herringbone",mounting:"Клеевая укладка · без замка",
+   source:"https://ufa.alpinefloor.su/catalog/kvartsvinilovaya-plitka/kollektsii-af/parquet-lvt/10509/"},
   {k:"parquet",  n:"Паркетная доска 600×90",  g:"Штучные", w:600,  h:90,  gap:0, under:true, th:14},
   {k:"massive",  n:"Массивная доска 900×120", g:"Штучные", w:900,  h:120, gap:0, glue:1.2, th:20},
   {k:"carpet",   n:"Ковролин",   g:"Рулонные", roll:true, rw:3000, pile:true, glue:0.35, th:8},
@@ -7601,6 +7613,7 @@ function cfgOf(f){
     ang:+f.ang||0, shift:f.shift==null?1/3:+f.shift, off:+f.off||0,
     pattern:f.pattern==="herringbone"?"herringbone":"straight",
     reserve:f.reserve==null?5:+f.reserve, perBox:+f.perBox||0, areaBox:+f.areaBox||0,
+    ...(kd?.article?{article:kd.article,thick:kd.th}:{}),
     ox:+f.ox||0, oy:+f.oy||0, startC:f.startC||"lt", col:f.col||"", gcol:f.gcol||""};
 }
 const floorCfg = r => cfgOf(r.floor);
@@ -8404,13 +8417,26 @@ function elevSVG0(r,sel,W,H,P,forceS,opt){
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.max(W, x+EPAD.r)}" height="${h}" viewBox="0 0 ${Math.max(W, x+EPAD.r)} ${h}"><rect width="100%" height="100%" fill="${P.paper}"/>${body}</svg>`;
 }
 /* назначить покрытие из палитры — та же логика, что в селекте карточки */
+function applyFloorPreset(F,k){
+ const old=kindOf(F.kind);
+ F.kind=k.k;F.name=k.n;F.roll=!!k.roll;
+ if(k.roll){
+   F.rw=k.rw||3000;
+   if(Math.abs(F.ang%90)>0.01)F.ang=0;
+ }else{
+   F.w=k.w;F.h=k.h;F.gap=k.gap;
+ }
+ if(k.article||old?.article){
+   if(k.article){F.article=k.article;F.thick=k.th;}else{delete F.article;delete F.thick;}
+   F.perBox=k.perBox||0;F.areaBox=k.areaBox||0;
+   F.pattern=k.pattern||'straight';
+ }
+}
 function setCover(p, r, kk){
   const prt=curPart(p,r);
   const t=covTarget(p,r,prt), F=t.cfg, k=kindOf(kk);
   if(!k) return;
-  F.kind=k.k; F.name=k.n; F.roll=!!k.roll;
-  if(k.roll){ F.rw=k.rw||3000; if(Math.abs(F.ang%90)>0.01) F.ang=0; }
-  else { F.w=k.w; F.h=k.h; F.gap=k.gap; }
+  applyFloorPreset(F,k);
   r.coverT=null;
   if(t.z) t.z.cov=F;
   else if(t.part && !t.part.single){ const c=partCov(r,t.part.poly,true); c.cfg=F; }
@@ -8464,6 +8490,7 @@ function floorUI(r){
     }).join("")}
   </div>
   <p class="note" style="margin-top:0">Полотно идёт через все отмеченные помещения от одной точки старта, через дверные проёмы — без порогов. Подрезка считается по всей зоне сразу, поэтому расход выходит меньше, чем по комнатам по отдельности.</p>`:""}`;
+  const product=kindOf(F.kind);
   const kindSel=floorKindChips(F)+`<div class="row">
     <label class="field"><span>Покрытие</span><select id="fl_kind">
       ${groups.map(g=>`<optgroup label="${esc(g)}">${FLOOR_KINDS.filter(k=>k.g===g)
@@ -8471,6 +8498,7 @@ function floorUI(r){
       <option value="custom"${FLOOR_KINDS.some(k=>k.k===F.kind)?"":" selected"}>Своё</option>
     </select></label>
   </div>`;
+  const productInfo=product?.article?`<p class="note"><b>${esc(product.article)}</b> · ${product.w} × ${product.h} × ${product.th} мм · ${product.perBox} шт. в коробке (${product.areaBox} м²). ${esc(product.mounting)}. <a href="${esc(product.source)}" target="_blank" rel="noopener noreferrer">Карточка производителя</a></p>`:'';
   const rollFields=`<div class="row">
     <label class="field"><span>Ширина рулона, мм</span><select id="fl_rw">
       ${ROLL_W.map(v=>`<option value="${v}"${Math.abs(F.rw-v)<1?" selected":""}>${mm(v)}</option>`).join("")}
@@ -8489,8 +8517,8 @@ function floorUI(r){
     : '<p class="note">Перед закупкой проверьте, что производитель выбранного покрытия допускает укладку ёлочкой.</p>';
   const patternFields=isPlank?`<div class="row"><label class="field"><span>Тип раскладки</span><select id="fl_pattern"><option value="straight"${F.pattern==="herringbone"?"":" selected"}>Прямая / палубная</option><option value="herringbone"${F.pattern==="herringbone"?" selected":""}>Ёлочка (90°)</option></select></label></div>${F.pattern==="herringbone"?`<p class="note">Ёлочка в плане и 3D — эскиз. Закупка оценивается по площади плашки с запасом не менее 15%. Точные подрезки и остатки пока не рассчитываются.</p>${laminateHint}<p class="note">Укажите число плашек или площадь в коробке. Если A и B продаются отдельно, проверьте число коробок каждого типа по инструкции серии.</p>`:""}`:"";
   const tileFields=patternFields+`<div class="row">
-    <label class="field"><span>Длина плашки, мм</span><input class="num" id="fl_w" inputmode="decimal" value="${Math.round(F.w)}"></label>
-    <label class="field"><span>Ширина, мм</span><input class="num" id="fl_h" inputmode="decimal" value="${Math.round(F.h)}"></label>
+    <label class="field"><span>Длина плашки, мм</span><input class="num" id="fl_w"${product?.article?" readonly":""} inputmode="decimal" value="${Math.round(F.w)}"></label>
+    <label class="field"><span>Ширина, мм</span><input class="num" id="fl_h"${product?.article?" readonly":""} inputmode="decimal" value="${Math.round(F.h)}"></label>
     <label class="field"><span>Шов, мм</span><input class="num" id="fl_gap" inputmode="decimal" value="${Math.round(F.gap)}"></label>
   </div>
   <div class="row">
@@ -8545,7 +8573,7 @@ function floorUI(r){
   ${partRow}
   ${pieUI(r)}
   ${zoneRow}
-  ${kindSel}
+  ${kindSel}${productInfo}
   ${C.roll?rollFields:tileFields}
   ${C.roll?"":`<div class="btnrow" style="margin-bottom:12px">
     <button class="btn" data-act="fl0">0°</button>
@@ -14792,18 +14820,16 @@ $("#sheetBody").addEventListener("change",e=>{
     if(id==="fl_cc") F.col=e.target.value; if(id==="fl_gc") F.gcol=e.target.value;
     if(id==="fl_kind"){
       const k=kindOf(e.target.value);
-      if(k){ F.kind=k.k; F.name=k.n; F.roll=!!k.roll;
-             if(k.roll){ F.rw=k.rw||3000; if(Math.abs(F.ang%90)>0.01) F.ang=0; }
-             else { F.w=k.w; F.h=k.h; F.gap=k.gap; } }
-      else F.kind="custom";
+      if(k)applyFloorPreset(F,k);
+      else {F.kind="custom";}
     }
     const syncFloorPresetDimensions=()=>{
       const rx=/^(.*?)(\d{2,4})\s*[×xхXХ]\s*(\d{2,4})(.*)$/;
       const m=String(F.name||"").match(rx);
       if(m) F.name=`${m[1]}${Math.round(F.w)}×${Math.round(F.h)}${m[4]}`;
     };
-    if(id==="fl_w"){ F.w=Math.max(50,v||F.w); syncFloorPresetDimensions(); }
-    if(id==="fl_h"){ F.h=Math.max(20,v||F.h); syncFloorPresetDimensions(); }
+    if(id==="fl_w"&&!kindOf(F.kind)?.article){ F.w=Math.max(50,v||F.w); syncFloorPresetDimensions(); }
+    if(id==="fl_h"&&!kindOf(F.kind)?.article){ F.h=Math.max(20,v||F.h); syncFloorPresetDimensions(); }
     if(id==="fl_pattern") F.pattern=e.target.value==="herringbone"?"herringbone":"straight";
     if(id==="fl_gap") F.gap=Math.max(0,isFinite(v)?v:F.gap);
     if(id==="fl_ang") F.ang=isFinite(v)?v:F.ang;
@@ -23319,7 +23345,7 @@ function tilePurchaseSheet299(p,stamp){
  if(V?.buildV296TakeoffFromProject){
    const takeoff=V.buildV296TakeoffFromProject(p,{
      mode:S.cuttingMode296||localStorage.getItem('obmerka-cutting-mode296')||V.CUTTING_MODES.OPTIMIZED,
-     isTileLikeFloor:fl=>!!fl&&!fl.roll&&!!kindOf(fl.kind)?.tileLike
+     isTileLikeFloor:fl=>!!fl&&!fl.roll&&!!(kindOf(fl.kind)?.tileLike||kindOf(fl.kind)?.article)
    });
    const pages=[];
    const groups=takeoff.groups;
