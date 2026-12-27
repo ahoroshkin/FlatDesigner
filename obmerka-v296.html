@@ -23101,7 +23101,19 @@ function tilePurchase299(p){
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
 @page tileWorkingSheet{size:A3 landscape;margin:10mm}
-@media print{.sheetpg[data-tile-diafilm],.sheetpg[data-tile-complex]{page:tileWorkingSheet}}
+@media print{
+ .sheetpg[data-tile-diafilm],.sheetpg[data-tile-complex]{
+   page:tileWorkingSheet;break-inside:avoid;page-break-inside:avoid;
+   box-sizing:border-box;min-height:0!important;height:auto!important;
+ }
+ .sheetpg[data-tile-diafilm] svg,.sheetpg[data-tile-complex] svg{
+   max-height:190mm;object-fit:contain;break-inside:avoid;
+ }
+ .sheetpg[data-tile-complex] svg[aria-label="Разрез через нишу"]{max-height:43mm}
+ .sheetpg[data-tile-complex]:has(svg[aria-label="Разрез через нишу"]) svg:not([aria-label]){
+   max-height:145mm;
+ }
+}
 </style>`);
 function bathNicheSectionSvg(n,h){
  if(!n)return '';
