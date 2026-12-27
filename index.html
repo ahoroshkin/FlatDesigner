@@ -17409,22 +17409,23 @@ function v3Furn(it, c, room){
       v3B(g,-hw+30,hw-30,sh,h,-hd+20,-hd+50,FB);
       for(const sx of [-1,1]) for(const sz of [-1,1]) v3B(g,sx*(hw-45)-12,sx*(hw-45)+12,0,sh-40,sz*(hd-45)-12,sz*(hd-45)+12,"anth");
       break; }
-    case "smartWCFloor297": case "smartWCFloorRoca": case "smartWCHaitec951e":{
-      const bodyH=Math.min(520,h-80), rear=Math.min(190,d*0.28);
-      v3B(g,-hw*0.91,hw*0.91,h-bodyH,h,-hd,-hd+rear,"ceramic");
-      const bowlD=d-rear, bowlY=Math.max(0,h-bodyH);
-      const b=v3Cyl(g,hw*0.91,hw*0.73,bowlY,0,bowlY/2,-hd+rear+bowlD/2,"ceramic",32); b.scale.z=bowlD/w;
-      v3RR(g,w*0.88,bowlD*0.94,w*0.38,bowlY+6,bowlY+22,"ceramic",0,-hd+rear+bowlD/2);
-      v3B(g,hw*0.63,hw*0.80,bowlY+18,bowlY+34,-hd+rear+35,-hd+rear+95,"steel");
-      break;}
-    case "smartWCHang297": case "smartWCHangSela":{
-      const seatH=Math.min(420,h), backD=Math.min(155,d*0.27), bowlD=d-backD;
-      v3B(g,-hw*0.82,hw*0.82,seatH-95,seatH,-hd,-hd+backD,"ceramic");
-      const b=v3Cyl(g,hw*0.82,hw*0.66,seatH-90,0,(seatH-90)/2,-hd+backD+bowlD/2,"ceramic",32); b.scale.z=bowlD/w;
-      v3RR(g,w*0.82,bowlD*0.90,w*0.34,seatH-84,seatH-66,"ceramic",0,-hd+backD+bowlD/2);
-      v3B(g,hw*0.58,hw*0.76,seatH-66,seatH-50,-hd+backD+25,-hd+backD+75,"steel");
-      v3B(g,-hw*0.72,hw*0.72,seatH-160,seatH-145,-hd,-hd+25,"chrome");
-      break;}
+    case "smartWCFloor297": case "smartWCFloorRoca": case "smartWCHaitec951e":
+    case "smartWCHang297": case "smartWCHangSela": {
+      // Simplified product silhouettes. Width, depth and height follow the catalogue.
+      const profiles={
+        smartWCFloor297:[false,.36,.83,.15],
+        smartWCFloorRoca:[false,.24,.89,.11],
+        smartWCHaitec951e:[false,.43,.94,.18],
+        smartWCHang297:[true,.42,.80,.08],
+        smartWCHangSela:[true,.19,.88,.13]
+      };
+      const [hung,rounding,baseWidth,rearRise]=profiles[t];
+      v3RR(g,w*baseWidth,d*.91,w*rounding,h*(hung?.10:0),h*.63,"ceramic",0,-d*.025);
+      v3RR(g,w,d,w*rounding,h*.59,h*(1-rearRise),"ceramic",0,0);
+      v3RR(g,w*.96,d*.97,w*rounding,h*(1-rearRise),h*.94,"white",0,0);
+      v3RR(g,w*.91,d*.24,Math.min(w*rounding,d*.10),h*.92,h,"white",0,-d*.37);
+      break;
+    }
     case "wc":
       v3B(g,-w*0.3,w*0.3,700-300,700+80,-hd,-hd+170,"ceramic");
       { const b=v3Cyl(g,hw,hw*0.82,400,0,200,-hd+170+(d-170)/2,"ceramic",32); b.scale.z=(d-170)/w; }
@@ -20630,7 +20631,7 @@ function placeWallModel244(g,r,i,it,root){const host=root.userData.wallHosts244?
  let contact=min;
  if(mixer){contact=Infinity;g.traverse(m=>{if(m.userData.mixerWall286)scan(m,q=>{contact=Math.min(contact,(q.x-a[0])*n[0]+(q.z-a[1])*n[1]);});});if(!Number.isFinite(contact))contact=min;}
  // Plan coordinates already include any intentional stand-off. Only close a small wall-snap gap.
- const offset=mixer?((Math.abs(contact)<=25)?surface+.5-contact:Math.max(0,surface+.5-contact)):Math.max(0,surface+.5-min);
+ const offset=mixer?((Math.abs(contact)<=25)?surface+2-contact:Math.max(0,surface+2-contact)):Math.max(0,surface+.5-min);
  if(offset){g.position.x+=n[0]*offset;g.position.z+=n[1]*offset;}g.userData.wallMount244={rid:(r.__src||r).id,wi:i,offset,surface,minBefore:min,minAfter:min+offset};}
 function attachWallFurniture244(g,r,it,c,root){const host=wallHost244(r,it,c),group=host&&root.userData.wallHosts244?.find(x=>x.rid===(r.__src||r).id&&x.i===host.i)?.group;if(group){group.add(g);placeWallModel244(g,r,host.i,it,root);}else root.add(g);}
 window.__wallMount244={host:wallHost244,place:placeWallModel244,bounds:objectBounds244,refreshWalls:()=>v3Walls()};
@@ -23060,7 +23061,8 @@ window.__reports215.build=reportParts215;
 (function(){
 "use strict";
 const css=`<style data-room-tile-ux297>
-#tileOrderButton297{display:block;width:100%;margin:5px 0 0;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#tileOrderButton297{position:fixed;z-index:79;width:max-content;max-width:calc(100vw - 16px);margin:0;padding:7px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#tileOrderButton297[hidden]{display:none}
 #tileOrder297{position:fixed;z-index:120;display:none;width:min(340px,calc(100vw - 24px));max-height:55vh;overflow:auto;box-sizing:border-box;padding:12px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow)}
 #tileOrder297.open{display:block}#tileOrder297 h3{margin:0 0 8px;font-size:15px}#tileOrder297 .row297{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--rule)}#tileOrder297 .row297:last-child{border:0}#tileOrder297 small{color:var(--ink-3)}
 .tileSummary297{margin:0 0 10px;padding:10px;border:1px solid var(--rule);border-radius:9px;background:var(--panel)}.tileSummary297 b{color:var(--accent)}.tileSummary297 .row297{display:flex;justify-content:space-between;gap:12px;padding:4px 0}.tileBulk297{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 10px;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--panel)}.tileBulk297 b{margin-right:auto}.bathScreen297{padding:10px;border:1px solid var(--rule);border-radius:9px;margin:8px 0}
@@ -23070,13 +23072,20 @@ const htmlEsc=s=>typeof esc==='function'?esc(s):String(s??'').replace(/[&<>"']/g
 const activeRoom=()=>typeof room==='function'?room():S.project?.rooms?.find(r=>r.id===S.roomId);
 const bathSpec=(it)=>({...it.bathScreen297,enabled:!!it.bathScreen297?.enabled,dir:it.bathScreen297?.dir||it.bathScreen297?.material?.dir||'h',height:+it.bathScreen297?.height||(+it.h||600),w:+it.bathScreen297?.w||it.bathScreen297?.material?.w||300,h:+it.bathScreen297?.h||it.bathScreen297?.material?.h||300,gap:+it.bathScreen297?.gap||it.bathScreen297?.material?.gap||2,col:it.bathScreen297?.col||it.bathScreen297?.material?.col||'#e8e4de',gcol:it.bathScreen297?.gcol||it.bathScreen297?.material?.gcol||'#b4b1ac'});
 function roomTakeoff297(r){
- if(!r||typeof tilePurchase299!=='function')return {qty:0,groups:[]};
- const p={...S.project,rooms:[r],zones:(S.project.zones||[]).filter(z=>(z.rooms||[]).includes(r.id)).map(z=>({...z,rooms:[r.id]}))};
- try{const x=tilePurchase299(p),groups=x.groups||[];return {qty:groups.reduce((n,g)=>n+(+g.qty||0),0),groups,takeoff296:x.takeoff296};}catch(e){console.warn('v297 takeoff:',e);return {qty:0,groups:[],takeoff296:null};}
+ if(!r||!window.__v296?.buildV296TakeoffFromProject)return {qty:null,groups:[]};
+ const mode=S.cuttingMode296||localStorage.getItem('obmerka-cutting-mode296')||window.__v296.CUTTING_MODES.OPTIMIZED;
+ const takeoff296=window.__v296.buildV296TakeoffFromProject(S.project,{
+   onlyRoomIds:new Set([r.id]),mode,isTileLikeFloor:fl=>!!fl&&!fl.roll&&!!kindOf(fl.kind)?.tileLike
+ });
+ const groups=takeoff296.groups.map(g=>({
+   name:g.material.name,where:g.where,qty:g.summary.purchaseTiles,reused:g.summary.reusedOffcuts,
+   net:g.summary.netStockTiles,reserve:g.summary.reserveTiles
+ }));
+ return {qty:groups.reduce((n,g)=>n+g.qty,0),groups,takeoff296};
 }
 function whereText297(v){return Array.isArray(v)?v.join(', '):v instanceof Set?[...v].join(', '):typeof v==='string'?v:'';}
 function roomSummaryHTML297(r){const t=roomTakeoff297(r);
- return `<section class="tileSummary297" id="roomTileSummary297"><b>Плитка к закупке · ${htmlEsc(r.name||'Помещение')}</b><div class="row297"><span>Текущий расчёт со всеми поверхностями</span><strong>${t.qty} шт.</strong></div>${t.groups.map(g=>`<div class="row297"><span>${htmlEsc(g.name||'Плитка')} <small>${htmlEsc(whereText297(g.where))}${g.reused?` · использовано обрезков: ${g.reused}`:''}</small></span><strong>${+g.qty||0} шт.</strong></div>`).join('')}<small>Обрезок учитывается только в своей группе материала и только при достаточных размерах детали.</small></section>`;
+ return `<section class="tileSummary297" id="roomTileSummary297"><b>Плитка к закупке · ${htmlEsc(r.name||'Помещение')}</b><div class="row297"><span>Текущий расчёт со всеми поверхностями</span><strong>${t.qty==null?"—":t.qty+" шт."}</strong></div>${t.groups.map(g=>`<div class="row297"><span>${htmlEsc(g.name||'Плитка')} <small>${htmlEsc(whereText297(g.where))}${g.reused?` · использовано обрезков: ${g.reused}`:''}</small></span><strong>${g.qty} шт.<br><small>${g.net} + ${g.reserve} запас</small></strong></div>`).join('')}<small>Обрезок учитывается только в своей группе материала и только при достаточных размерах детали.</small></section>`;
 }
 function tileEditorActive297(r){return !!r&&(!S.sheet||['floor','item','finish239'].includes(S.sheet))&&(S.work==='cover'||S.work==='wallfin'||S.sel?.kind==='item'&&r.items?.[S.sel.i]?.type==='gkbox'||r.tiles?.length||r.items?.some(i=>i.type==='gkbox'));}
 function addTileEditor297(){const r=activeRoom(),body=document.getElementById('sheetBody');if(!body)return;body.querySelectorAll('.tileSummary297,.tileBulk297').forEach(x=>x.remove());if(!tileEditorActive297(r))return;
@@ -23084,9 +23093,10 @@ function addTileEditor297(){const r=activeRoom(),body=document.getElementById('s
  body.prepend(bulk);body.insertBefore(Object.assign(document.createElement('div'),{innerHTML:roomSummaryHTML297(r)}).firstElementChild,bulk.nextSibling);
 }
 const renderSheetBase297=renderSheet;renderSheet=function(){const z=renderSheetBase297.apply(this,arguments);requestAnimationFrame(addTileEditor297);return z;};
-function posPopup297(){const b=document.querySelector('#sections251,[data-nav-open242]'),p=document.getElementById('tileOrder297');if(!b||!p)return;const q=b.getBoundingClientRect();p.style.left=Math.max(8,Math.min(q.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.min(innerHeight-p.offsetHeight-8,q.bottom+6)+'px';}
-function popup297(){let p=document.getElementById('tileOrder297');if(!p){p=document.createElement('aside');p.id='tileOrder297';p.setAttribute('aria-live','polite');document.body.append(p);}const r=activeRoom(),t=roomTakeoff297(r);p.innerHTML=`<h3>К заказу плитки · ${htmlEsc(r?.name||'Помещение')}</h3>${t.groups.length?t.groups.map(g=>`<div class="row297"><span>${htmlEsc(g.name||'Плитка')}<br><small>${htmlEsc(whereText297(g.where))}${g.reused?` · использовано обрезков: ${g.reused}`:''}</small></span><b>${+g.qty||0} шт.</b></div>`).join(''):'<small>Для помещения пока нет рассчитанного плиточного покрытия.</small>'}<div class="row297"><span>Всего к заказу</span><b>${t.qty} шт.</b></div>`;posPopup297();}
-function installOrderButton297(){const b=document.querySelector('#sections251,[data-nav-open242]');if(!b||b.hidden||getComputedStyle(b).display==='none')return;let q=document.getElementById('tileOrderButton297');if(!q){q=document.createElement('button');q.id='tileOrderButton297';q.type='button';q.textContent='▦ К заказу плитки';q.setAttribute('aria-expanded','false');b.insertAdjacentElement('afterend',q);q.addEventListener('click',()=>{popup297();const p=document.getElementById('tileOrder297'),open=!p.classList.contains('open');p.classList.toggle('open',open);q.setAttribute('aria-expanded',String(open));posPopup297();});}else if(q.previousElementSibling!==b)b.insertAdjacentElement('afterend',q);else if(document.getElementById('tileOrder297')?.classList.contains('open'))popup297();}
+function posPopup297(){const b=document.getElementById('tileOrderButton297'),p=document.getElementById('tileOrder297');if(!b||!p)return;const q=b.getBoundingClientRect();p.style.left=Math.max(8,Math.min(q.left,innerWidth-p.offsetWidth-8))+'px';p.style.top=Math.min(innerHeight-p.offsetHeight-8,q.bottom+6)+'px';}
+function popup297(){let p=document.getElementById('tileOrder297');if(!p){p=document.createElement('aside');p.id='tileOrder297';p.setAttribute('aria-live','polite');document.body.append(p);}const r=activeRoom(),t=roomTakeoff297(r);p.innerHTML=`<h3>К заказу плитки · ${htmlEsc(r?.name||'Помещение')}</h3>${t.groups.length?t.groups.map(g=>`<div class="row297"><span>${htmlEsc(g.name||'Плитка')}<br><small>${htmlEsc(whereText297(g.where))}${g.reused?` · использовано обрезков: ${g.reused}`:''}</small></span><b>${g.qty} шт.<br><small>${g.net} + ${g.reserve} запас</small></b></div>`).join(''):'<small>Для помещения пока нет рассчитанного плиточного покрытия.</small>'}<div class="row297"><span>Всего к заказу</span><b>${t.qty==null?"—":t.qty+" шт."}</b></div>`;posPopup297();}
+function installOrderButton297(){const b=document.getElementById('sections251')?.getClientRects().length ? document.getElementById('sections251') : [...document.querySelectorAll('[data-nav-open242]')].find(el=>el.getClientRects().length);let q=document.getElementById('tileOrderButton297');if(!b||b.hidden||!b.getClientRects().length){if(q)q.hidden=true;return;}if(!q){q=document.createElement('button');q.id='tileOrderButton297';q.type='button';q.textContent='▦ К заказу плитки';q.setAttribute('aria-expanded','false');b.insertAdjacentElement('afterend',q);q.addEventListener('click',()=>{popup297();const p=document.getElementById('tileOrder297'),open=!p.classList.contains('open');p.classList.toggle('open',open);q.setAttribute('aria-expanded',String(open));posPopup297();});}else if(q.previousElementSibling!==b)b.insertAdjacentElement('afterend',q);const rect=b.getBoundingClientRect();q.hidden=false;q.style.left=rect.left+'px';q.style.top=(rect.bottom+5)+'px';
+ if(document.getElementById('tileOrder297')?.classList.contains('open'))popup297();}
 setInterval(installOrderButton297,500);
 const renderBase297=render;render=function(){const z=renderBase297.apply(this,arguments);requestAnimationFrame(installOrderButton297);return z;};
 window.addEventListener('resize',posPopup297);window.addEventListener('scroll',posPopup297,true);
