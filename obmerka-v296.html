@@ -16387,10 +16387,12 @@ async function buildPrint(){
     </section>`);
 
     if(r.points.length>2 && (r.floor||zoneOf(p,r)) && !zoneOf(p,r)) parts.push(floorSheet(p,r,stamp,pal));
-    parts.push(...boxReport288(r,stamp));
+    if(!window.__v296?.buildV296TakeoffFromProject)parts.push(...boxReport288(r,stamp));
     const WRtile299=wallRoom(r)||r,tw=[...new Set((WRtile299.tiles||[]).map(z=>+z.wall||0))].sort((a,b)=>a-b);
     if(tw.length){
-      tw.forEach(i=>parts.push(reportWall211(WRtile299,i,stamp,pal,'Раскладка плитки')));
+      const film=tileDiafilmSheets(r,WRtile299,stamp,pal);
+      if(film?.length)parts.push(...film);
+      else tw.forEach(i=>parts.push(reportWall211(WRtile299,i,stamp,pal,'Раскладка плитки')));
       parts.push(`<section class="sheetpg"><h1>Раскладка плитки: ведомость — ${esc(r.name)}</h1>${stamp}
         <h3>Зоны облицовки</h3>
         <table class="t"><thead><tr><th>Стена</th><th>Зона, мм</th><th>Отметки, мм</th><th>Плитка</th><th>Укладка</th><th>Ряд от</th><th>Площадь, м²</th><th>Целых</th><th>Подрезка</th><th>С запасом</th></tr></thead><tbody>
@@ -23097,6 +23099,73 @@ function tilePurchase299(p){
  }
  return {groups:[...map.values()].map(v=>({...v,rooms:[...v.rooms],where:[...v.where],boxes:v.pack>0?Math.ceil(v.qty/v.pack):v.areaBox>0?Math.ceil(v.qty*v.a*v.b/1e6/v.areaBox):null})),warnings:[...new Set(warnings)]};
 }
+document.head.insertAdjacentHTML('beforeend',`<style>
+@page tileWorkingSheet{size:A3 landscape;margin:10mm}
+@media print{.sheetpg[data-tile-diafilm],.sheetpg[data-tile-complex]{page:tileWorkingSheet}}
+</style>`);
+function bathNicheSectionSvg(n,h){
+ if(!n)return '';
+ const sy=170/(h||600),sx=Math.min(.65,100/n.depth);
+ const x=175,y=195,ledge=y-n.height*sy,back=x-n.depth*sx;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="370" height="228" aria-label="Разрез через нишу">
+   <path d="M25 ${y}H345" stroke="#304758"/>
+   <path d="M${x} ${y-h*sy}V${ledge}H${back}V${y}" stroke="#176b84" stroke-width="2" fill="none"/>
+   <path d="M${back} ${y+13}H${x} M${back} ${y+8}V${y+18} M${x} ${y+8}V${y+18}" stroke="#304758"/>
+   <text x="${x+8}" y="${y+17}" font-size="12">${Math.round(n.depth)} мм · глубина</text>
+   <text x="${x+9}" y="${ledge+13}" font-size="12">${Math.round(n.height)} мм · высота</text>
+   <text x="25" y="215" font-size="12">±0.000</text>
+   <text x="195" y="40" font-size="12">Сечение экрана</text>
+ </svg>`;
+}
+function tileDiafilmSheets(r,W,stamp,P){
+ const V=window.__v296, plan=V?.planRoomDiafilmSheets(r,{paperFormat:'A3'});
+ if(!plan||plan.walls.length!==W.points.length)return null;
+ const strips=plan.sheets.flatMap(sheet=>sheet.strips.map(strip=>({...strip,scale:sheet.scaleDenom})))
+   .filter(strip=>strip.walls.some(w=>!wallOpen(W,w.wallIndex)));
+ return strips.map((strip,index)=>{
+   const walls=strip.walls, start=walls[0].startAxis,end=walls.at(-1).endAxis;
+   const scale=Math.min(96/25.4/strip.scale,1040/Math.max(1,strip.totalLengthMm));
+   const h=r.ceiling||2700,y=44+h*scale;
+   let x=40, svg='';
+   const axis=(at,name)=>`<circle cx="${at}" cy="18" r="11" fill="white" stroke="#304758"/><text x="${at}" y="22" text-anchor="middle" font-size="12">${name}</text>`;
+   for(const w of walls){
+     const length=w.lengthMm*scale;
+     svg+=axis(x,w.startAxis);
+     if(!wallOpen(W,w.wallIndex))svg+=elevPanel(W,w.wallIndex,x,y,scale,P,{print:true,noHandle:true});
+     x+=length;
+   }
+   svg+=axis(x,end);
+   const mini=V.renderRoomMiniPlanWithAxesSvg(r,plan,walls.map(w=>w.wallIndex),{width:160,height:170});
+   return `<section class="sheetpg draft214 plan214" data-report-key273="tile" data-tile-diafilm="1">
+     <h1>Раскладка плитки · ${esc(r.name)} · ${start}–${end}</h1>${stamp}
+     <p>Лист ${index+1} из ${strips.length}. Размеры в мм. Увеличенные узлы и карты раскроя — на отдельных листах.</p>
+     <div style="display:flex;align-items:flex-start;gap:8px">${mini}<svg xmlns="http://www.w3.org/2000/svg" width="${x+48}" height="${y+135}" viewBox="0 0 ${x+48} ${y+135}" style="width:calc(100% - 168px);height:auto">${svg}</svg></div>
+     </section>`;
+ });
+}
+function tileComplexSheets(r,takeoff,stamp){
+ const V=window.__v296;
+ return takeoff.surfaceResults.filter(x=>x.roomId===r.id&&(x.kind==='box'||x.kind==='bath_screen'||
+   x.kind==='wall'&&x.layout.pieces?.some(p=>p.rectangular===false))).map((entry,index)=>{
+   const C=entry.layout,Z=C.zone;
+   if(!Z)return '';
+   const w=Z.t2-Z.t1,h=Z.h2-Z.h1,s=Math.min(680/Math.max(1,w),430/Math.max(1,h));
+   const X=x=>85+(x-Z.t1)*s,Y=y=>45+(Z.h2-y)*s;
+   const it=r.items.find(i=>i.id===entry.bathId);
+   const hatch=it&&V.bathAccessHatch(it);
+   const niche=it&&V.bathToeNiche(it);
+   const front=entry.kind==='bath_screen'&&entry.label.endsWith('фронт');
+   const contour=front&&hatch?`<rect x="${X(hatch.x)}" y="${Y(hatch.y+hatch.height)}" width="${hatch.width*s}" height="${hatch.height*s}" fill="none" stroke="#176b84" stroke-dasharray="4 2"/>`:'';
+   return `<section class="sheetpg draft214 plan214" data-report-key273="tile" data-tile-complex="1">
+     <h1>Узел ${index+1} · ${esc(entry.label)}</h1>${stamp}
+     <p>${esc(r.name)} · ${Math.round(w)} × ${Math.round(h)} мм. Номера деталей совпадают с индексом карт раскроя.</p>
+     <svg xmlns="http://www.w3.org/2000/svg" width="850" height="${h*s+112}" viewBox="0 0 850 ${h*s+112}" style="max-width:100%;height:auto">
+     ${pieceGraphic295(C,X,Y,{print:true,showWholeDims:true,showPieceIds:true})}${contour}</svg>
+     ${front&&niche?`<p>Ниша для ног: ${niche.width} × ${niche.height} мм, глубина ${niche.depth} мм, от края ${niche.x} мм.</p>${bathNicheSectionSvg(niche,h)}`:''}
+     ${front&&hatch?`<p>Ревизионный люк: ${hatch.width} × ${hatch.height} мм, от края ${hatch.x} мм, низ от пола ${hatch.y} мм, зазор ${hatch.gap} мм.</p>`:''}
+     </section>`;
+ }).filter(Boolean);
+}
 function tilePurchaseSheet299(p,stamp){
  const V=window.__v296;
  if(V?.buildV296TakeoffFromProject){
@@ -23122,7 +23191,8 @@ function tilePurchaseSheet299(p,stamp){
        <p>Для ёлочки приводится оценка по площади. Контуры подрезок и повторное использование остатков для неё не рассчитываются.</p>
        </section>`);
    }
-   return pages.concat(V.renderCuttingMapSheetsHtml(takeoff,p,stamp,{sheetsPerPage:4})).join('');
+   const nodes=(p.rooms||[]).flatMap(r=>tileComplexSheets(r,takeoff,stamp));
+   return pages.concat(nodes,V.renderCuttingMapSheetsHtml(takeoff,p,stamp,{sheetsPerPage:4})).join('');
  }
 
  const {groups,warnings}=tilePurchase299(p);if(!groups.length)return '';
@@ -23319,7 +23389,27 @@ document.addEventListener('change',e=>{
  it.bathScreen297.niche={...it.bathScreen297.niche,[key]:value};
  save();render();renderSheet();if(V3.open)v3Rebuild();
 });
-const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+h;return h;};
+function bathAccessCard297(it){
+ if(!it.bathScreen297?.enabled)return '';
+ const spec=it.bathScreen297.hatch||{};
+ const q=window.__v296?.bathAccessHatch({...it,bathScreen297:{...it.bathScreen297,hatch:{...spec,enabled:true}}});
+ if(!q)return '';
+ const field=(k,label)=>`<label class="field"><span>${label}, мм</span><input type="number" step="any" min="0" data-bath-hatch297="${k}" value="${q[k]}"></label>`;
+ return `<fieldset class="bathScreen297"><legend>Ревизионный люк</legend>
+ <label class="chk"><input type="checkbox" data-bath-hatch297="enabled" ${spec.enabled?'checked':''}> Люк под плитку</label>
+ ${spec.enabled?`<div class="row">${field('width','Ширина')}${field('height','Высота')}</div>
+ <div class="row">${field('x','От края ванны')}${field('y','Низ от пола')}${field('gap','Зазор')}</div>`:''}</fieldset>`;
+}
+document.addEventListener('change',e=>{
+ const key=e.target.getAttribute('data-bath-hatch297');
+ if(!key||S.ro)return;
+ const it=activeRoom()?.items?.[S.sel?.i];
+ if(it?.type!=='bath'||!it.bathScreen297?.enabled)return;
+ markHistory();
+ it.bathScreen297.hatch={...it.bathScreen297.hatch,[key]:e.target.type==='checkbox'?e.target.checked:Number(e.target.value)};
+ save();render();renderSheet();if(V3.open)v3Rebuild();
+});
+const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+bathAccessCard297(it)+h;return h;};
 const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=elevPanelBase297.apply(this,arguments);
  const W=wallRoom(r), k=W?.__side?.[i];
  if(k!=null&&S.show.tile!==false){
@@ -23347,6 +23437,7 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
    col:z.col||z.material?.col,gcol:z.gcol||z.material?.gcol};
  const cuts=[...(z.cuts||[])];
  if(n)cuts.push({t1:n.x,t2:n.x+n.width,h1:0,h2:n.height});
+ cuts.push(...V.bathAccessCuts(it));
  const layout=V.layoutZoneWithRegion(Z,null,cuts,{piecePrefix:'ЭВ'});
  const px=t=>X(span.t1+(forward?t:bathW-t));
  const graphic=pieceGraphic295(layout,px,Y,{
@@ -23381,6 +23472,15 @@ v3Furn=function(it,c,r){
    face(right-left,top-bottom,(left+right-w)/2,(bottom+top)/2,z,0,front<0?Math.PI:0,
      pat.mat,front<0?w-right:left,bottom);
  };
+ const hatch=window.__v296?.bathAccessHatch(it);
+ if(hatch){
+   const a=hatch.x-w/2,b=a+hatch.width,c=hatch.y,e=c+hatch.height;
+   const zz=z+front*.15,gap=hatch.gap/2;
+   for(const [x0,x1,y0,y1] of [[a-gap,a+gap,c-gap,e+gap],[b-gap,b+gap,c-gap,e+gap],
+     [a+gap,b-gap,c-gap,c+gap],[a+gap,b-gap,e-gap,e+gap]]){
+     v3B(g,x0,x1,y0,y1,zz-.1,zz+.1,"grey");
+   }
+ }
  if(!n){fascia(0,w,0,h);return g;}
  const left=n.x-w/2,right=left+n.width,back=z-front*n.depth;
  fascia(0,n.x,0,h);fascia(n.x,n.x+n.width,n.height,h);fascia(n.x+n.width,w,0,h);
@@ -26225,6 +26325,25 @@ function bathToeNiche(it){
   return {x,width,height,depth,tiled:n.tiled!==false};
 }
 
+function bathAccessHatch(it){
+ const F=it.bathScreen297,n=F?.hatch;
+ if(!F?.enabled||!n?.enabled)return null;
+ const w=Number(it.w)||1700,h=Math.min(Number(it.h)||600,Number(F.height)||600);
+ const low=(bathToeNiche(it)?.height||0)+20;
+ if(w<160||h-low<90)return null;
+ const width=clampVal(Number(n.width)||400,100,w-80);
+ const height=clampVal(Number(n.height)||280,70,h-low-20);
+ return {width,height,x:clampVal(n.x==null?(w-width)/2:Number(n.x)||0,40,w-width-40),
+   y:clampVal(Number(n.y)||low,low,h-height-20),gap:clampVal(Number(n.gap)||2,.5,8)};
+}
+function bathAccessCuts(it){
+ const q=bathAccessHatch(it);
+ if(!q)return [];
+ const {x,y,width:w,height:h}=q,e=q.gap/2;
+ return [rect(x-e,y-e,x+e,y+h+e),rect(x+w-e,y-e,x+w+e,y+h+e),
+   rect(x+e,y-e,x+w-e,y+e),rect(x+e,y+h-e,x+w-e,y+h+e)];
+}
+
 function buildV296TakeoffFromProject(project, options = {}) {
   const roomsAll = Array.isArray(project?.rooms) ? project.rooms : [];
   const onlyIds = options.onlyRoomIds instanceof Set ? options.onlyRoomIds : null;
@@ -26380,7 +26499,7 @@ function buildV296TakeoffFromProject(project, options = {}) {
         surfaceLabel: `${r.name} · Экран ванны ${bathScreenIndex} · фронт`,
         piecePrefix: `ЭВ${bathScreenIndex}`,
         zone,
-        cuts: [...(Array.isArray(bs.cuts) ? bs.cuts : []), ...(niche ? [rect(niche.x,0,niche.x+niche.width,niche.height)] : [])],
+        cuts: [...(Array.isArray(bs.cuts) ? bs.cuts : []), ...(niche ? [rect(niche.x,0,niche.x+niche.width,niche.height)] : []), ...bathAccessCuts(it)],
       });
       if(niche?.tiled){
         const faces=[
@@ -28944,6 +29063,8 @@ globalScope.__v296 = {
   computeAlignmentDelta,
   computeCladdingBuildupMm,
   bathToeNiche,
+  bathAccessHatch,
+  bathAccessCuts,
   computeHorizontalElectricalAnchor,
   computeProjectTileTakeoff,
   computeTileFontSizePx,

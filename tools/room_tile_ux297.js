@@ -143,7 +143,27 @@ document.addEventListener('change',e=>{
  it.bathScreen297.niche={...it.bathScreen297.niche,[key]:value};
  save();render();renderSheet();if(V3.open)v3Rebuild();
 });
-const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+h;return h;};
+function bathAccessCard297(it){
+ if(!it.bathScreen297?.enabled)return '';
+ const spec=it.bathScreen297.hatch||{};
+ const q=window.__v296?.bathAccessHatch({...it,bathScreen297:{...it.bathScreen297,hatch:{...spec,enabled:true}}});
+ if(!q)return '';
+ const field=(k,label)=>`<label class="field"><span>${label}, мм</span><input type="number" step="any" min="0" data-bath-hatch297="${k}" value="${q[k]}"></label>`;
+ return `<fieldset class="bathScreen297"><legend>Ревизионный люк</legend>
+ <label class="chk"><input type="checkbox" data-bath-hatch297="enabled" ${spec.enabled?'checked':''}> Люк под плитку</label>
+ ${spec.enabled?`<div class="row">${field('width','Ширина')}${field('height','Высота')}</div>
+ <div class="row">${field('x','От края ванны')}${field('y','Низ от пола')}${field('gap','Зазор')}</div>`:''}</fieldset>`;
+}
+document.addEventListener('change',e=>{
+ const key=e.target.getAttribute('data-bath-hatch297');
+ if(!key||S.ro)return;
+ const it=activeRoom()?.items?.[S.sel?.i];
+ if(it?.type!=='bath'||!it.bathScreen297?.enabled)return;
+ markHistory();
+ it.bathScreen297.hatch={...it.bathScreen297.hatch,[key]:e.target.type==='checkbox'?e.target.checked:Number(e.target.value)};
+ save();render();renderSheet();if(V3.open)v3Rebuild();
+});
+const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+bathAccessCard297(it)+h;return h;};
 const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=elevPanelBase297.apply(this,arguments);
  const W=wallRoom(r), k=W?.__side?.[i];
  if(k!=null&&S.show.tile!==false){
@@ -171,6 +191,7 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
    col:z.col||z.material?.col,gcol:z.gcol||z.material?.gcol};
  const cuts=[...(z.cuts||[])];
  if(n)cuts.push({t1:n.x,t2:n.x+n.width,h1:0,h2:n.height});
+ cuts.push(...V.bathAccessCuts(it));
  const layout=V.layoutZoneWithRegion(Z,null,cuts,{piecePrefix:'ЭВ'});
  const px=t=>X(span.t1+(forward?t:bathW-t));
  const graphic=pieceGraphic295(layout,px,Y,{
@@ -205,6 +226,15 @@ v3Furn=function(it,c,r){
    face(right-left,top-bottom,(left+right-w)/2,(bottom+top)/2,z,0,front<0?Math.PI:0,
      pat.mat,front<0?w-right:left,bottom);
  };
+ const hatch=window.__v296?.bathAccessHatch(it);
+ if(hatch){
+   const a=hatch.x-w/2,b=a+hatch.width,c=hatch.y,e=c+hatch.height;
+   const zz=z+front*.15,gap=hatch.gap/2;
+   for(const [x0,x1,y0,y1] of [[a-gap,a+gap,c-gap,e+gap],[b-gap,b+gap,c-gap,e+gap],
+     [a+gap,b-gap,c-gap,c+gap],[a+gap,b-gap,e-gap,e+gap]]){
+     v3B(g,x0,x1,y0,y1,zz-.1,zz+.1,"grey");
+   }
+ }
  if(!n){fascia(0,w,0,h);return g;}
  const left=n.x-w/2,right=left+n.width,back=z-front*n.depth;
  fascia(0,n.x,0,h);fascia(n.x,n.x+n.width,n.height,h);fascia(n.x+n.width,w,0,h);
