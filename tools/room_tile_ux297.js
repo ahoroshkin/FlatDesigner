@@ -11,6 +11,22 @@ const css=`<style data-room-tile-ux297>
 if(!document.querySelector('[data-room-tile-ux297]'))document.head.insertAdjacentHTML('beforeend',css);
 const htmlEsc=s=>typeof esc==='function'?esc(s):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const activeRoom=()=>typeof room==='function'?room():S.project?.rooms?.find(r=>r.id===S.roomId);
+function bathScreenWall297(r,it){
+ const B=furnBox(it);
+ let best=null;
+ for(let i=0;i<r.points.length;i++){
+   if(wallOpen(r,i))continue;
+   const a=r.points[i], b=r.points[(i+1)%r.points.length], d=segDir(r.points,i);
+   if(Math.abs(d[0]*B.u[0]+d[1]*B.u[1])<.98)continue;
+   for(const side of [-1,1]){
+     const mid=[it.x+B.v[0]*B.d*side/2,it.y+B.v[1]*B.d*side/2];
+     const hit=projSeg(mid,a,b);
+     if(hit.dist>150||hit.t<1||hit.t>segLen(r.points,i)-1)continue;
+     if(!best||hit.dist<best.dist)best={i,dist:hit.dist,front:-side};
+   }
+ }
+ return best;
+}
 const bathSpec=(it)=>({...it.bathScreen297,enabled:!!it.bathScreen297?.enabled,dir:it.bathScreen297?.dir||it.bathScreen297?.material?.dir||'h',height:+it.bathScreen297?.height||(+it.h||600),w:+it.bathScreen297?.w||it.bathScreen297?.material?.w||300,h:+it.bathScreen297?.h||it.bathScreen297?.material?.h||300,gap:+it.bathScreen297?.gap||it.bathScreen297?.material?.gap||2,col:it.bathScreen297?.col||it.bathScreen297?.material?.col||'#e8e4de',gcol:it.bathScreen297?.gcol||it.bathScreen297?.material?.gcol||'#b4b1ac'});
 function roomTakeoff297(r){
  if(!r||!window.__v296?.buildV296TakeoffFromProject)return {qty:null,groups:[]};
@@ -105,7 +121,29 @@ const v3PaintApplyBase297=v3PaintApply;v3PaintApply=function(raw){const X=v3Ctx(
 document.addEventListener('change',e=>{const k=e.target.getAttribute("data-box-3d297");if(k&&!S.ro){const X=v3Ctx();if(X?.boxFace)updateBoxFace297(X,k,e.target.value);return;}const fk=e.target.getAttribute("data-floor-3d297");if(fk&&!S.ro){const X=v3Ctx();if(!X?.floorCfg)return;const r=X.r,T=floorTarget297(r),F={...T.cfg,[fk==='col'?'col':'gcol']:e.target.value};if(T.z)T.z.cov=F;else if(T.part&&!T.part.single)partCov(r,T.part.poly,true).cfg=F;else r.floor=F;save();v3Rebuild();v3PaintUI();renderSheet();}});
 function bathTileSources297(r){const out=[];for(const [i,z]of(r.tiles||[]).entries()){const F=tileCfg(z);if(F?.w&&F?.h)out.push({key:'wall:'+String(z.id||i),label:`Стена ${(+z.wall||0)+1} · ${F.name||'плитка'}`,config:F});}if(r.floor&&kindOf(r.floor.kind)?.tileLike){const F={...r.floor,name:r.floor.name||'Плитка пола'};out.push({key:'floor',label:`Пол · ${F.name}`,config:F});}for(const it of(r.items||[]).filter(q=>q.type==='gkbox'))for(const f of boxLayout288(r,it))if(f.mat){out.push({key:`box:${it.id}:${f.id}`,label:`Короб · ${f.n} · ${f.mat.name||'плитка'}`,config:{...f.mat}});}return out;}
 function bathScreenCard297(r,it){const F=bathSpec(it),take=roomTakeoff297(r),surface=take.takeoff296?.surfaceResults?.find(x=>x.kind==='bath_screen'&&x.bathId===it.id),group=surface&&take.takeoff296.groups.find(x=>x.groupKey===surface.groupKey),L=surface?.layout,sources=bathTileSources297(r);const sourceOpts=[`<option value="" ${!F.source?'selected':''}>Отдельный материал экрана</option>`,...sources.map(q=>`<option value="${htmlEsc(q.key)}" ${F.source===q.key?'selected':''}>${htmlEsc(q.label)}</option>`)].join('');const stat=L?`<div class="row297"><span>Раскладка экрана</span><strong>${L.full} целых + ${L.cut} подрезанных · ${L.pieceCount295} деталей</strong></div>${group?`<div class="row297"><span>К закупке по этой плитке во всём помещении</span><strong>${group.summary.purchaseTiles} шт.</strong></div><div class="row297"><span>Обрезки этой плитки, вошедшие в раскрой</span><strong>${group.summary.reusedOffcuts}</strong></div>`:''}`:'<p class="note">Выберите материал. Количество рассчитается автоматически.</p>';return `<section class="bathScreen297"><h3>Экран ванны из плитки</h3><label class="chk"><input type="checkbox" data-bath-screen297="enabled" ${F.enabled?'checked':''}> Облицевать фронт ванны плиткой</label>${F.enabled?`<label class="field"><span>Материал и раскладка</span><select data-bath-screen297="source">${sourceOpts}</select></label><div class="row"><label class="field"><span>Высота экрана, мм</span><input type="number" min="100" max="1000" data-bath-screen297="height" value="${F.height}"></label><label class="field"><span>Плитка, мм</span><span class="row"><input type="number" min="20" max="1500" data-bath-screen297="w" value="${F.w}"><input type="number" min="20" max="1500" data-bath-screen297="h" value="${F.h}"></span></label></div><div class="row"><label class="field"><span>Шов, мм</span><input type="number" min="0" max="20" data-bath-screen297="gap" value="${F.gap}"></label><label class="field"><span>Цвет плитки</span><input type="color" data-bath-screen297="col" value="${F.col}"></label><label class="field"><span>Цвет шва</span><input type="color" data-bath-screen297="gcol" value="${F.gcol}"></label></div><div class="tileSummary297">${stat}<small>Обрезки берутся только из одинаковой группы материала и только если реальные ширина и высота детали помещаются в остаток. Запас и упаковка учитываются по настройкам выбранной плитки.</small></div>`:''}</section>`;}
-const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+h;return h;};
+function bathNicheCard297(it){
+ if(!it.bathScreen297?.enabled)return '';
+ const spec=it.bathScreen297.niche||{};
+ const n=window.__v296?.bathToeNiche({...it,bathScreen297:{...it.bathScreen297,niche:{...spec,enabled:true}}});
+ if(!n)return '';
+ const field=(k,label,value)=>`<label class="field"><span>${label}, мм</span><input type="number" min="0" data-bath-niche297="${k}" value="${value}"></label>`;
+ return `<fieldset class="bathScreen297"><legend>Ниша для ног</legend>
+ <label class="chk"><input type="checkbox" data-bath-niche297="enabled" ${spec.enabled?'checked':''}> Сделать углубление под экраном</label>
+ ${spec.enabled?`<div class="row">${field('width','Ширина',n.width)}${field('height','Высота',n.height)}</div>
+ <div class="row">${field('depth','Глубина',n.depth)}${field('x','От края ванны',n.x)}</div>
+ <label class="chk"><input type="checkbox" data-bath-niche297="tiled" ${n.tiled?'checked':''}> Облицевать внутренние грани плиткой</label>`:''}</fieldset>`;
+}
+document.addEventListener('change',e=>{
+ const key=e.target.getAttribute('data-bath-niche297');
+ if(!key||S.ro)return;
+ const it=activeRoom()?.items?.[S.sel?.i];
+ if(it?.type!=='bath'||!it.bathScreen297?.enabled)return;
+ markHistory();
+ const value=e.target.type==='checkbox'?e.target.checked:Number(e.target.value);
+ it.bathScreen297.niche={...it.bathScreen297.niche,[key]:value};
+ save();render();renderSheet();if(V3.open)v3Rebuild();
+});
+const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+h;return h;};
 const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=elevPanelBase297.apply(this,arguments);
  const W=wallRoom(r), k=W?.__side?.[i];
  if(k!=null&&S.show.tile!==false){
@@ -118,7 +156,62 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
      out+=`<g data-tile-origin297="" pointer-events="none"><circle cx="${px}" cy="${py}" r="3" fill="#176b84"/><text x="${px+5}" y="${py-4}" font-size="8" fill="#176b84">Начало раскладки</text></g>`;
    }
  }
- if(S.show.tile===false&&!(opt&&opt.print))return out;const baths=(r.items||[]).filter(it=>it.type==='bath'&&it.bathScreen297?.enabled&&furnWall(r,it)===i);if(!baths.length)return out;const X=v=>+(x0+v*s).toFixed(1),Y=v=>+(yF-v*s).toFixed(1),parts=baths.map(it=>{const span=furnSpan(r,it,i);if(!span)return '';const x=Math.max(0,span.t1),w=Math.max(0,Math.min(span.t2,segLen(r.points,i))-x),z=it.bathScreen297,h=Math.min(+z.height||+it.h||600,+it.h||600),tw=+z.w||+z.material?.w||300,th=+z.h||+z.material?.h||300;if(w<=0||h<=0)return '';let grid='';for(let u=tw;u<w;u+=tw)grid+=`<line x1="${X(x+u)}" y1="${Y(h)}" x2="${X(x+u)}" y2="${Y(0)}" stroke="${z.gcol||z.material?.gcol||'#b4b1ac'}" stroke-width=".65"/>`;for(let v=th;v<h;v+=th)grid+=`<line x1="${X(x)}" y1="${Y(v)}" x2="${X(x+w)}" y2="${Y(v)}" stroke="${z.gcol||z.material?.gcol||'#b4b1ac'}" stroke-width=".65"/>`;return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}"><rect x="${X(x)}" y="${Y(h)}" width="${(w*s).toFixed(1)}" height="${(h*s).toFixed(1)}" fill="${z.col||z.material?.col||'#e8e4de'}" stroke="${z.gcol||z.material?.gcol||'#b4b1ac'}" stroke-width="1"/><g>${grid}</g><text x="${X(x+w/2)}" y="${Y(h)+12}" text-anchor="middle" font-size="9" fill="#176b84">ЭКРАН ВАННЫ · плитка</text></g>`;}).join('');return out+parts;};
+ if(S.show.tile===false&&!(opt&&opt.print))return out;const baths=(r.items||[]).filter(it=>it.type==='bath'&&it.bathScreen297?.enabled&&it.onElev!==false&&bathScreenWall297(r,it)?.i===i);if(!baths.length)return out;const X=v=>+(x0+v*s).toFixed(1),Y=v=>+(yF-v*s).toFixed(1),parts=baths.map(it=>{const span=furnSpan(r,it,i);if(!span)return '';const x=Math.max(0,span.t1),w=Math.max(0,Math.min(span.t2,segLen(r.points,i))-x),z=it.bathScreen297,h=Math.min(+z.height||+it.h||600,+it.h||600),tw=+z.w||+z.material?.w||300,th=+z.h||+z.material?.h||300;if(w<=0||h<=0)return '';const n=window.__v296?.bathToeNiche(it);
+ const B=furnBox(it), dir=segDir(r.points,i);
+ const forward=B.u[0]*dir[0]+B.u[1]*dir[1]>=0;
+ const from=n?(forward?n.x:(+it.w||w)-n.x-n.width):0;
+ const nx=Math.max(x,span.t1+from), nw=n?Math.min(x+w,nx+n.width)-nx:0;
+ const ni=n&&nw>0&&n.height<h;
+ const note=ni?`<g data-bath-niche-elevation297=""><path d="M${X(nx)} ${Y(0)}V${Y(n.height)}H${X(nx+nw)}V${Y(0)}" fill="#f3f5f6" stroke="#176b84"/><text x="${X(nx+nw/2)}" y="${Y(n.height)+10}" text-anchor="middle" font-size="8" fill="#176b84">Ниша ${Math.round(n.width)} × ${Math.round(n.height)} · глубина ${Math.round(n.depth)} мм</text></g>`:'';
+ const V=window.__v296;
+ if(!V?.layoutZoneWithRegion)return note;
+ const bathW=+it.w||1700;
+ const Z={...z.material,w:tw,h:th,gap:z.gap??z.material?.gap??2,
+   dir:z.dir||z.material?.dir||'h',t1:0,t2:bathW,h1:0,h2:h,
+   col:z.col||z.material?.col,gcol:z.gcol||z.material?.gcol};
+ const cuts=[...(z.cuts||[])];
+ if(n)cuts.push({t1:n.x,t2:n.x+n.width,h1:0,h2:n.height});
+ const layout=V.layoutZoneWithRegion(Z,null,cuts,{piecePrefix:'ЭВ'});
+ const px=t=>X(span.t1+(forward?t:bathW-t));
+ const graphic=pieceGraphic295(layout,px,Y,{
+   dims:opt?.dims!==false,print:!!opt?.print,showWholeDims:true,pxPerMm:s
+ });
+ return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}">${graphic}${note}
+   <text x="${X(x+w/2)}" y="${Y(h)+12}" text-anchor="middle" font-size="9" fill="#176b84">ЭКРАН ВАННЫ · ${Math.round(w)} × ${Math.round(h)} мм</text></g>`;
+ }).join('');
+ return out+parts;
+};
+
 document.addEventListener('change',e=>{const k=e.target.dataset.bathScreen297;if(!k)return;const r=activeRoom(),it=r?.items?.[S.sel?.i];if(!it||it.type!=='bath'||S.ro)return;if(typeof markHistory==='function')markHistory();const F={...bathSpec(it),enabled:it.bathScreen297?.enabled};if(k==='source'){F.source=e.target.value;const src=bathTileSources297(r).find(q=>q.key===F.source);if(src){F.material={...src.config};F.name=src.config.name;F.w=+src.config.w||300;F.h=+src.config.h||300;F.gap=+src.config.gap||0;F.col=src.config.col||src.config.colorHex||'#e8e4de';F.gcol=src.config.gcol||'#b4b1ac';}else{F.name='Плитка экрана ванны';F.material={name:F.name,w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,thick:10,glue:6,reserve:7};}}else F[k]=e.target.type==='checkbox'?e.target.checked:(['height','w','h','gap'].includes(k)?Math.max(0,+e.target.value||0):e.target.value);F.material={...(F.material||{}),name:F.name||F.material?.name||'Плитка экрана ванны',w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,dir:F.dir||'h'};it.bathScreen297=F;save();render();renderSheet();if(V3.open)v3Rebuild();});
-const v3FurnBase297=v3Furn;v3Furn=function(it,c,r){const g=v3FurnBase297.apply(this,arguments);if(it?.type!=='bath'||!bathSpec(it).enabled)return g;const F=bathSpec(it),w=+it.w||1700,d=+it.d||750,h=F.height,pat=v3TilePat(F.w,F.h,F.gap,0,F.col,F.gcol,false,false),geo=new THREE.PlaneGeometry(w,h),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/pat.W,uv.getY(i)*h/pat.H);uv.needsUpdate=true;const m=new THREE.Mesh(geo,pat.mat);m.position.set(0,h/2,d/2+1);m.userData.pick={kind:'item',rid:r.id,iid:it.id,bathScreen297:true};m.receiveShadow=true;g.add(m);return g;};
+const v3FurnBase297=v3Furn;
+v3Furn=function(it,c,r){
+ const g=v3FurnBase297.apply(this,arguments);
+ if(it?.type!=='bath'||!bathSpec(it).enabled)return g;
+ const F=bathSpec(it),w=+it.w||1700,d=+it.d||750,h=Math.min(F.height,+it.h||600);
+ const pat=v3TilePat(F.w,F.h,F.gap,0,tcolHex(F.col,"#e8e4de"),gcolHex(F.gcol,"#b4b1ac"),false,false);
+ const front=r?.points&&Number.isFinite(it.x)?bathScreenWall297(r,it)?.front||1:1;
+ const z=front*(d/2+1), n=window.__v296?.bathToeNiche(it);
+ const plain=n&&!n.tiled?v3Plain('#d9d5ce',.8):pat.mat;
+ const face=(width,height,x,y,depth,rotX,rotY,material,u=0,v=0)=>{
+   const geo=new THREE.PlaneGeometry(width,height),uv=geo.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,(u+uv.getX(i)*width)/pat.W,(v+uv.getY(i)*height)/pat.H);
+   const mesh=new THREE.Mesh(geo,material);
+   mesh.position.set(x,y,depth);mesh.rotation.set(rotX,rotY,0);
+   mesh.userData.pick={kind:'item',rid:r?.id,iid:it.id,bathScreen297:true};
+   mesh.receiveShadow=true;g.add(mesh);
+ };
+ const fascia=(left,right,bottom,top)=>{
+   if(right<=left||top<=bottom)return;
+   face(right-left,top-bottom,(left+right-w)/2,(bottom+top)/2,z,0,front<0?Math.PI:0,
+     pat.mat,front<0?w-right:left,bottom);
+ };
+ if(!n){fascia(0,w,0,h);return g;}
+ const left=n.x-w/2,right=left+n.width,back=z-front*n.depth;
+ fascia(0,n.x,0,h);fascia(n.x,n.x+n.width,n.height,h);fascia(n.x+n.width,w,0,h);
+ face(n.width,n.height,(left+right)/2,n.height/2,back,0,front<0?Math.PI:0,plain);
+ face(n.width,n.depth,(left+right)/2,n.height,(z+back)/2,Math.PI/2,0,plain);
+ face(n.depth,n.height,left,n.height/2,(z+back)/2,0,Math.PI/2,plain);
+ face(n.depth,n.height,right,n.height/2,(z+back)/2,0,-Math.PI/2,plain);
+ return g;
+};
 })();

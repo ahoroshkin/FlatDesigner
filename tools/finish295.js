@@ -62,9 +62,9 @@ surfaceSvg291=function(C,label,attrs='',showDims=true){
  return `<svg viewBox="-1 -1 ${W+2} ${H+2}" style="display:block;width:100%;height:auto;max-height:240px;touch-action:${attrs?'none':'auto'};cursor:${attrs?'grab':'default'}" aria-label="${esc(label)}" ${attrs} data-mm291="${1/size}">${pieceGraphic295(C,x=>(x-Z.t1)*size,y=>(Z.h2-y)*size,{dims:showDims})}</svg>`;
 };
 boxMainGraphic292=function(C,w,h,sx,sy){return pieceGraphic295(C,x=>x,y=>h-y,{dims:false,stroke:'1'});};
-boxElevation288=function(r,it,face,t1,t2,b,top,X,Y){
+boxElevation288=function(r,it,face,t1,t2,b,top,X,Y,opt={}){
  const F=boxLayout288(r,it),G=boxGeometry288(it),px=a=>X(t1+a/G.w*(t2-t1)),py=a=>Y(b+a/G.h*(top-b));
- const draw=(id,dx=0,dy=0)=>{const C=F.find(f=>f.id===id)?.C;return C?pieceGraphic295(C,a=>px(dx+a),a=>py(dy+a)):'';};
+ const draw=(id,dx=0,dy=0)=>{const C=F.find(f=>f.id===id)?.C;return C?pieceGraphic295(C,a=>px(dx+a),a=>py(dy+a),{print:!!opt.print,dims:opt.dims!==false,showWholeDims:!!opt.print}):'';};
  if(face!=='front')return draw(face);
  return (it.gkn?draw('nback',G.x,G.nb):'')+draw('front')+shelfSet293(it).valid.map(s=>{
   const y=G.nb+s.y,x=G.x;return `<rect x="${px(x)}" y="${py(y+s.thick)}" width="${px(x+G.nw)-px(x)}" height="${py(y)-py(y+s.thick)}" fill="${shelfColor293(s)}" stroke="#777" stroke-width=".65"/>`+draw('shelf293_'+s.id+'_front',x,y);
