@@ -23100,21 +23100,96 @@ function tilePurchase299(p){
  return {groups:[...map.values()].map(v=>({...v,rooms:[...v.rooms],where:[...v.where],boxes:v.pack>0?Math.ceil(v.qty/v.pack):v.areaBox>0?Math.ceil(v.qty*v.a*v.b/1e6/v.areaBox):null})),warnings:[...new Set(warnings)]};
 }
 document.head.insertAdjacentHTML('beforeend',`<style>
-@page tileWorkingSheet{size:A3 landscape;margin:10mm}
+@page tileA3{size:A3 landscape;margin:10mm}
+@page tileA4{size:A4 landscape;margin:10mm}
 @media print{
- .sheetpg[data-tile-diafilm],.sheetpg[data-tile-complex]{
-   page:tileWorkingSheet;break-inside:avoid;page-break-inside:avoid;
-   box-sizing:border-box;min-height:0!important;height:auto!important;
- }
- .sheetpg[data-tile-diafilm] svg,.sheetpg[data-tile-complex] svg{
-   max-height:190mm;object-fit:contain;break-inside:avoid;
- }
- .sheetpg[data-tile-complex] svg[aria-label="Разрез через нишу"]{max-height:43mm}
- .sheetpg[data-tile-complex]:has(svg[aria-label="Разрез через нишу"]) svg:not([aria-label]){
-   max-height:145mm;
- }
+ .sheetpg[data-tile-paper="A3"]{page:tileA3}
+ .sheetpg[data-tile-paper="A4"]{page:tileA4}
+ .sheetpg[data-tile-paper]{break-inside:avoid;page-break-inside:avoid;box-sizing:border-box;min-height:0!important;height:auto!important}
+ .sheetpg[data-tile-paper] .tile-print-art{width:var(--tile-art-width);max-width:100%;height:auto;break-inside:avoid}
+ .sheetpg[data-tile-paper] .tile-print-refs td,.sheetpg[data-tile-paper] .tile-print-refs th,
+ .sheetpg[data-tile-paper] p{font-size:9pt!important}
 }
 </style>`);
+function tilePrintPaper(){
+ const format=localStorage.getItem('obmerka-paper237')==='A3'?'A3':'A4';
+ return {format,width:format==='A3'?1440:980,height:format==='A3'?900:605};
+}
+function tilePrintLabels(markup,width,height,paper){
+ const ns='http://www.w3.org/2000/svg', rows=[], svg=document.createElementNS(ns,'svg');
+ const scale=Math.min(1,paper.width/width,paper.height/height), minimum=12/scale;
+ svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+ svg.setAttribute('width',width*scale);svg.setAttribute('height',height*scale);
+ svg.setAttribute('class','tile-print-art');
+ svg.style.setProperty('--tile-art-width',`${width*scale}px`);
+ svg.innerHTML=markup;
+ const host=document.createElement('div');
+ host.style.cssText='position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none';
+ host.append(svg);document.body.append(host);
+ try{
+   const texts=[...svg.querySelectorAll('text')];
+   const priority=t=>t.hasAttribute('data-axis-print')?0:t.hasAttribute('data-dim-label207')?1:t.hasAttribute('data-tile-dim296')?2:3;
+   texts.sort((a,b)=>priority(a)-priority(b));
+   const placed=[];
+   const box=t=>{
+     const b=t.getBBox(),m=t.getCTM(),inv=svg.getCTM()?.inverse();
+     if(!m||!inv)return null;
+     const map=inv.multiply(m), q=[[b.x,b.y],[b.x+b.width,b.y],[b.x,b.y+b.height],[b.x+b.width,b.y+b.height]]
+       .map(([x,y])=>new DOMPoint(x,y).matrixTransform(map));
+     return {l:Math.min(...q.map(p=>p.x)),r:Math.max(...q.map(p=>p.x)),
+       t:Math.min(...q.map(p=>p.y)),b:Math.max(...q.map(p=>p.y))};
+   };
+   const free=b=>b&&b.l>=2&&b.t>=2&&b.r<=width-2&&b.b<=height-2&&
+     !placed.some(a=>a.l<b.r+3/scale&&a.r>b.l-3/scale&&a.t<b.b+3/scale&&a.b>b.t-3/scale);
+   for(const t of texts){
+     const label=t.textContent.trim();
+     if(!label)continue;
+     const size=parseFloat(getComputedStyle(t).fontSize)||12;
+     t.style.fontSize=Math.max(size,minimum)+'px';
+     const b=box(t);
+     if(free(b)){placed.push(b);continue;}
+     const wall=t.closest('[data-print-wall]');
+     const piece=t.closest('[data-tile-piece296]');
+     const id=piece?.getAttribute('data-tile-piece296');
+     const where=wall?.getAttribute('data-print-wall')||'Узел';
+     const point=b&&wall?
+       ` · ${Math.round(((b.l+b.r)/2-Number(wall.dataset.printX))/Number(wall.dataset.printScale))} мм от начала стены`:'';
+     const code='В'+(rows.length+1);
+     rows.push([code,where+point,id?label+' · '+id:label]);
+     if(b){
+       const marker=document.createElementNS(ns,'text');
+       marker.textContent=code;
+       marker.setAttribute('text-anchor','middle');
+       marker.setAttribute('fill','#176b84');
+       marker.style.fontSize=minimum+'px';
+       const x=Math.max(16,Math.min(width-16,(b.l+b.r)/2)), y=Math.max(18,Math.min(height-8,b.b));
+       svg.append(marker);
+       for(const [dx,dy] of [[0,0],[0,-18],[0,18],[-28,0],[28,0]]){
+         marker.setAttribute('x',x+dx/scale);marker.setAttribute('y',y+dy/scale);
+         const m=box(marker);
+         if(free(m)){placed.push(m);break;}
+       }
+       if(!placed.some(m=>{const b=box(marker);return b&&m.l===b.l&&m.t===b.t&&m.r===b.r&&m.b===b.b;}))marker.remove();
+     }
+     t.remove();
+   }
+   for(const g of svg.querySelectorAll('[data-tile-dim296="leader"]'))if(!g.querySelector('text'))g.remove();
+   return {svg:svg.outerHTML,rows};
+ }finally{host.remove();}
+}
+function tilePrintReferenceSheets(rows,paper,title,stamp){
+ const pageSize=paper.format==='A3'?24:16, sheets=[];
+ for(let i=0;i<rows.length;i+=pageSize){
+   const lines=rows.slice(i,i+pageSize).map(([id,where,text])=>
+     `<tr><td>${esc(id)}</td><td>${esc(where)}</td><td>${esc(text)}</td></tr>`).join('');
+   sheets.push(`<section class="sheetpg draft214 schedule214" data-report-key273="tile" data-tile-paper="${paper.format}" data-tile-label-sheet>
+     <h1>Размеры и подписи · ${esc(title)}</h1>${stamp}
+     <p>Продолжение выносок. Размеры в миллиметрах.</p>
+     <table class="t tile-print-refs"><thead><tr><th>Метка</th><th>Привязка</th><th>Размер или подпись</th></tr></thead><tbody>${lines}</tbody></table>
+   </section>`);
+ }
+ return sheets;
+}
 function bathNicheSectionSvg(n,h){
  if(!n)return '';
  const sy=170/(h||600),sx=Math.min(.65,100/n.depth);
@@ -23130,35 +23205,45 @@ function bathNicheSectionSvg(n,h){
  </svg>`;
 }
 function tileDiafilmSheets(r,W,stamp,P){
- const V=window.__v296, plan=V?.planRoomDiafilmSheets(r,{paperFormat:'A3'});
+ const V=window.__v296,paper=tilePrintPaper(),plan=V?.planRoomDiafilmSheets(r,{paperFormat:paper.format});
  if(!plan||plan.walls.length!==W.points.length)return null;
- const strips=plan.sheets.flatMap(sheet=>sheet.strips.map(strip=>({...strip,scale:sheet.scaleDenom})))
-   .filter(strip=>strip.walls.some(w=>!wallOpen(W,w.wallIndex)));
- return strips.map((strip,index)=>{
-   const walls=strip.walls, start=walls[0].startAxis,end=walls.at(-1).endAxis;
-   const scale=Math.min(96/25.4/strip.scale,1040/Math.max(1,strip.totalLengthMm));
-   const h=r.ceiling||2700,y=44+h*scale;
-   let x=40, svg='';
-   const axis=(at,name)=>`<circle cx="${at}" cy="18" r="11" fill="white" stroke="#304758"/><text x="${at}" y="22" text-anchor="middle" font-size="12">${name}</text>`;
+ const h=r.ceiling||2700,maxWidth=paper.width-116;
+ const s=Math.min(96/25.4/(paper.format==='A3'?25:40),(paper.height-210)/h);
+ const strips=[];let current=[],length=0;
+ for(const wall of plan.walls){
+   if(current.length&&length+wall.lengthMm*s>maxWidth){strips.push(current);current=[];length=0;}
+   current.push(wall);length+=wall.lengthMm*s;
+ }
+ if(current.length)strips.push(current);
+ const pages=[];
+ strips.forEach((walls,index)=>{
+   const start=walls[0].startAxis,end=walls.at(-1).endAxis;
+   const scale=Math.min(s,maxWidth/walls.reduce((sum,w)=>sum+w.lengthMm,0));
+   const y=55+h*scale;let x=74, svg='';
+   const axis=(at,name)=>`<circle cx="${at}" cy="18" r="13" fill="white" stroke="#304758"/><text data-axis-print="" x="${at}" y="22" text-anchor="middle" font-size="12">${name}</text>`;
    for(const w of walls){
-     const length=w.lengthMm*scale;
      svg+=axis(x,w.startAxis);
-     if(!wallOpen(W,w.wallIndex))svg+=elevPanel(W,w.wallIndex,x,y,scale,P,{print:true,noHandle:true});
-     x+=length;
+     if(!wallOpen(W,w.wallIndex)){
+       svg+=`<g data-print-wall="${w.startAxis}–${w.endAxis}" data-print-x="${x}" data-print-scale="${scale}">${elevPanel(W,w.wallIndex,x,y,scale,P,{print:true,noHandle:true})}</g>`;
+     }
+     x+=w.lengthMm*scale;
    }
    svg+=axis(x,end);
-   const mini=V.renderRoomMiniPlanWithAxesSvg(r,plan,walls.map(w=>w.wallIndex),{width:160,height:170});
-   return `<section class="sheetpg draft214 plan214" data-report-key273="tile" data-tile-diafilm="1">
-     <h1>Раскладка плитки · ${esc(r.name)} · ${start}–${end}</h1>${stamp}
-     <p>Лист ${index+1} из ${strips.length}. Размеры в мм. Увеличенные узлы и карты раскроя — на отдельных листах.</p>
-     <div style="display:flex;align-items:flex-start;gap:8px">${mini}<svg xmlns="http://www.w3.org/2000/svg" width="${x+48}" height="${y+135}" viewBox="0 0 ${x+48} ${y+135}" style="width:calc(100% - 168px);height:auto">${svg}</svg></div>
-     </section>`;
+   const mini=V.renderRoomMiniPlanWithAxesSvg(r,plan,walls.map(w=>w.wallIndex),{width:148,height:110});
+   const title=`${r.name} · ${start}–${end}`;
+   const art=tilePrintLabels(svg,x+42,y+195,paper);
+   pages.push(`<section class="sheetpg draft214 plan214" data-report-key273="tile" data-tile-paper="${paper.format}" data-tile-diafilm="1">
+     <h1>Раскладка плитки · ${esc(title)}</h1>${stamp}
+     <p>Лента ${index+1} из ${strips.length}. Размеры в мм. ${art.rows.length?'Выноски В — на следующих листах.':''}</p>
+     ${mini}${art.svg}</section>`);
+   pages.push(...tilePrintReferenceSheets(art.rows,paper,title,stamp));
  });
+ return pages;
 }
 function tileComplexSheets(r,takeoff,stamp){
- const V=window.__v296;
+ const V=window.__v296,paper=tilePrintPaper();
  return takeoff.surfaceResults.filter(x=>x.roomId===r.id&&(x.kind==='box'||x.kind==='bath_screen'||
-   x.kind==='wall'&&x.layout.pieces?.some(p=>p.rectangular===false))).map((entry,index)=>{
+   x.kind==='wall'&&x.layout.pieces?.some(p=>p.rectangular===false))).flatMap((entry,index)=>{
    const C=entry.layout,Z=C.zone;
    if(!Z)return '';
    const w=Z.t2-Z.t1,h=Z.h2-Z.h1,s=Math.min(680/Math.max(1,w),430/Math.max(1,h));
@@ -23168,14 +23253,17 @@ function tileComplexSheets(r,takeoff,stamp){
    const niche=it&&V.bathToeNiche(it);
    const front=entry.kind==='bath_screen'&&entry.label.endsWith('фронт');
    const contour=front&&hatch?`<rect x="${X(hatch.x)}" y="${Y(hatch.y+hatch.height)}" width="${hatch.width*s}" height="${hatch.height*s}" fill="none" stroke="#176b84" stroke-dasharray="4 2"/>`:'';
-   return `<section class="sheetpg draft214 plan214" data-report-key273="tile" data-tile-complex="1">
+   const title=`Узел ${index+1} · ${entry.label}`;
+   const art=tilePrintLabels(pieceGraphic295(C,X,Y,{print:true,showWholeDims:true,showPieceIds:true})+contour,850,h*s+112,
+     front&&niche?{...paper,height:paper.height-220}:paper);
+   const drawing=`<section class="sheetpg draft214 plan214" data-report-key273="tile" data-tile-complex="1" data-tile-paper="${paper.format}">
      <h1>Узел ${index+1} · ${esc(entry.label)}</h1>${stamp}
      <p>${esc(r.name)} · ${Math.round(w)} × ${Math.round(h)} мм. Номера деталей совпадают с индексом карт раскроя.</p>
-     <svg xmlns="http://www.w3.org/2000/svg" width="850" height="${h*s+112}" viewBox="0 0 850 ${h*s+112}" style="max-width:100%;height:auto">
-     ${pieceGraphic295(C,X,Y,{print:true,showWholeDims:true,showPieceIds:true})}${contour}</svg>
+     ${art.svg}
      ${front&&niche?`<p>Ниша для ног: ${niche.width} × ${niche.height} мм, глубина ${niche.depth} мм, от края ${niche.x} мм.</p>${bathNicheSectionSvg(niche,h)}`:''}
      ${front&&hatch?`<p>Ревизионный люк: ${hatch.width} × ${hatch.height} мм, от края ${hatch.x} мм, низ от пола ${hatch.y} мм, зазор ${hatch.gap} мм.</p>`:''}
      </section>`;
+   return [drawing,...tilePrintReferenceSheets(art.rows,paper,title,stamp)];
  }).filter(Boolean);
 }
 function tilePurchaseSheet299(p,stamp){
