@@ -8484,7 +8484,10 @@ function floorUI(r){
     <label class="field"><span>Шаг рисунка, мм</span><input class="num" id="fl_rap" inputmode="decimal" value="${F.rapport||""}" placeholder="однотонный"></label>
   </div>`;
   const isPlank=!F.roll&&Math.max(+F.w||0,+F.h||0)/Math.max(1,Math.min(+F.w||0,+F.h||0))>=1.5;
-  const patternFields=isPlank?`<div class="row"><label class="field"><span>Тип раскладки</span><select id="fl_pattern"><option value="straight"${F.pattern==="herringbone"?"":" selected"}>Прямая / палубная</option><option value="herringbone"${F.pattern==="herringbone"?" selected":""}>Ёлочка (90°)</option></select></label></div>${F.pattern==="herringbone"?`<p class="note">Для ёлочки расход рассчитан по площади плашки с минимальным запасом 15% на подрезку. Точное число подрезанных деталей зависит от границ помещения и раскроя на объекте.</p>`:""}`:"";
+  const laminateHint=/^lam/.test(F.kind)
+    ? '<p class="note"><b>Проверьте серию ламината.</b> Для ёлочки производитель должен явно разрешать соединение торца с длинной стороной. Есть серии с левыми и правыми плашками A/B и серии с универсальным замком. По форме или размеру планки совместимость определить нельзя.</p>'
+    : '<p class="note">Перед закупкой проверьте, что производитель выбранного покрытия допускает укладку ёлочкой.</p>';
+  const patternFields=isPlank?`<div class="row"><label class="field"><span>Тип раскладки</span><select id="fl_pattern"><option value="straight"${F.pattern==="herringbone"?"":" selected"}>Прямая / палубная</option><option value="herringbone"${F.pattern==="herringbone"?" selected":""}>Ёлочка (90°)</option></select></label></div>${F.pattern==="herringbone"?`<p class="note">Ёлочка в плане и 3D — эскиз. Закупка оценивается по площади плашки с запасом не менее 15%. Точные подрезки и остатки пока не рассчитываются.</p>${laminateHint}<p class="note">Укажите число плашек или площадь в коробке. Если A и B продаются отдельно, проверьте число коробок каждого типа по инструкции серии.</p>`:""}`:"";
   const tileFields=patternFields+`<div class="row">
     <label class="field"><span>Длина плашки, мм</span><input class="num" id="fl_w" inputmode="decimal" value="${Math.round(F.w)}"></label>
     <label class="field"><span>Ширина, мм</span><input class="num" id="fl_h" inputmode="decimal" value="${Math.round(F.h)}"></label>
@@ -8514,7 +8517,7 @@ function floorUI(r){
     ${kindOf(F.kind)&&kindOf(F.kind).weld?`<p class="note" style="margin-top:-4px">Швы: холодная сварка — примерно тюбик на 17 м шва, здесь нужно ${C.tubes||0}. Для коммерческого линолеума считают горячую сварку шнуром по длине шва.</p>`:""}`
   : `<div class="stats">
       <div class="stat"><div class="k">Площадь пола</div><div class="v">${m2(C.area)} <small>м²</small></div></div>
-      ${F.pattern==="herringbone"?`<div class="stat"><div class="k">Плашек по площади</div><div class="v">${C.need}</div></div><div class="stat"><div class="k">Подрезка</div><div class="v">учтена в запасе</div></div>`:`<div class="stat"><div class="k">Целых плашек</div><div class="v">${C.full}</div></div><div class="stat"><div class="k">С подрезкой</div><div class="v">${C.cut}</div></div><div class="stat"><div class="k">Всего по раскладке</div><div class="v">${C.need}</div></div>`}
+      ${F.pattern==="herringbone"?`<div class="stat"><div class="k">Плашек по площади</div><div class="v">${C.need}</div></div><div class="stat"><div class="k">Запас на подрезку</div><div class="v">+${C.withRes-C.need} <small>шт</small></div></div>`:`<div class="stat"><div class="k">Целых плашек</div><div class="v">${C.full}</div></div><div class="stat"><div class="k">С подрезкой</div><div class="v">${C.cut}</div></div><div class="stat"><div class="k">Всего по раскладке</div><div class="v">${C.need}</div></div>`}
       <div class="stat"><div class="k">С запасом ${Math.round(C.reservePct??F.reserve)}%</div><div class="v">${C.withRes} <small>шт</small></div></div>
       ${C.boxes?`<div class="stat"><div class="k">Коробок</div><div class="v">${C.boxes}</div></div>`:""}
     </div>
@@ -16821,6 +16824,42 @@ function v3TilePat(w,h,gap,shift,col,gcol,marble,wood){
   const mat=new THREE.MeshStandardMaterial({color:0xffffff, map:t, roughness:wood?0.55:(marble?0.18:0.3), side:THREE.DoubleSide});
   return V3TP[key]={W:BW, H:BH, mat};
 }
+// Two boards per repeating cell. Texture axes follow the board diagonals.
+function v3HerringbonePat(length,width,col,seam){
+  const key=['herringbone',length,width,col,seam].join('|');
+  if(V3TP[key])return V3TP[key];
+  const canvas=document.createElement('canvas');
+  canvas.width=128;canvas.height=512;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=seam;ctx.fillRect(0,0,canvas.width,canvas.height);
+  const sx=canvas.width/(2*width),sy=canvas.height/(2*length);
+  ctx.setTransform(sx,-sy,sx,sy,0,canvas.height);
+  const inset=Math.min(.65,width/30);
+  function plank(x,y,vertical){
+    ctx.save();ctx.translate(x,y);
+    if(vertical){ctx.translate(width,0);ctx.rotate(Math.PI/2);}
+    ctx.fillStyle=col;ctx.fillRect(inset,inset,length-2*inset,width-2*inset);
+    if(vertical){ctx.fillStyle='rgba(0,0,0,.065)';ctx.fillRect(inset,inset,length-2*inset,width-2*inset);}
+    ctx.strokeStyle='rgba(65,42,24,.13)';ctx.lineWidth=.45;
+    for(let i=1;i<=5;i++){
+      const y=width*i/6;
+      ctx.beginPath();ctx.moveTo(inset,y);
+      ctx.bezierCurveTo(length*.29,y+2,length*.64,y-2,length-inset,y);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  const span=Math.min(96,Math.ceil(length/width)+2);
+  for(let i=-span;i<=span;i++)for(let j=-2;j<=2;j++){
+    const x=i*width+j*length,y=i*width-j*length;
+    plank(x,y,false);plank(x,y+width,true);
+  }
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.encoding=THREE.sRGBEncoding;
+  if(V3.renderer)texture.anisotropy=Math.min(8,V3.renderer.capabilities.getMaxAnisotropy());
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff,map:texture,roughness:.57,side:THREE.DoubleSide});
+  mat.userData.pattern='herringbone';
+  return V3TP[key]={mat,length,width};
+}
 function v3Plain(hex,rough){ const k="pl|"+hex+"|"+rough; if(V3TP[k]) return V3TP[k].mat;
   const m=new THREE.MeshStandardMaterial({color:new THREE.Color(hex).convertSRGBToLinear(), roughness:rough, side:THREE.DoubleSide}); V3TP[k]={mat:m}; return m; }
 /* прямоугольник минус прямоугольник → до 4 кусков */
@@ -16891,6 +16930,15 @@ function v3FloorCover(b, root){
     const ou=org[0]*u[0]+org[1]*u[1], ov=org[0]*v[0]+org[1]*v[1];
     let mat, uvf;
     if(F.roll){ mat=v3Plain(tcolHex(F.col,"")||tone||(kd.pile?"#8f8a83":"#c9c1b3"), kd.pile?0.98:0.6); uvf=()=>[0,0]; }
+    else if(F.pattern==='herringbone'){
+      const length=Math.max(10,+F.w||0,+F.h||0),width=Math.max(10,Math.min(+F.w||length,+F.h||length));
+      const pat=v3HerringbonePat(length,width,tcolHex(F.col,"")||tone||"#b9916a",gcolHex(F.gcol,"")||"#6b5440");
+      mat=pat.mat;
+      uvf=q=>{
+        const x=q[0]*u[0]+q[1]*u[1]-ou+(+F.off||0),y=q[0]*v[0]+q[1]*v[1]-ov;
+        return [(x+y)/(2*pat.width),(x-y)/(2*pat.length)];
+      };
+    }
     else { const wood=!kd.tileLike&&Math.min(F.w,F.h)<=260&&(+F.gap||0)<1;
       const col=tcolHex(F.col,"")||tone||(wood?"#b9916a":"#d8d4cc"), gc=gcolHex(F.gcol,"")||(wood?"#6b5440":"#b5b0a8");
       const pat=v3TilePat(F.w,F.h,F.gap,F.shift,col,gc,F.col==="marble",wood); mat=pat.mat;
