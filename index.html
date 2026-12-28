@@ -3131,8 +3131,12 @@ function wardVanityLayout(w,d,h){
   return {cab:w*.56,shelf:w*.16,desk,drawer:Math.min(135,desk*.23),
     deskDepth:d*.76,shelfDepth:d*.46,shelfHeights:[.23,.46,.69].map(k=>desk+(h-desk)*k)};
 }
-function wardVanityPlan(w,d){
+function wardVanityPlan(w,d,it){
   const L=wardVanityLayout(w,d,2500), a=-w/2+L.cab, b=a+L.shelf;
+  if(it.vanityAngle===90){
+    const edge=w/2-Math.min(L.deskDepth,w/2-a);
+    return `<path d="M ${a} ${-d/2}V${d/2} M${edge} ${-d/2}V${d/2}${b<edge?` M${b} ${-d/2}V${-d/2+L.shelfDepth}`:''}" fill="none"/>`;
+  }
   return `<path d="M ${a} ${-d/2} V ${d/2} M ${a} ${-d/2+L.deskDepth} H ${w/2} M ${b} ${-d/2} V ${-d/2+L.shelfDepth}" fill="none"/>`;
 }
 function furnSVG(r,it,c,T,P,col,isSel){
@@ -3151,7 +3155,7 @@ function furnSVG(r,it,c,T,P,col,isSel){
   const inner=(it.type==="slpart"?slpPlan213(it,w,d,s):"")+gArc+`<path d="${out}" fill="${col}" fill-opacity="${it.mount?0.07:0.13}" stroke="none"/>`
     + `<path d="${out}"${dash}/>`
     + ((!rnd&&BACKEDGE[det])?`<path d="M ${r0(-w/2)} ${r0(-d/2)} L ${r0(w/2)} ${r0(-d/2)}" stroke-width="${(sw*2.1).toFixed(1)}"${dash}/>`:"")
-    + (fine?`<g stroke-width="${(sw*0.72).toFixed(2)}">${it.type==="wardVanity"?wardVanityPlan(w,d):it.type==="washpen"?wpenPlan(it,w,d):furnDet(det, w, d, cor, rnd, WARD_TYPES.test(it.type)?wardDoors(it,w,it.h||c.h):0,it)}</g>`:"")
+    + (fine?`<g stroke-width="${(sw*0.72).toFixed(2)}">${it.type==="wardVanity"?wardVanityPlan(w,d,it):it.type==="washpen"?wpenPlan(it,w,d):furnDet(det, w, d, cor, rnd, WARD_TYPES.test(it.type)?wardDoors(it,w,it.h||c.h):0,it)}</g>`:"")
     + (c.cold&&px>28?snowSVG(0,0,Math.min(w,d)*0.34):"");
   return `<g transform="translate(${cp[0].toFixed(1)} ${cp[1].toFixed(1)}) rotate(${(+it.ang||0).toFixed(1)}) scale(${it.flip?-s:s} ${s})" `
     + `fill="none" stroke="${isSel?P.accent:col}" stroke-width="${sw.toFixed(2)}" stroke-linejoin="round" stroke-linecap="round"`
@@ -8236,7 +8240,7 @@ function floorSVG1(r,W,H,P,Tin,dims=true){
   const id="fc"+(++CLIP), hbId=id+"hb";
   const sc=q=>{const g=W2S(T,q); return g[0].toFixed(1)+","+g[1].toFixed(1);};
   const clip=C.polys.map(pl=>`<polygon points="${pl.map(sc).join(" ")}"/>`).join("");
-  const hbDef=F.pattern==="herringbone"?`<pattern id="${hbId}" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(${Math.round(F.ang)||0})"><rect width="46" height="46" fill="${P.paper2}"/><path d="M0 0 L23 23 L0 46 M23 0 L46 23 L23 46 M23 23 L46 0 M23 23 L46 46" fill="none" stroke="${P.ink3}" stroke-width="1.05" opacity=".72"/></pattern>`:"";
+  const hbDef=F.pattern==="herringbone"?`<pattern id="${hbId}" width="46" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(${(+F.ang||0)-90})"><rect width="46" height="46" fill="${P.paper2}"/><path d="M0 0 L23 23 L0 46 M23 0 L46 23 L23 46 M23 23 L46 0 M23 23 L46 46" fill="none" stroke="${P.ink3}" stroke-width="1.05" opacity=".72"/></pattern>`:"";
   let body="", cap="", foot="";
   if(C.roll){
     C.L.strips.forEach((st,i)=>{
@@ -8515,14 +8519,14 @@ function floorUI(r){
   const laminateHint=/^lam/.test(F.kind)
     ? '<p class="note"><b>Проверьте серию ламината.</b> Для ёлочки производитель должен явно разрешать соединение торца с длинной стороной. Есть серии с левыми и правыми плашками A/B и серии с универсальным замком. По форме или размеру планки совместимость определить нельзя.</p>'
     : '<p class="note">Перед закупкой проверьте, что производитель выбранного покрытия допускает укладку ёлочкой.</p>';
-  const patternFields=isPlank?`<div class="row"><label class="field"><span>Тип раскладки</span><select id="fl_pattern"><option value="straight"${F.pattern==="herringbone"?"":" selected"}>Прямая / палубная</option><option value="herringbone"${F.pattern==="herringbone"?" selected":""}>Ёлочка (90°)</option></select></label></div>${F.pattern==="herringbone"?`<p class="note">Ёлочка в плане и 3D — эскиз. Закупка оценивается по площади плашки с запасом не менее 15%. Точные подрезки и остатки пока не рассчитываются.</p>${laminateHint}<p class="note">Укажите число плашек или площадь в коробке. Если A и B продаются отдельно, проверьте число коробок каждого типа по инструкции серии.</p>`:""}`:"";
+  const patternFields=isPlank?`<div class="row"><label class="field"><span>Тип раскладки</span><select id="fl_pattern"><option value="straight"${F.pattern==="herringbone"?"":" selected"}>Прямая / палубная</option><option value="herringbone"${F.pattern==="herringbone"?" selected":""}>Ёлочка (90°)</option></select></label></div>${F.pattern==="herringbone"?`<p class="note">Ёлочка в плане и 3D — эскиз. Закупка оценивается по площади плашки с запасом не менее 15%. Точные подрезки и остатки пока не рассчитываются.</p>${laminateHint}<button type="button" class="btn" data-floor-hb-rotate>Повернуть на 90°</button><p class="note">Укажите число плашек или площадь в коробке. Если A и B продаются отдельно, проверьте число коробок каждого типа по инструкции серии.</p>`:""}`:"";
   const tileFields=patternFields+`<div class="row">
     <label class="field"><span>Длина плашки, мм</span><input class="num" id="fl_w"${product?.article?" readonly":""} inputmode="decimal" value="${Math.round(F.w)}"></label>
     <label class="field"><span>Ширина, мм</span><input class="num" id="fl_h"${product?.article?" readonly":""} inputmode="decimal" value="${Math.round(F.h)}"></label>
     <label class="field"><span>Шов, мм</span><input class="num" id="fl_gap" inputmode="decimal" value="${Math.round(F.gap)}"></label>
   </div>
   <div class="row">
-    <label class="field"><span>Угол укладки, °</span><input class="num" id="fl_ang" inputmode="decimal" value="${Math.round(F.ang)}"></label>
+    <label class="field"><span>${F.pattern==="herringbone"?"Направление ёлочки, °":"Угол укладки, °"}</span><input class="num" id="fl_ang" type="number" step="any" inputmode="decimal" value="${F.ang}"></label>
     <label class="field"><span>Смещение рядов</span><select id="fl_shift">
       ${SH.map(([v,nm])=>`<option value="${v}"${Math.abs(v-F.shift)<0.001?" selected":""}>${nm}</option>`).join("")}
       <option value="custom"${isCustom?" selected":""}>своё</option>
@@ -12787,6 +12791,7 @@ function itemUI(r){
       <button class="btn${it.flip?" pri":""}" data-act="furnflip" title="Зеркально — левое исполнение становится правым">Отразить ⇋</button>
       <button class="btn" data-act="furnwall">К ближней стене</button>
     </div>
+    ${it.type==="wardVanity"?`<label class="field"><span>Положение столика</span><select data-vanity-angle><option value="0">В линию</option><option value="90"${it.vanityAngle===90?" selected":""}>Под 90°</option></select></label>`:""}
     ${c.det==="sofaL"?`<div class="row">
       <label class="field"><span>Угол дивана</span><select id="f_corner">
         <option value="r"${(it.corner||c.corner||"r")==="r"?" selected":""}>справа</option>
@@ -14832,7 +14837,7 @@ $("#sheetBody").addEventListener("change",e=>{
     if(id==="fl_h"&&!kindOf(F.kind)?.article){ F.h=Math.max(20,v||F.h); syncFloorPresetDimensions(); }
     if(id==="fl_pattern") F.pattern=e.target.value==="herringbone"?"herringbone":"straight";
     if(id==="fl_gap") F.gap=Math.max(0,isFinite(v)?v:F.gap);
-    if(id==="fl_ang") F.ang=isFinite(v)?v:F.ang;
+    if(id==="fl_ang") F.ang=isFinite(v)?((v%360)+360)%360:F.ang;
     if(id==="fl_off") F.off=isFinite(v)?v:F.off;
     if(id==="fl_res") F.reserve=Math.max(0,isFinite(v)?v:F.reserve);
     if(id==="fl_pb")  F.perBox=Math.max(0,isFinite(v)?v:0);
@@ -14846,7 +14851,7 @@ $("#sheetBody").addEventListener("change",e=>{
     if(t.z) t.z.cov=F;
     else if(t.part && !t.part.single){ const c=partCov(r,t.part.poly,true); c.cfg=F; }
     else r.floor=F;
-    save(); render(); renderSheet(); return;
+    save(); render(); renderSheet(); if(V3.open)v3Rebuild(); return;
   }
   if(e.target.id==="p_place"&&S.sel&&S.sel.kind==="photo"){
     const ph=r.photos[S.sel.i]; ph.place=e.target.value;
@@ -16952,7 +16957,7 @@ function v3FloorCover(b, root){
   const tone=v3FloorTone(b);
   parts.forEach((pt,index)=>{ let C; try{ C=covCalc(p,src,pt); }catch(e){ return; }
     const F=C.F, kd=kindOf(F.kind)||{}, poly=(pt&&pt.poly&&!pt.single)?pt.poly:src.points; if(!poly||poly.length<3) return;
-    const a=(+F.ang||0)*Math.PI/180, u=[Math.cos(a),Math.sin(a)], v=[-Math.sin(a),Math.cos(a)], org=C.org||[0,0];
+    const a=((+F.ang||0)-(F.pattern==="herringbone"?45:0))*Math.PI/180, u=[Math.cos(a),Math.sin(a)], v=[-Math.sin(a),Math.cos(a)], org=C.org||[0,0];
     const ou=org[0]*u[0]+org[1]*u[1], ov=org[0]*v[0]+org[1]*v[1];
     let mat, uvf;
     if(F.roll){ mat=v3Plain(tcolHex(F.col,"")||tone||(kd.pile?"#8f8a83":"#c9c1b3"), kd.pile?0.98:0.6); uvf=()=>[0,0]; }
@@ -17477,18 +17482,30 @@ function v3Furn(it, c, room){
     case "wardVanity":{
       const L=wardVanityLayout(w,d,h), a=-hw+L.cab, b=a+L.shelf;
       const panel=Math.min(18,L.shelf*.15,d*.08,h*.08);
-      const box=(x0,x1,y0,y1,z0,z1,mat)=>v3B(g,x0,x1,y0,y1,z0,z1,mat);
+      const wood=okF(it.c3?.vanityWood)?"fin_"+it.c3.vanityWood:"oak";
+      const box=(x0,x1,y0,y1,z0,z1,mat)=>{
+        const mesh=v3B(g,x0,x1,y0,y1,z0,z1,mat==="vanityWood"?wood:mat);
+        if(mat==="vanityWood"&&mesh)mesh.userData.mk="wardVanityWood";
+        return mesh;
+      };
       for(const [x0,x1] of [[-hw,(-hw+a)/2],[(-hw+a)/2,a]]){
         box(x0,x1,0,h,-hd,hd-panel,F||"white");
         const reveal=Math.min(2,(x1-x0)*.05);
         box(x0+reveal,x1-reveal,panel,h-panel,hd-panel,hd,F||"white");
       }
-      box(a,b,L.desk,h,-hd,-hd+panel,"oak");
-      for(const x of [a,b-panel])box(x,x+panel,L.desk,h,-hd,-hd+L.shelfDepth,"oak");
-      for(const y of [...L.shelfHeights,h-panel])box(a+panel,b-panel,y,y+panel,-hd+panel,-hd+L.shelfDepth,"oak");
-      box(a,hw,L.desk-L.drawer,L.desk,-hd,-hd+L.deskDepth,"oak");
-      box(b,hw,L.desk,h,-hd,-hd+panel,"anth");
-      box(b+panel,hw-panel,L.desk+panel,h-panel,-hd+panel,-hd+panel*1.3,"mirror");
+      box(a,b,L.desk,h,-hd,-hd+panel,"vanityWood");
+      for(const x of [a,b-panel])box(x,x+panel,L.desk,h,-hd,-hd+L.shelfDepth,"vanityWood");
+      for(const y of [...L.shelfHeights,h-panel])box(a+panel,b-panel,y,y+panel,-hd+panel,-hd+L.shelfDepth,"vanityWood");
+      if(it.vanityAngle===90){
+        const edge=hw-Math.min(L.deskDepth,hw-a);
+        box(edge,hw,L.desk-L.drawer,L.desk,-hd,hd,"vanityWood");
+        box(hw-panel,hw,L.desk,h,-hd,hd,"anth");
+        box(hw-panel*1.3,hw-panel,L.desk+panel,h-panel,-hd+panel,hd-panel,"mirror");
+      }else{
+        box(a,hw,L.desk-L.drawer,L.desk,-hd,-hd+L.deskDepth,"vanityWood");
+        box(b,hw,L.desk,h,-hd,-hd+panel,"anth");
+        box(b+panel,hw-panel,L.desk+panel,h-panel,-hd+panel,-hd+panel*1.3,"mirror");
+      }
       break;
     }
     case "ward1": v3Cab(g,w,d,h,{plinth:true, doors:1, flipH:!!it.flip, rod:true, col:F, fill:it.wfill}); break;
@@ -17547,13 +17564,20 @@ function v3Furn(it, c, room){
       v3B(g,-hw+30,hw-30,sh,h,-hd+20,-hd+50,FB);
       for(const sx of [-1,1]) for(const sz of [-1,1]) v3B(g,sx*(hw-45)-12,sx*(hw-45)+12,0,sh-40,sz*(hd-45)-12,sz*(hd-45)+12,"anth");
       break; }
-    case "smartWCFloor297": case "smartWCFloorRoca": case "smartWCHaitec951e":
+    case "smartWCHaitec951e":{
+      v3SoftBox282(g,-hw*.93,hw*.93,0,h*.88,-hd,hd*.94,"ceramic",Math.min(w*.34,d*.23));
+      v3RR(g,w,d,w*.42,h*.87,h*.97,"white");
+      const rear=d*.27;
+      v3RR(g,w*.96,rear,Math.min(w*.18,rear*.42),h*.965,h,"black",0,-hd+rear/2);
+      v3Cyl(g,14,14,5,-hw*.94,h*.84,-hd+rear*.37,"black",24,"x");
+      break;
+    }
+    case "smartWCFloor297": case "smartWCFloorRoca":
     case "smartWCHang297": case "smartWCHangSela": {
       // Simplified product silhouettes. Width, depth and height follow the catalogue.
       const profiles={
         smartWCFloor297:[false,.36,.83,.15],
         smartWCFloorRoca:[false,.24,.89,.11],
-        smartWCHaitec951e:[false,.43,.94,.18],
         smartWCHang297:[true,.42,.80,.08],
         smartWCHangSela:[true,.19,.88,.13]
       };
@@ -18677,6 +18701,10 @@ function v3SwCss(pal,v){
 const V3P_COLP={ac:"acc", radiator:"rad", radv:"rad", socket:"sw", switch:"sw", weak:"sw", plant:"pot", door:"leaf", entry:"leaf", window:"pvc", balcony:"pvc", glassgr:"gpr", slpart:"gpr", cornice:"cur", bcurt:"cur"};
 function v3Slots(it){
   const t=it.type, out=[], soft=FIN_SOFT.has(t);
+  if(t==="wardVanity")return [
+    {s:"fin",n:"Фасады шкафа",pal:"fin",list:FIN_LIST,wood:true},
+    {s:"vanityWood",n:"Столик и полки",pal:"fin",list:FIN_LIST,wood:true}
+  ];
   if(WOOD_FIRE266.has(t)) return [{s:"body",n:"Корпус",pal:"fin",list:FIN_LIST,wood:false,stone:false},...(!hiddenFlue268(it)?[{s:"flue268",n:"Дымоход",pal:"fin",list:FIN_LIST,wood:false,stone:false}]:[])];
   if(FIN_TYPES.has(t)) out.push({s:"fin", n:soft?"Обивка":"Фасады / отделка", pal:"fin", list:FIN_LIST, wood:!soft, stone:false});
   if(t==="inst"&&instP(it).box.on&&instP(it).box.clad==="panel") out.push({s:"fin", n:"Фасады короба", pal:"fin", list:FIN_LIST, wood:true, stone:false});   // v124: цвет панелей инсталляции
@@ -18692,6 +18720,7 @@ function v3Set(it,s,v){
   const C=Object.assign({},it.c3); if(v) C[s]=v; else delete C[s]; if(Object.keys(C).length) it.c3=C; else delete it.c3;
 }
 function v3PartOf(it,mk,slots){
+  if(it.type==="wardVanity")return mk==="wardVanityWood"?"vanityWood":"fin";
   if(WOOD_FIRE266.has(it.type)) return mk==="fireflue268"?"flue268":"body";
   const has=x=>slots.some(q=>q.s===x); if(!slots.length) return null;
   if(mk){ if(/^fab_|^fabric$/.test(mk)&&has("fin")) return "fin";
@@ -22254,7 +22283,7 @@ function boxTileElevationFace(r,it,i,t1,t2,b,top,X,Y,opt){
   const forward=axis[0]*d[0]+axis[1]*d[1]>=0;
   const px=x=>X(t1+(forward?x/layout.w:1-x/layout.w)*(t2-t1));
   const py=y=>Y(b+y/layout.h*(top-b));
-  return `<g data-box-elev-face="${face}">${pieceGraphic295(layout.C,px,py,{
+  return `<g data-box-elev-face="${face}" data-box-elev-item="${esc(it.id)}"${opt.print?"":' style="cursor:pointer"'}>${pieceGraphic295(layout.C,px,py,{
     dims:opt.dims!==false,print:!!opt.print,showWholeDims:true,
     printFontScale:S.tilePrintFontScale296||1
   })}</g>`;
@@ -22564,7 +22593,7 @@ function boxUpdate292(r,it,id,action,key,value){
   st.faces[f.id]=boxPhase292(f,value.dx,value.dy);
  }else if(action==='field'){
   if(!f.mat)return false;
-  let m;if(key==='offY291'){if(String(value).trim()===''||!Number.isFinite(+value)||Math.abs(+value)>100000)return false;m={...f.mat,offY291:+value,phase291:true};}
+  let m;if(key==='offY291'){if(String(value).trim()===''||!Number.isFinite(+value)||Math.abs(+value)>100000)return false;m={...f.mat,offY291:+value,phase291:true};delete m.gridY291;}
   else {m=boxMaterialValue290(f.mat,key,value);if(!m)return false;if(key==='off')m.phase291=true;}
   st.faces[f.id]=m;
  }else if(action==='material'){
@@ -23485,6 +23514,7 @@ function addTileEditor297(){const r=activeRoom(),body=document.getElementById('s
      bulk.append(link);
    }
  }
+ if(S.work==="wallfin")bulk.insertAdjacentHTML("beforeend",seamControls297());
  body.prepend(bulk);body.insertBefore(Object.assign(document.createElement('div'),{innerHTML:roomSummaryHTML297(r)}).firstElementChild,bulk.nextSibling);
 }
 const renderSheetBase297=renderSheet;renderSheet=function(){const z=renderSheetBase297.apply(this,arguments);requestAnimationFrame(addTileEditor297);return z;};
@@ -23540,7 +23570,8 @@ const v3PaintTapBase297=v3PaintTap;v3PaintTap=function(cx,cy){const hit=v3PickHi
 const v3PaintApplyBase297=v3PaintApply;v3PaintApply=function(raw){const X=v3Ctx();if(X?.boxFace)return;return v3PaintApplyBase297.apply(this,arguments);};
 document.addEventListener('change',e=>{const k=e.target.getAttribute("data-box-3d297");if(k&&!S.ro){const X=v3Ctx();if(X?.boxFace)updateBoxFace297(X,k,e.target.value);return;}const fk=e.target.getAttribute("data-floor-3d297");if(fk&&!S.ro){const X=v3Ctx();if(!X?.floorCfg)return;const r=X.r,T=floorTarget297(r),F={...T.cfg,[fk==='col'?'col':'gcol']:e.target.value};if(T.z)T.z.cov=F;else if(T.part&&!T.part.single)partCov(r,T.part.poly,true).cfg=F;else r.floor=F;save();v3Rebuild();v3PaintUI();renderSheet();}});
 function bathTileSources297(r){const out=[];for(const [i,z]of(r.tiles||[]).entries()){const F=tileCfg(z);if(F?.w&&F?.h)out.push({key:'wall:'+String(z.id||i),label:`Стена ${(+z.wall||0)+1} · ${F.name||'плитка'}`,config:F});}if(r.floor&&kindOf(r.floor.kind)?.tileLike){const F={...r.floor,name:r.floor.name||'Плитка пола'};out.push({key:'floor',label:`Пол · ${F.name}`,config:F});}for(const it of(r.items||[]).filter(q=>q.type==='gkbox'))for(const f of boxLayout288(r,it))if(f.mat){out.push({key:`box:${it.id}:${f.id}`,label:`Короб · ${f.n} · ${f.mat.name||'плитка'}`,config:{...f.mat}});}return out;}
-function bathScreenCard297(r,it){const F=bathSpec(it),take=roomTakeoff297(r),surface=take.takeoff296?.surfaceResults?.find(x=>x.kind==='bath_screen'&&x.bathId===it.id),group=surface&&take.takeoff296.groups.find(x=>x.groupKey===surface.groupKey),L=surface?.layout,sources=bathTileSources297(r);const sourceOpts=[`<option value="" ${!F.source?'selected':''}>Отдельный материал экрана</option>`,...sources.map(q=>`<option value="${htmlEsc(q.key)}" ${F.source===q.key?'selected':''}>${htmlEsc(q.label)}</option>`)].join('');const stat=L?`<div class="row297"><span>Раскладка экрана</span><strong>${L.full} целых + ${L.cut} подрезанных · ${L.pieceCount295} деталей</strong></div>${group?`<div class="row297"><span>К закупке по этой плитке во всём помещении</span><strong>${group.summary.purchaseTiles} шт.</strong></div><div class="row297"><span>Обрезки этой плитки, вошедшие в раскрой</span><strong>${group.summary.reusedOffcuts}</strong></div>`:''}`:'<p class="note">Выберите материал. Количество рассчитается автоматически.</p>';return `<section class="bathScreen297"><h3>Экран ванны из плитки</h3><label class="chk"><input type="checkbox" data-bath-screen297="enabled" ${F.enabled?'checked':''}> Облицевать фронт ванны плиткой</label>${F.enabled?`<label class="field"><span>Материал и раскладка</span><select data-bath-screen297="source">${sourceOpts}</select></label><div class="row"><label class="field"><span>Высота экрана, мм</span><input type="number" min="100" max="1000" data-bath-screen297="height" value="${F.height}"></label><label class="field"><span>Плитка, мм</span><span class="row"><input type="number" min="20" max="1500" data-bath-screen297="w" value="${F.w}"><input type="number" min="20" max="1500" data-bath-screen297="h" value="${F.h}"></span></label></div><div class="row"><label class="field"><span>Шов, мм</span><input type="number" min="0" max="20" data-bath-screen297="gap" value="${F.gap}"></label><label class="field"><span>Цвет плитки</span><input type="color" data-bath-screen297="col" value="${F.col}"></label><label class="field"><span>Цвет шва</span><input type="color" data-bath-screen297="gcol" value="${F.gcol}"></label></div><div class="tileSummary297">${stat}<small>Обрезки берутся только из одинаковой группы материала и только если реальные ширина и высота детали помещаются в остаток. Запас и упаковка учитываются по настройкам выбранной плитки.</small></div>`:''}</section>`;}
+function bathScreenCard297(r,it){const F=bathSpec(it),take=roomTakeoff297(r),surface=take.takeoff296?.surfaceResults?.find(x=>x.kind==='bath_screen'&&x.bathId===it.id),group=surface&&take.takeoff296.groups.find(x=>x.groupKey===surface.groupKey),L=surface?.layout,sources=bathTileSources297(r);const sourceOpts=[`<option value="" ${!F.source?'selected':''}>Отдельный материал экрана</option>`,...sources.map(q=>`<option value="${htmlEsc(q.key)}" ${F.source===q.key?'selected':''}>${htmlEsc(q.label)}</option>`)].join('');const stat=L?`<div class="row297"><span>Раскладка экрана</span><strong>${L.full} целых + ${L.cut} подрезанных · ${L.pieceCount295} деталей</strong></div>${group?`<div class="row297"><span>К закупке по этой плитке во всём помещении</span><strong>${group.summary.purchaseTiles} шт.</strong></div><div class="row297"><span>Обрезки этой плитки, вошедшие в раскрой</span><strong>${group.summary.reusedOffcuts}</strong></div>`:''}`:'<p class="note">Выберите материал. Количество рассчитается автоматически.</p>';return `<section class="bathScreen297"><h3>Экран ванны из плитки</h3><label class="chk"><input type="checkbox" data-bath-screen297="enabled" ${F.enabled?'checked':''}> Облицевать фронт ванны плиткой</label>${F.enabled?`<label class="field"><span>Материал и раскладка</span><select data-bath-screen297="source">${sourceOpts}</select></label><div class="row"><label class="field"><span>Высота экрана, мм</span><input type="number" min="100" max="1000" data-bath-screen297="height" value="${F.height}"></label><label class="field"><span>Плитка, мм</span><span class="row"><input type="number" min="20" max="1500" data-bath-screen297="w" value="${F.w}"><input type="number" min="20" max="1500" data-bath-screen297="h" value="${F.h}"></span></label></div><div class="row"><label class="field"><span>Шов, мм</span><input type="number" min="0" max="20" data-bath-screen297="gap" value="${F.gap}"></label><label class="field"><span>Цвет плитки</span><input type="color" data-bath-screen297="col" value="${F.col}"></label><label class="field"><span>Цвет шва</span><input type="color" data-bath-screen297="gcol" value="${F.gcol}"></label></div><div class="row"><label class="field"><span>Начало сетки по ширине, мм</span><input type="number" step="any" data-bath-screen297="gridX291" value="${F.gridX291??0}"></label>
+<label class="field"><span>Высота опорного шва, мм</span><input type="number" step="any" data-bath-screen297="gridY291" value="${F.gridY291??0}"></label></div><div class="tileSummary297">${stat}<small>Обрезки берутся только из одинаковой группы материала и только если реальные ширина и высота детали помещаются в остаток. Запас и упаковка учитываются по настройкам выбранной плитки.</small></div>`:''}</section>`;}
 function bathNicheCard297(it){
  if(!it.bathScreen297?.enabled)return '';
  const spec=it.bathScreen297.niche||{};
@@ -23583,6 +23614,54 @@ document.addEventListener('change',e=>{
  it.bathScreen297.hatch={...it.bathScreen297.hatch,[key]:e.target.type==='checkbox'?e.target.checked:Number(e.target.value)};
  save();render();renderSheet();if(V3.open)v3Rebuild();
 });
+function seamControls297(){
+ return `<div class="row"><label class="field"><span>Высота опорного шва от пола, мм</span><input type="number" min="0" data-room-seam-height value="1200"></label>
+ <button type="button" class="btn" data-room-seam-align>Выровнять шов по периметру</button></div>`;
+}
+function alignRoomSeam297(r,height){
+ markHistory();
+ for(const zone of r.tiles||[])zone.gridY291=height;
+ for(const it of r.items||[]){
+   if(it.type==='gkbox'){
+     const finish=it.finish288||{},faces={...finish.faces};
+     for(const face of boxLayout288(r,it)){
+       if(face.mat&&['front','back','left','right','nback','nleft','nright'].includes(face.id))
+         faces[face.id]={...face.mat,gridY291:height-(+it.mount||0)-(face.id.startsWith('n')?boxGeometry288(it).nb:0)};
+     }
+     it.finish288={...finish,faces};
+   }
+   if(it.type==='bath'&&it.bathScreen297?.enabled)it.bathScreen297.gridY291=height-(+it.mount||0);
+ }
+ save();render();renderSheet();if(V3.open)v3Rebuild();
+}
+document.addEventListener('click',e=>{
+ const hit=e.target.closest?.('[data-bath-screen-elevation297],[data-box-elev-item],[data-room-seam-align],[data-floor-hb-rotate]');
+ if(!hit||S.ro)return;
+ const r=activeRoom();if(!r)return;
+ if(hit.hasAttribute('data-floor-hb-rotate')){
+   const input=document.getElementById('fl_ang');
+   if(input){input.value=(Number(input.value)+90)%360;input.dispatchEvent(new Event('change',{bubbles:true}));}
+   return;
+ }
+ if(hit.hasAttribute('data-room-seam-align')){
+   const input=hit.parentElement.querySelector('[data-room-seam-height]');
+   if(input?.checkValidity()&&input.value!=='')alignRoomSeam297(r,Number(input.value));
+   return;
+ }
+ if(S.work!=='wallfin')return;
+ const id=hit.dataset.bathScreenElevation297||hit.dataset.boxElevItem;
+ const i=r.items.findIndex(it=>it.id===id);if(i<0)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ S.sel={kind:'item',i};
+ openSheet('item');
+ if(hit.dataset.boxElevFace)boxOpen292(r,r.items[i],hit.dataset.boxElevFace,'isolated');
+},true);
+document.addEventListener('change',e=>{
+ if(!e.target.hasAttribute('data-vanity-angle')||S.ro)return;
+ const it=activeRoom()?.items?.[S.sel?.i];if(it?.type!=='wardVanity')return;
+ markHistory();it.vanityAngle=Number(e.target.value)===90?90:0;
+ save();render();renderSheet();if(V3.open)v3Rebuild();
+});
 const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+bathAccessCard297(it)+h;return h;};
 const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=elevPanelBase297.apply(this,arguments);
  const W=wallRoom(r), k=W?.__side?.[i];
@@ -23608,7 +23687,7 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
  const bathW=+it.w||1700;
  const Z={...z.material,w:tw,h:th,gap:z.gap??z.material?.gap??2,
    dir:z.dir||z.material?.dir||'h',t1:0,t2:bathW,h1:0,h2:h,
-   col:z.col||z.material?.col,gcol:z.gcol||z.material?.gcol};
+   col:z.col||z.material?.col,gcol:z.gcol||z.material?.gcol,gridX291:z.gridX291,gridY291:z.gridY291};
  const cuts=[...(z.cuts||[])];
  if(n)cuts.push({t1:n.x,t2:n.x+n.width,h1:0,h2:n.height});
  cuts.push(...V.bathAccessCuts(it));
@@ -23617,13 +23696,13 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
  const graphic=pieceGraphic295(layout,px,Y,{
    dims:opt?.dims!==false,print:!!opt?.print,showWholeDims:true,pxPerMm:s
  });
- return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}">${graphic}${note}
+ return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}"${opt?.print?"":' style="cursor:pointer"'}>${graphic}${note}
    <text x="${X(x+w/2)}" y="${Y(h)+12}" text-anchor="middle" font-size="9" fill="#176b84">ЭКРАН ВАННЫ · ${Math.round(w)} × ${Math.round(h)} мм</text></g>`;
  }).join('');
  return out+parts;
 };
 
-document.addEventListener('change',e=>{const k=e.target.dataset.bathScreen297;if(!k)return;const r=activeRoom(),it=r?.items?.[S.sel?.i];if(!it||it.type!=='bath'||S.ro)return;if(typeof markHistory==='function')markHistory();const F={...bathSpec(it),enabled:it.bathScreen297?.enabled};if(k==='source'){F.source=e.target.value;const src=bathTileSources297(r).find(q=>q.key===F.source);if(src){F.material={...src.config};F.name=src.config.name;F.w=+src.config.w||300;F.h=+src.config.h||300;F.gap=+src.config.gap||0;F.col=src.config.col||src.config.colorHex||'#e8e4de';F.gcol=src.config.gcol||'#b4b1ac';}else{F.name='Плитка экрана ванны';F.material={name:F.name,w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,thick:10,glue:6,reserve:7};}}else F[k]=e.target.type==='checkbox'?e.target.checked:(['height','w','h','gap'].includes(k)?Math.max(0,+e.target.value||0):e.target.value);F.material={...(F.material||{}),name:F.name||F.material?.name||'Плитка экрана ванны',w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,dir:F.dir||'h'};it.bathScreen297=F;save();render();renderSheet();if(V3.open)v3Rebuild();});
+document.addEventListener('change',e=>{const k=e.target.dataset.bathScreen297;if(!k)return;const r=activeRoom(),it=r?.items?.[S.sel?.i];if(!it||it.type!=='bath'||S.ro)return;if(typeof markHistory==='function')markHistory();const F={...bathSpec(it),enabled:it.bathScreen297?.enabled};if(k==='gridX291'||k==='gridY291'){F[k]=+e.target.value||0;}else if(k==='source'){F.source=e.target.value;const src=bathTileSources297(r).find(q=>q.key===F.source);if(src){F.material={...src.config};F.name=src.config.name;F.w=+src.config.w||300;F.h=+src.config.h||300;F.gap=+src.config.gap||0;F.col=src.config.col||src.config.colorHex||'#e8e4de';F.gcol=src.config.gcol||'#b4b1ac';}else{F.name='Плитка экрана ванны';F.material={name:F.name,w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,thick:10,glue:6,reserve:7};}}else F[k]=e.target.type==='checkbox'?e.target.checked:(['height','w','h','gap'].includes(k)?Math.max(0,+e.target.value||0):e.target.value);F.material={...(F.material||{}),name:F.name||F.material?.name||'Плитка экрана ванны',w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,dir:F.dir||'h'};it.bathScreen297=F;save();render();renderSheet();if(V3.open)v3Rebuild();});
 const v3FurnBase297=v3Furn;
 v3Furn=function(it,c,r){
  const g=v3FurnBase297.apply(this,arguments);
@@ -23635,7 +23714,7 @@ v3Furn=function(it,c,r){
  const plain=n&&!n.tiled?v3Plain('#d9d5ce',.8):pat.mat;
  const face=(width,height,x,y,depth,rotX,rotY,material,u=0,v=0)=>{
    const geo=new THREE.PlaneGeometry(width,height),uv=geo.attributes.uv;
-   for(let i=0;i<uv.count;i++)uv.setXY(i,(u+uv.getX(i)*width)/pat.W,(v+uv.getY(i)*height)/pat.H);
+   for(let i=0;i<uv.count;i++)uv.setXY(i,(u+uv.getX(i)*width-(F.gridX291||0))/pat.W,(v+uv.getY(i)*height-(F.gridY291||0))/pat.H);
    const mesh=new THREE.Mesh(geo,material);
    mesh.position.set(x,y,depth);mesh.rotation.set(rotX,rotY,0);
    mesh.userData.pick={kind:'item',rid:r?.id,iid:it.id,bathScreen297:true};
@@ -26659,6 +26738,7 @@ function buildV296TakeoffFromProject(project, options = {}) {
         col: tile.col || tile.colorHex || '',
         colorHex: tile.colorHex || tile.col || '',
         gcol: tile.gcol || '',
+        gridX291:bs.gridX291,gridY291:bs.gridY291,
         t1: 0,
         t2: bathW,
         h1: 0,

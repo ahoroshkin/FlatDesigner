@@ -65,6 +65,7 @@ function addTileEditor297(){const r=activeRoom(),body=document.getElementById('s
      bulk.append(link);
    }
  }
+ if(S.work==="wallfin")bulk.insertAdjacentHTML("beforeend",seamControls297());
  body.prepend(bulk);body.insertBefore(Object.assign(document.createElement('div'),{innerHTML:roomSummaryHTML297(r)}).firstElementChild,bulk.nextSibling);
 }
 const renderSheetBase297=renderSheet;renderSheet=function(){const z=renderSheetBase297.apply(this,arguments);requestAnimationFrame(addTileEditor297);return z;};
@@ -120,7 +121,8 @@ const v3PaintTapBase297=v3PaintTap;v3PaintTap=function(cx,cy){const hit=v3PickHi
 const v3PaintApplyBase297=v3PaintApply;v3PaintApply=function(raw){const X=v3Ctx();if(X?.boxFace)return;return v3PaintApplyBase297.apply(this,arguments);};
 document.addEventListener('change',e=>{const k=e.target.getAttribute("data-box-3d297");if(k&&!S.ro){const X=v3Ctx();if(X?.boxFace)updateBoxFace297(X,k,e.target.value);return;}const fk=e.target.getAttribute("data-floor-3d297");if(fk&&!S.ro){const X=v3Ctx();if(!X?.floorCfg)return;const r=X.r,T=floorTarget297(r),F={...T.cfg,[fk==='col'?'col':'gcol']:e.target.value};if(T.z)T.z.cov=F;else if(T.part&&!T.part.single)partCov(r,T.part.poly,true).cfg=F;else r.floor=F;save();v3Rebuild();v3PaintUI();renderSheet();}});
 function bathTileSources297(r){const out=[];for(const [i,z]of(r.tiles||[]).entries()){const F=tileCfg(z);if(F?.w&&F?.h)out.push({key:'wall:'+String(z.id||i),label:`Стена ${(+z.wall||0)+1} · ${F.name||'плитка'}`,config:F});}if(r.floor&&kindOf(r.floor.kind)?.tileLike){const F={...r.floor,name:r.floor.name||'Плитка пола'};out.push({key:'floor',label:`Пол · ${F.name}`,config:F});}for(const it of(r.items||[]).filter(q=>q.type==='gkbox'))for(const f of boxLayout288(r,it))if(f.mat){out.push({key:`box:${it.id}:${f.id}`,label:`Короб · ${f.n} · ${f.mat.name||'плитка'}`,config:{...f.mat}});}return out;}
-function bathScreenCard297(r,it){const F=bathSpec(it),take=roomTakeoff297(r),surface=take.takeoff296?.surfaceResults?.find(x=>x.kind==='bath_screen'&&x.bathId===it.id),group=surface&&take.takeoff296.groups.find(x=>x.groupKey===surface.groupKey),L=surface?.layout,sources=bathTileSources297(r);const sourceOpts=[`<option value="" ${!F.source?'selected':''}>Отдельный материал экрана</option>`,...sources.map(q=>`<option value="${htmlEsc(q.key)}" ${F.source===q.key?'selected':''}>${htmlEsc(q.label)}</option>`)].join('');const stat=L?`<div class="row297"><span>Раскладка экрана</span><strong>${L.full} целых + ${L.cut} подрезанных · ${L.pieceCount295} деталей</strong></div>${group?`<div class="row297"><span>К закупке по этой плитке во всём помещении</span><strong>${group.summary.purchaseTiles} шт.</strong></div><div class="row297"><span>Обрезки этой плитки, вошедшие в раскрой</span><strong>${group.summary.reusedOffcuts}</strong></div>`:''}`:'<p class="note">Выберите материал. Количество рассчитается автоматически.</p>';return `<section class="bathScreen297"><h3>Экран ванны из плитки</h3><label class="chk"><input type="checkbox" data-bath-screen297="enabled" ${F.enabled?'checked':''}> Облицевать фронт ванны плиткой</label>${F.enabled?`<label class="field"><span>Материал и раскладка</span><select data-bath-screen297="source">${sourceOpts}</select></label><div class="row"><label class="field"><span>Высота экрана, мм</span><input type="number" min="100" max="1000" data-bath-screen297="height" value="${F.height}"></label><label class="field"><span>Плитка, мм</span><span class="row"><input type="number" min="20" max="1500" data-bath-screen297="w" value="${F.w}"><input type="number" min="20" max="1500" data-bath-screen297="h" value="${F.h}"></span></label></div><div class="row"><label class="field"><span>Шов, мм</span><input type="number" min="0" max="20" data-bath-screen297="gap" value="${F.gap}"></label><label class="field"><span>Цвет плитки</span><input type="color" data-bath-screen297="col" value="${F.col}"></label><label class="field"><span>Цвет шва</span><input type="color" data-bath-screen297="gcol" value="${F.gcol}"></label></div><div class="tileSummary297">${stat}<small>Обрезки берутся только из одинаковой группы материала и только если реальные ширина и высота детали помещаются в остаток. Запас и упаковка учитываются по настройкам выбранной плитки.</small></div>`:''}</section>`;}
+function bathScreenCard297(r,it){const F=bathSpec(it),take=roomTakeoff297(r),surface=take.takeoff296?.surfaceResults?.find(x=>x.kind==='bath_screen'&&x.bathId===it.id),group=surface&&take.takeoff296.groups.find(x=>x.groupKey===surface.groupKey),L=surface?.layout,sources=bathTileSources297(r);const sourceOpts=[`<option value="" ${!F.source?'selected':''}>Отдельный материал экрана</option>`,...sources.map(q=>`<option value="${htmlEsc(q.key)}" ${F.source===q.key?'selected':''}>${htmlEsc(q.label)}</option>`)].join('');const stat=L?`<div class="row297"><span>Раскладка экрана</span><strong>${L.full} целых + ${L.cut} подрезанных · ${L.pieceCount295} деталей</strong></div>${group?`<div class="row297"><span>К закупке по этой плитке во всём помещении</span><strong>${group.summary.purchaseTiles} шт.</strong></div><div class="row297"><span>Обрезки этой плитки, вошедшие в раскрой</span><strong>${group.summary.reusedOffcuts}</strong></div>`:''}`:'<p class="note">Выберите материал. Количество рассчитается автоматически.</p>';return `<section class="bathScreen297"><h3>Экран ванны из плитки</h3><label class="chk"><input type="checkbox" data-bath-screen297="enabled" ${F.enabled?'checked':''}> Облицевать фронт ванны плиткой</label>${F.enabled?`<label class="field"><span>Материал и раскладка</span><select data-bath-screen297="source">${sourceOpts}</select></label><div class="row"><label class="field"><span>Высота экрана, мм</span><input type="number" min="100" max="1000" data-bath-screen297="height" value="${F.height}"></label><label class="field"><span>Плитка, мм</span><span class="row"><input type="number" min="20" max="1500" data-bath-screen297="w" value="${F.w}"><input type="number" min="20" max="1500" data-bath-screen297="h" value="${F.h}"></span></label></div><div class="row"><label class="field"><span>Шов, мм</span><input type="number" min="0" max="20" data-bath-screen297="gap" value="${F.gap}"></label><label class="field"><span>Цвет плитки</span><input type="color" data-bath-screen297="col" value="${F.col}"></label><label class="field"><span>Цвет шва</span><input type="color" data-bath-screen297="gcol" value="${F.gcol}"></label></div><div class="row"><label class="field"><span>Начало сетки по ширине, мм</span><input type="number" step="any" data-bath-screen297="gridX291" value="${F.gridX291??0}"></label>
+<label class="field"><span>Высота опорного шва, мм</span><input type="number" step="any" data-bath-screen297="gridY291" value="${F.gridY291??0}"></label></div><div class="tileSummary297">${stat}<small>Обрезки берутся только из одинаковой группы материала и только если реальные ширина и высота детали помещаются в остаток. Запас и упаковка учитываются по настройкам выбранной плитки.</small></div>`:''}</section>`;}
 function bathNicheCard297(it){
  if(!it.bathScreen297?.enabled)return '';
  const spec=it.bathScreen297.niche||{};
@@ -163,6 +165,54 @@ document.addEventListener('change',e=>{
  it.bathScreen297.hatch={...it.bathScreen297.hatch,[key]:e.target.type==='checkbox'?e.target.checked:Number(e.target.value)};
  save();render();renderSheet();if(V3.open)v3Rebuild();
 });
+function seamControls297(){
+ return `<div class="row"><label class="field"><span>Высота опорного шва от пола, мм</span><input type="number" min="0" data-room-seam-height value="1200"></label>
+ <button type="button" class="btn" data-room-seam-align>Выровнять шов по периметру</button></div>`;
+}
+function alignRoomSeam297(r,height){
+ markHistory();
+ for(const zone of r.tiles||[])zone.gridY291=height;
+ for(const it of r.items||[]){
+   if(it.type==='gkbox'){
+     const finish=it.finish288||{},faces={...finish.faces};
+     for(const face of boxLayout288(r,it)){
+       if(face.mat&&['front','back','left','right','nback','nleft','nright'].includes(face.id))
+         faces[face.id]={...face.mat,gridY291:height-(+it.mount||0)-(face.id.startsWith('n')?boxGeometry288(it).nb:0)};
+     }
+     it.finish288={...finish,faces};
+   }
+   if(it.type==='bath'&&it.bathScreen297?.enabled)it.bathScreen297.gridY291=height-(+it.mount||0);
+ }
+ save();render();renderSheet();if(V3.open)v3Rebuild();
+}
+document.addEventListener('click',e=>{
+ const hit=e.target.closest?.('[data-bath-screen-elevation297],[data-box-elev-item],[data-room-seam-align],[data-floor-hb-rotate]');
+ if(!hit||S.ro)return;
+ const r=activeRoom();if(!r)return;
+ if(hit.hasAttribute('data-floor-hb-rotate')){
+   const input=document.getElementById('fl_ang');
+   if(input){input.value=(Number(input.value)+90)%360;input.dispatchEvent(new Event('change',{bubbles:true}));}
+   return;
+ }
+ if(hit.hasAttribute('data-room-seam-align')){
+   const input=hit.parentElement.querySelector('[data-room-seam-height]');
+   if(input?.checkValidity()&&input.value!=='')alignRoomSeam297(r,Number(input.value));
+   return;
+ }
+ if(S.work!=='wallfin')return;
+ const id=hit.dataset.bathScreenElevation297||hit.dataset.boxElevItem;
+ const i=r.items.findIndex(it=>it.id===id);if(i<0)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ S.sel={kind:'item',i};
+ openSheet('item');
+ if(hit.dataset.boxElevFace)boxOpen292(r,r.items[i],hit.dataset.boxElevFace,'isolated');
+},true);
+document.addEventListener('change',e=>{
+ if(!e.target.hasAttribute('data-vanity-angle')||S.ro)return;
+ const it=activeRoom()?.items?.[S.sel?.i];if(it?.type!=='wardVanity')return;
+ markHistory();it.vanityAngle=Number(e.target.value)===90?90:0;
+ save();render();renderSheet();if(V3.open)v3Rebuild();
+});
 const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+bathAccessCard297(it)+h;return h;};
 const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=elevPanelBase297.apply(this,arguments);
  const W=wallRoom(r), k=W?.__side?.[i];
@@ -188,7 +238,7 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
  const bathW=+it.w||1700;
  const Z={...z.material,w:tw,h:th,gap:z.gap??z.material?.gap??2,
    dir:z.dir||z.material?.dir||'h',t1:0,t2:bathW,h1:0,h2:h,
-   col:z.col||z.material?.col,gcol:z.gcol||z.material?.gcol};
+   col:z.col||z.material?.col,gcol:z.gcol||z.material?.gcol,gridX291:z.gridX291,gridY291:z.gridY291};
  const cuts=[...(z.cuts||[])];
  if(n)cuts.push({t1:n.x,t2:n.x+n.width,h1:0,h2:n.height});
  cuts.push(...V.bathAccessCuts(it));
@@ -197,13 +247,13 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
  const graphic=pieceGraphic295(layout,px,Y,{
    dims:opt?.dims!==false,print:!!opt?.print,showWholeDims:true,pxPerMm:s
  });
- return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}">${graphic}${note}
+ return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}"${opt?.print?"":' style="cursor:pointer"'}>${graphic}${note}
    <text x="${X(x+w/2)}" y="${Y(h)+12}" text-anchor="middle" font-size="9" fill="#176b84">ЭКРАН ВАННЫ · ${Math.round(w)} × ${Math.round(h)} мм</text></g>`;
  }).join('');
  return out+parts;
 };
 
-document.addEventListener('change',e=>{const k=e.target.dataset.bathScreen297;if(!k)return;const r=activeRoom(),it=r?.items?.[S.sel?.i];if(!it||it.type!=='bath'||S.ro)return;if(typeof markHistory==='function')markHistory();const F={...bathSpec(it),enabled:it.bathScreen297?.enabled};if(k==='source'){F.source=e.target.value;const src=bathTileSources297(r).find(q=>q.key===F.source);if(src){F.material={...src.config};F.name=src.config.name;F.w=+src.config.w||300;F.h=+src.config.h||300;F.gap=+src.config.gap||0;F.col=src.config.col||src.config.colorHex||'#e8e4de';F.gcol=src.config.gcol||'#b4b1ac';}else{F.name='Плитка экрана ванны';F.material={name:F.name,w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,thick:10,glue:6,reserve:7};}}else F[k]=e.target.type==='checkbox'?e.target.checked:(['height','w','h','gap'].includes(k)?Math.max(0,+e.target.value||0):e.target.value);F.material={...(F.material||{}),name:F.name||F.material?.name||'Плитка экрана ванны',w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,dir:F.dir||'h'};it.bathScreen297=F;save();render();renderSheet();if(V3.open)v3Rebuild();});
+document.addEventListener('change',e=>{const k=e.target.dataset.bathScreen297;if(!k)return;const r=activeRoom(),it=r?.items?.[S.sel?.i];if(!it||it.type!=='bath'||S.ro)return;if(typeof markHistory==='function')markHistory();const F={...bathSpec(it),enabled:it.bathScreen297?.enabled};if(k==='gridX291'||k==='gridY291'){F[k]=+e.target.value||0;}else if(k==='source'){F.source=e.target.value;const src=bathTileSources297(r).find(q=>q.key===F.source);if(src){F.material={...src.config};F.name=src.config.name;F.w=+src.config.w||300;F.h=+src.config.h||300;F.gap=+src.config.gap||0;F.col=src.config.col||src.config.colorHex||'#e8e4de';F.gcol=src.config.gcol||'#b4b1ac';}else{F.name='Плитка экрана ванны';F.material={name:F.name,w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,thick:10,glue:6,reserve:7};}}else F[k]=e.target.type==='checkbox'?e.target.checked:(['height','w','h','gap'].includes(k)?Math.max(0,+e.target.value||0):e.target.value);F.material={...(F.material||{}),name:F.name||F.material?.name||'Плитка экрана ванны',w:F.w,h:F.h,gap:F.gap,col:F.col,gcol:F.gcol,dir:F.dir||'h'};it.bathScreen297=F;save();render();renderSheet();if(V3.open)v3Rebuild();});
 const v3FurnBase297=v3Furn;
 v3Furn=function(it,c,r){
  const g=v3FurnBase297.apply(this,arguments);
@@ -215,7 +265,7 @@ v3Furn=function(it,c,r){
  const plain=n&&!n.tiled?v3Plain('#d9d5ce',.8):pat.mat;
  const face=(width,height,x,y,depth,rotX,rotY,material,u=0,v=0)=>{
    const geo=new THREE.PlaneGeometry(width,height),uv=geo.attributes.uv;
-   for(let i=0;i<uv.count;i++)uv.setXY(i,(u+uv.getX(i)*width)/pat.W,(v+uv.getY(i)*height)/pat.H);
+   for(let i=0;i<uv.count;i++)uv.setXY(i,(u+uv.getX(i)*width-(F.gridX291||0))/pat.W,(v+uv.getY(i)*height-(F.gridY291||0))/pat.H);
    const mesh=new THREE.Mesh(geo,material);
    mesh.position.set(x,y,depth);mesh.rotation.set(rotX,rotY,0);
    mesh.userData.pick={kind:'item',rid:r?.id,iid:it.id,bathScreen297:true};
