@@ -145,8 +145,7 @@ def layout_floor_polygon(poly, floor_cfg, prefix, surf_label):
     u0, u1, v0, v1 = min(us), max(us), min(vs), max(vs)
     pitch_u, pitch_v = fw + gap, fh + gap
     # Match the browser's zero-value fallback semantics for saved origins.
-    ox = float(floor_cfg.get("ox") or poly[0][0])
-    oy = float(floor_cfg.get("oy") or poly[0][1])
+    ox,oy=floor_origin(poly,floor_cfg)
     ou, ov = ox*u[0] + oy*u[1], ox*v[0] + oy*v[1]
     shift, off = float(floor_cfg.get("shift") or 0), float(floor_cfg.get("off") or 0)
     pieces = []
@@ -1008,7 +1007,7 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
     y0 = Z["h2"] - nr*H if z.get("startY")=="ceil" else Z["h1"]
     x0 = Z["t2"] - nc*W if z.get("startX")=="right" else ((Z["t1"]+Z["t2"])/2 - nc*W/2 if z.get("startX")=="center" else Z["t1"])
     x0 += float(z.get("off") or 0); y0 += float(z.get("offY291") or 0)
-    pieces, micro_slivers, miter_details = [], [], []
+    pieces, micro_slivers, miter_details, sliver_pieces = [], [], [], []
     seq = 0; miter_mm = 0.0
     area = sum(rarea(q) for q in eff_region)
     if area > 0.01:
@@ -1030,6 +1029,7 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
                 for p in comps:
                     if min(p["w"], p["h"]) < min_dim:
                         micro_slivers.append((round(p["w"], 1), round(p["h"], 1), surf_label))
+                        sliver_pieces.append({**p, "whole":False, "has_miter":False, "sliver":True, "id":f"{prefix}-МИКРО{len(sliver_pieces)+1}"})
                         continue
                     seq += 1; pid = f"{prefix}-{seq:02d}"
                     b = p["b"]; ms = []
@@ -1064,7 +1064,7 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
         "Z": Z, "zw": zw, "zh": zh, "gap": gap, "x0": x0, "y0": y0,
         "startX": z.get("startX") or "left", "startY": z.get("startY") or "floor",
         "off": float(z.get("off") or 0), "area": area, "pieces": pieces,
-        "micro_slivers": micro_slivers, "miter_m": miter_mm/1000.0, "miter_details": miter_details,
+        "micro_slivers": micro_slivers, "sliver_pieces": sliver_pieces, "miter_m": miter_mm/1000.0, "miter_details": miter_details,
         "col": col_hex(z.get("col")), "gcol": z.get("gcol") or "lgrey",
         "name": z.get("name") or f"Плитка {wn:.0f}×{hn:.0f}",
         "brand": z.get("brand") or z.get("collection") or "Не указано",
@@ -1133,7 +1133,7 @@ def nest_universal(sw, sh, pieces, mat_prefix, kerf=3.0, min_u=60.0, res_pct=7.0
     waste_m2 = max(0.0, net_opt*sw*sh/1e6 - area_m2)
     return {"prefix": mat_prefix, "wholes": len(wholes), "cuts": len(cuts), "sheets": sheets, "ledger": ledger, "reused": reused, "net_opt": net_opt, "res_opt": res_opt, "purch_opt": net_opt+res_opt, "net_cons": net_cons, "purch_cons": net_cons+res_cons, "area_m2": area_m2, "util": util, "waste_m2": waste_m2}
 
-def render_plan_svg(rooms, overlay_fn=None, callouts=None, show_dims=False, show_furn=False, W=960, H=680):
+def render_plan_svg(rooms, overlay_fn=None, callouts=None, show_dims=False, show_furn=False, W=960, H=680, show_room_labels=True):
     all_pts = [p for r in rooms for p in r["points"]]
     x0, x1 = min(p[0] for p in all_pts), max(p[0] for p in all_pts)
     y0, y1 = min(p[1] for p in all_pts), max(p[1] for p in all_pts)
@@ -1188,10 +1188,11 @@ def render_plan_svg(rooms, overlay_fn=None, callouts=None, show_dims=False, show
                 if not point_in_poly((mx+nx*40, my+ny*40), pts): nx, ny = -nx, -ny
                 lx, ly = tx(mx+nx*180), ty(my+ny*180)
                 out.append(pill_text(lx, ly+3, f"{L:.0f}", fs=7.5, col="#1d4ed8", weight="700"))
-        cx, cy = visual_label_center(pts)
-        ar = poly_area(pts) / 1e6
-        out.append(pill_text(tx(cx), ty(cy)-2, f"{r_idx}. {r['name']}", fs=8.5, col="#0f172a", weight="700"))
-        out.append(pill_text(tx(cx), ty(cy)+10, f"{ar:.2f} м²", fs=7.8, col="#475569", weight="600"))
+        if show_room_labels:
+            cx, cy = visual_label_center(pts)
+            ar = poly_area(pts) / 1e6
+            out.append(pill_text(tx(cx), ty(cy)-2, f"{r_idx}. {r['name']}", fs=8.5, col="#0f172a", weight="700"))
+            out.append(pill_text(tx(cx), ty(cy)+10, f"{ar:.2f} м²", fs=7.8, col="#475569", weight="600"))
 
     if overlay_fn:
         out.append(overlay_fn(tx, ty, s))
@@ -1273,6 +1274,88 @@ def render_mini_plan_svg(r, merged, active_ks, W=280, H=250):
     out.append(pill_text(tx(rcx), ty(rcy)+10, f"{poly_area(pts)/1e6:.2f} м²", fs=7.5, col="#475569", weight="600"))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
+def add_face_projection(entries, pts, item, fid, lay, label, bath=False, h_offset=0, t_offset=0, width=None):
+    """Project the already calculated visible face without adding purchase pieces.
+    Wall axes run in polygon order; face coordinates follow the local face direction.
+    The configured bath front is the exposed long side opposite the contacted wall.
+    """
+    cs = box_corners(item)
+    face_edges = {"front":(3,2), "left":(0,3), "right":(2,1)}
+    if fid not in face_edges: return
+    aidx,bidx = face_edges[fid]
+    opposite = {"front":0,"left":1,"right":3}[fid]
+    for k,we in enumerate(entries):
+        contacts=box_contact(pts,item,k)
+        for c in contacts:
+            # A bath may be rotated with either long edge against the wall.
+            if bath and fid=="front":
+                if c["k"] not in (0,2): continue
+                aidx,bidx = (3,2) if c["k"]==0 else (1,0)
+            elif c["k"]!=opposite: continue
+            a,b=pts[k],pts[(k+1)%len(pts)]
+            L=math.dist(a,b)
+            if L<=0:continue
+            u=((b[0]-a[0])/L,(b[1]-a[1])/L)
+            dot=lambda q:(q[0]-a[0])*u[0]+(q[1]-a[1])*u[1]
+            t0,t1=dot(cs[aidx]),dot(cs[bidx])
+            sign=1 if t1>=t0 else -1
+            base=max(0,min(L,t0))+sign*t_offset
+            we.setdefault("face_projections",[]).append({"lay":lay,"base":base,"sign":sign,"h":h_offset,"label":label,"item_id":item["id"],"fid":fid})
+            return
+
+def surface_cut_label(p):
+    # For L-shaped pieces display notch widths/heights from the actual decomposed geometry.
+    base=f'{p["w"]:.0f}×{p["h"]:.0f}'
+    if not p.get("rectangular",True):
+        b=p["b"]
+        holes=sub_rects([b],p["parts"])
+        if holes:
+            base+="; вырез "+", ".join(f'{q["t2"]-q["t1"]:.0f}×{q["h2"]-q["h1"]:.0f}' for q in holes)
+    return base
+
+def draw_tile_surface(out,labels,lay,X,Y,s,owner,compact=True):
+    """Render physical pieces, including excluded slivers, and collect legible cut callouts."""
+    Z=lay["Z"]
+    all_pieces=lay["pieces"]+lay.get("sliver_pieces",[])
+    for p in all_pieces:
+        for q in p["parts"]:
+            x1,x2=sorted((X(q["t1"]),X(q["t2"])))
+            color="#fee2e2" if p.get("sliver") else lay["col"]
+            out.append(f'<rect x="{x1:.2f}" y="{Y(q["h2"]):.2f}" width="{x2-x1:.2f}" height="{(q["h2"]-q["h1"])*s:.2f}" fill="{color}" stroke="none"/>')
+        d_str="".join(f'M{X(a):.2f} {Y(b):.2f}L{X(c):.2f} {Y(d):.2f}' for a,b,c,d in p["edges"])
+        out.append(f'<path d="{d_str}" fill="none" stroke="{("#dc2626" if p.get("sliver") else "#475569")}" stroke-width=".65"/>')
+        if p["whole"]: continue
+        b=p["b"]; pw,ph=p["w"]*s,p["h"]*s
+        # Anchor in a real piece, not in the bounding-box void of a notched tile.
+        q=max(p["parts"],key=rarea)
+        px,py=X((q["t1"]+q["t2"])/2),Y((q["h1"]+q["h2"])/2)
+        text=surface_cut_label(p)
+        if p.get("sliver"):text="! "+text
+        labels.append({"x":px,"y":py,"text":text,"pw":pw,"ph":ph,"owner":owner,"color":"#b91c1c" if p.get("sliver") else "#374151","p":p})
+    return all_pieces
+
+def place_drawing_label(out,occupied,x,y,txt,fs,col,weight,bounds,preferred=(),leaders=True):
+    """Search nearby free label boxes including the margin; never silently suppress sizes."""
+    w=max(fs*1.8,len(txt)*fs*.60+6); h=fs+4
+    xlo,ylo,xhi,yhi=bounds
+    deltas=list(preferred)+[(dx,dy) for dy in (0,-11,11,-22,22,-33,33,-44,44,-58,58,-72,72,-90,90) for dx in (0,-18,18,-36,36,-55,55,-78,78,-105,105)]
+    def box(px,py):return (px-w/2,py-fs+.5,px+w/2,py-fs+.5+h)
+    def overlaps(a,b):return not(a[2]+1<b[0] or a[0]-1>b[2] or a[3]+1<b[1] or a[1]-1>b[3])
+    cand=[]
+    for dx,dy in deltas:
+        px=min(max(x+dx,xlo+w/2),xhi-w/2)
+        py=min(max(y+dy,ylo+fs),yhi-4)
+        b=box(px,py)
+        if not any(overlaps(b,c) for c in occupied):
+            cand.append((math.hypot(px-x,py-y),px,py,b))
+    if not cand:return False
+    _,px,py,b=min(cand)
+    occupied.append(b)
+    if leaders and (abs(px-x)>5 or abs(py-y)>fs):
+        out.append(f'<path d="M{x:.1f} {y:.1f} L{px:.1f} {py-fs/2:.1f}" fill="none" stroke="{col}" stroke-width=".55"/>')
+    out.append(pill_text(px,py,txt,fs=fs,col=col,weight=weight,op=.94))
+    return True
+
 def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, compact=False):
     ceil = float(r.get("ceiling") or 2700)
     drop_c = float(r.get("dropC") or ceil)
@@ -1288,6 +1371,9 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, comp
     occupied_labels=[]
     axis_labels=[]
     elec_overlay=[]
+    cut_labels=[]
+    corners=[]
+    face_overlay=[]
     if compact:
         run=0
         for w in wall_entries:
@@ -1295,6 +1381,10 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, comp
                 cx=ox+(run+(op["t1"]+op["t2"])/2)*s
                 cy=Y((op["h1"]+op["h2"])/2)
                 occupied_labels.append((cx-28,cy-5,cx+28,cy+7))
+            for ep in w.get("elec_pts",[]):
+                if ep["t"] is not None and ep["h"] is not None:
+                    ex,ey=ox+(run+ep["t"])*s,Y(ep["h"])
+                    occupied_labels.append((ex-3.5,ey-3.5,ex+3.5,ey+3.5))
             run+=w["len"]
 
     lx = ox - 18
@@ -1318,18 +1408,21 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, comp
         for lay in we.get("tile_lays") or []:
             Z = lay["Z"]
             out.append(f'<rect x="{X(Z["t1"]):.1f}" y="{Y(Z["h2"]):.1f}" width="{(Z["t2"]-Z["t1"])*s:.1f}" height="{(Z["h2"]-Z["h1"])*s:.1f}" fill="#cbd5e1" fill-opacity="0.4"/>')
-            for p in lay["pieces"]:
-                for q in p["parts"]:
-                    out.append(f'<rect x="{X(q["t1"]):.1f}" y="{Y(q["h2"]):.1f}" width="{(q["t2"]-q["t1"])*s:.1f}" height="{(q["h2"]-q["h1"])*s:.1f}" fill="{lay["col"]}" stroke="none"/>')
-                d_str = "".join(f'M{X(a):.1f} {Y(b):.1f}L{X(c):.1f} {Y(d):.1f}' for a, b, c, d in p["edges"])
-                out.append(f'<path d="{d_str}" fill="none" stroke="#334155" stroke-width="0.75"/>')
-                b = p["b"]; pw, ph = (b["t2"]-b["t1"])*s, (b["h2"]-b["h1"])*s
-                cx_p, cy_p = X((b["t1"]+b["t2"])/2), Y((b["h1"]+b["h2"])/2)
-                if compact and pw >= 34 and ph >= 15 and not p["whole"]:
-                    out.append(pill_text(cx_p,cy_p+2,f'{p["w"]:.0f}×{p["h"]:.0f}',fs=7.8,col="#374151",weight="500",op=.75))
-                elif not compact and pw >= 26 and ph >= 14:
-                    out.append(f'<text x="{cx_p:.1f}" y="{cy_p-1:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">{esc(p["id"])}</text>')
-                    out.append(f'<text x="{cx_p:.1f}" y="{cy_p+6.5:.1f}" text-anchor="middle" font-size="5.8" fill="#513b2b">{p["w"]:.0f}×{p["h"]:.0f}</text>')
+            if compact:
+                draw_tile_surface(out,cut_labels,lay,X,Y,s,we["start_ax"]+"–"+we["end_ax"])
+            else:
+                for p in lay["pieces"]:
+                    for q in p["parts"]:
+                        out.append(f'<rect x="{X(q["t1"]):.1f}" y="{Y(q["h2"]):.1f}" width="{(q["t2"]-q["t1"])*s:.1f}" height="{(q["h2"]-q["h1"])*s:.1f}" fill="{lay["col"]}" stroke="none"/>')
+                    d_str = "".join(f'M{X(a):.1f} {Y(b):.1f}L{X(c):.1f} {Y(d):.1f}' for a, b, c, d in p["edges"])
+                    out.append(f'<path d="{d_str}" fill="none" stroke="#334155" stroke-width="0.75"/>')
+                    b = p["b"]; pw, ph = (b["t2"]-b["t1"])*s, (b["h2"]-b["h1"])*s
+                    cx_p, cy_p = X((b["t1"]+b["t2"])/2), Y((b["h1"]+b["h2"])/2)
+                    if compact and pw >= 34 and ph >= 15 and not p["whole"]:
+                        out.append(pill_text(cx_p,cy_p+2,f'{p["w"]:.0f}×{p["h"]:.0f}',fs=7.8,col="#374151",weight="500",op=.75))
+                    elif not compact and pw >= 26 and ph >= 14:
+                        out.append(f'<text x="{cx_p:.1f}" y="{cy_p-1:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">{esc(p["id"])}</text>')
+                        out.append(f'<text x="{cx_p:.1f}" y="{cy_p+6.5:.1f}" text-anchor="middle" font-size="5.8" fill="#513b2b">{p["w"]:.0f}×{p["h"]:.0f}</text>')
             if compact and (Z["t2"]-Z["t1"])*s >= 24 and (Z["h2"]-Z["h1"])*s >= 18:
                 out.append(pill_text(X((Z["t1"]+Z["t2"])/2),Y(Z["h2"])+11,lay.get("mat_code") or "—",fs=8.5,col="#111827",weight="700"))
             sx_t = Z["t2"] if lay["startX"] == "right" else ((Z["t1"]+Z["t2"])/2 if lay["startX"] == "center" else Z["t1"])
@@ -1345,11 +1438,37 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, comp
             if ow >= 28:
                 out.append(f'<text x="{x1+ow/2:.1f}" y="{y1+oh/2+3:.1f}" text-anchor="middle" font-size="6.8" font-weight="700" fill="{col}">{op["t2"]-op["t1"]:.0f}×{op["h2"]-op["h1"]:.0f}</text>')
 
+        projected_ids={f["item_id"] for f in we.get("face_projections",[])} if compact else set()
         for sil in we.get("silhouettes") or []:
+            if sil.get("item_id") in projected_ids: continue
             x1, y1, sw, sh = X(sil["t1"]), Y(sil["h2"]), (sil["t2"]-sil["t1"])*s, (sil["h2"]-sil["h1"])*s
             out.append(f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{sw:.1f}" height="{sh:.1f}" fill="{sil.get("fill","#e2e8f0")}" fill-opacity="{0.22 if compact else 0.65}" stroke="{sil.get("stroke","#475569")}" stroke-width="1.0" stroke-dasharray="4 2"/>')
             if sw >= 28 and sh >= 14:
                 out.append(f'<text x="{x1+sw/2:.1f}" y="{y1+sh/2+2.5:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#1e293b">{esc(sil["label"][:16])}</text>')
+
+        if compact:
+            # Front surfaces sit in front of wall tiles. Paint the physical outline first,
+            # then niche back and shelf front on top where present.
+            for f in we.get("face_projections",[]):
+                l=f["lay"]; Z=l["Z"]
+                FX=lambda t: X(f["base"]+f["sign"]*t)
+                FY=lambda h: Y(f["h"]+h)
+                xx1,xx2=sorted((FX(Z["t1"]),FX(Z["t2"])))
+                yy1,yy2=FY(Z["h2"]),FY(Z["h1"])
+                # Remove wall tile labels occluded by this projected solid face.
+                if f["label"].startswith(("Короб ","Экран ванны")):
+                    cut_labels[:]=[c for c in cut_labels if not (xx1<c["x"]<xx2 and yy1<c["y"]<yy2)]
+                out.append(f'<rect x="{xx1:.2f}" y="{yy1:.2f}" width="{xx2-xx1:.2f}" height="{yy2-yy1:.2f}" fill="#f3f0e9" stroke="#334155" stroke-width="1.1"/>')
+                draw_tile_surface(out,cut_labels,l,FX,FY,s,f["label"])
+                if f["label"].startswith(("Короб ","Экран ванны")):
+                    out.append(f'<rect x="{xx1:.2f}" y="{yy1:.2f}" width="{xx2-xx1:.2f}" height="{yy2-yy1:.2f}" fill="none" stroke="#0f766e" stroke-width="1.4"/>')
+                    shorthand=("Экран" if f["label"].startswith("Экран") else ("Короб · фасад" if "Фасад" in f["label"] else "Короб · бок"))
+                    txt=f'{shorthand} {l.get("mat_code","")}'
+                    # Place label outside the tile centre if possible; reserve its space.
+                    px,py=(xx1+xx2)/2,yy1+10
+                    place_drawing_label(face_overlay,occupied_labels,px,py,txt,7,"#0f766e","700",(ox-24,Y(ceil),ox+tot_len*s+24,Y(0)+1),leaders=False)
+            corners.append(X(0))
+            if idx_w==len(wall_entries)-1:corners.append(X(L))
 
         # Electrical points using CANONICAL marks matching Plan, ЭО-Р and Schedules!
         for ep in we.get("elec_pts") or []:
@@ -1358,18 +1477,12 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, comp
             col = "#d9480f" if ep["type"] == "switch" else ("#c92a2a" if ep["type"] in ("cable", "panel") else ("#7048e8" if ep["type"] in WEAK_TYPES else "#1864ab"))
             elec_overlay.append(f'<rect x="{ex-3:.1f}" y="{ey-3:.1f}" width="6" height="6" fill="{col}" stroke="#fff" stroke-width="0.7"/>')
             if compact:
-                label=f'{ep["mark"]} / {ep["h"]:g}'
-                fw=max(34,len(label)*4.3+6); fh=11
-                opts=[(ex+dx,ey+dy) for dx,dy in ((0,-11),(0,15),(24,-11),(-24,-11),(24,15),(-24,15),(0,-25),(0,29),(38,-25),(-38,-25))]
-                def box_at(x,y):return (x-fw/2,y-8,x+fw/2,y+3)
-                def intersects(a,b):return not(a[2]<b[0]+1 or a[0]>b[2]-1 or a[3]<b[1]+1 or a[1]>b[3]-1)
-                def cost(xy):
-                    b=box_at(*xy)
-                    return (sum(intersects(b,q) for q in occupied_labels)*1000+
-                            80*int(b[0]<ox or b[2]>ox+tot_len*s or b[1]<Y(ceil) or b[3]>Y(0)+6)+math.dist(xy,(ex,ey)))
-                px,py=min(opts,key=cost); occupied_labels.append(box_at(px,py))
-                elec_overlay.append(f'<line x1="{ex}" y1="{ey}" x2="{px}" y2="{py-4}" stroke="{col}" stroke-width=".55"/>')
-                elec_overlay.append(pill_text(px,py,label,fs=7,col=col,weight="700",op=.94))
+                # Horizontal coordinate from the left/start corner on THIS wall.
+                label=f'{ep["mark"]} · {we["start_ax"]}+{ep["t"]:.0f} · H{ep["h"]:g}'
+                # The actual centre remains marked even when a leader moves the label.
+                if not place_drawing_label(elec_overlay,occupied_labels,ex,ey,label,7.3,col,"700",(ox-30,Y(ceil)-2,ox+tot_len*s+30,Y(0)+4),preferred=((0,-5),(0,20))):
+                    # Dense wall fallback uses a numbered mark plus the exact local schedule.
+                    elec_overlay.append(pill_text(ex,ey-6,label,fs=6.5,col=col,weight="700"))
             else:
                 elec_overlay.append(pill_text(ex,ey-5.5,ep["mark"],fs=5.8,col=col,weight="700",op=.88))
 
@@ -1402,6 +1515,18 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, comp
 
         cur_x_world += L
 
+    if compact:
+        for xx in corners:
+            out.append(f'<line x1="{xx:.2f}" y1="{Y(ceil):.2f}" x2="{xx:.2f}" y2="{Y(0):.2f}" stroke="#0f172a" stroke-width="2.6"/>')
+        out.extend(face_overlay)
+        for c in sorted(cut_labels,key=lambda q:(q["pw"]*q["ph"])):
+            txt=c["text"];fs=7.1
+            if len(txt)>19:
+                # Notch dimensions remain in the register; the visible cut gets an ID.
+                txt=c["p"]["id"]
+            if not place_drawing_label(out,occupied_labels,c["x"],c["y"]+2,txt,fs,c["color"],"500",(ox-24,Y(ceil)+1,ox+tot_len*s+20,Y(0)+3)):
+                # The register has exact position and size, including thin cut strips.
+                pass
     out.extend(elec_overlay)
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_box}" height="{H_box}" viewBox="0 0 {W_box} {H_box}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
@@ -1414,7 +1539,8 @@ def render_detail_node_svg(title, w_mm, h_mm, lay, scale_txt="М 1:10", W_box=30
     out.append(f'<text x="8" y="13" font-size="8.2" font-weight="700" fill="#0f172a">{esc(title)}{" · "+scale_txt if scale_txt else ""}</text>')
     out.append(f'<text x="8" y="23" font-size="6.8" fill="#475569">{w_mm:.0f}×{h_mm:.0f} мм · {esc(lay.get("mat_code",""))} · шов {lay["gap"]} мм</text>')
     out.append(f'<rect x="{X(0):.1f}" y="{Y(h_mm):.1f}" width="{w_mm*s:.1f}" height="{h_mm*s:.1f}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>')
-    for p in lay["pieces"]:
+    small_labels=[]; occupied=[]
+    for p in lay["pieces"]+lay.get("sliver_pieces",[]):
         for q in p["parts"]:
             out.append(f'<rect x="{X(q["t1"]):.1f}" y="{Y(q["h2"]):.1f}" width="{(q["t2"]-q["t1"])*s:.1f}" height="{(q["h2"]-q["h1"])*s:.1f}" fill="{lay["col"]}" stroke="none"/>')
         d_str = "".join(f'M{X(a):.1f} {Y(b):.1f}L{X(c):.1f} {Y(d):.1f}' for a, b, c, d in p["edges"])
@@ -1426,12 +1552,16 @@ def render_detail_node_svg(title, w_mm, h_mm, lay, scale_txt="М 1:10", W_box=30
                 if ms=="right": out.append(f'<line x1="{rx+pw-1.3:.1f}" y1="{ry:.1f}" x2="{rx+pw-1.3:.1f}" y2="{ry+ph:.1f}" stroke="#be185d" stroke-width="2.4"/>')
                 if ms=="top": out.append(f'<line x1="{rx:.1f}" y1="{ry+1.3:.1f}" x2="{rx+pw:.1f}" y2="{ry+1.3:.1f}" stroke="#be185d" stroke-width="2.4"/>')
                 if ms=="bottom": out.append(f'<line x1="{rx:.1f}" y1="{ry+ph-1.3:.1f}" x2="{rx+pw:.1f}" y2="{ry+ph-1.3:.1f}" stroke="#be185d" stroke-width="2.4"/>')
-        if compact and pw >= 27 and ph >= 11:
-            out.append(pill_text(rx+pw/2,ry+ph/2+2,f'{p["w"]:.0f}×{p["h"]:.0f}',fs=8,col="#1f2937",weight="500",op=.75))
+        if compact:
+            txt=("! " if p.get("sliver") else "")+f'{p["w"]:.0f}×{p["h"]:.0f}'
+            small_labels.append((rx+pw/2,ry+ph/2,txt,"#b91c1c" if p.get("sliver") else "#1f2937"))
         elif not compact and pw >= 26 and ph >= 14:
             mtag = " 45°" if p["has_miter"] else ""
             out.append(f'<text x="{rx+pw/2:.1f}" y="{ry+ph/2-1:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">{esc(p["id"])}</text>')
             out.append(f'<text x="{rx+pw/2:.1f}" y="{ry+ph/2+6.5:.1f}" text-anchor="middle" font-size="5.8" fill="#513b2b">{p["w"]:.0f}×{p["h"]:.0f}{mtag}</text>')
+    if compact:
+        for x,y,txt,col in small_labels:
+            place_drawing_label(out,occupied,x,y,txt,7.6,col,"500",(7,30,W_box-5,H_box-17))
     if lay.get("hatch_rect"):
         h=lay["hatch_rect"]
         out.append(f'<rect x="{X(h["t1"])}" y="{Y(h["h2"])}" width="{(h["t2"]-h["t1"])*s}" height="{(h["h2"]-h["h1"])*s}" fill="none" stroke="#b91c1c" stroke-dasharray="4 2" stroke-width="1.3"/>')
@@ -1571,6 +1701,86 @@ def compact_switch_keys(sw):
     return "; ".join(lines) or "Не назначено"
 
 
+def floor_origin(poly,fl):
+    if float(fl.get("ox") or 0) or float(fl.get("oy") or 0):
+        return float(fl.get("ox") or 0),float(fl.get("oy") or 0)
+    x0,x1=min(q[0] for q in poly),max(q[0] for q in poly)
+    y0,y1=min(q[1] for q in poly),max(q[1] for q in poly)
+    return {"lt":(x0,y0),"rt":(x1,y0),"lb":(x0,y1),"rb":(x1,y1),"c":((x0+x1)/2,(y0+y1)/2)}.get(fl.get("startC") or "lt",(x0,y0))
+
+def floor_pattern_svg(r,X,Y,s,fill,clip_id):
+    """Vector joints clipped to actual room geometry. Herringbone preview uses
+    the saved stock dimensions and a conventional ±45° interpretation of ang.
+    No piece-count or exact cutting claim is made for that pattern.
+    """
+    poly=r["points"];fl=r["floor"];org=floor_origin(poly,fl)
+    coords=lambda pp:" ".join(f"{X(a):.2f},{Y(b):.2f}" for a,b in pp)
+    P=coords(poly)
+    out=[f'<defs><clipPath id="{clip_id}"><polygon points="{P}"/></clipPath></defs>',
+         f'<polygon points="{P}" fill="{fill}"/>',f'<g clip-path="url(#{clip_id})">']
+    fw=max(10.,float(fl.get("w") or 600));fh=max(10.,float(fl.get("h") or 600));gap=max(0.,float(fl.get("gap") or 0))
+    a=math.radians(float(fl.get("ang") or 0))
+    herring=str(fl.get("pattern") or "").lower()=="herringbone"
+    if herring:a+=math.pi/4
+    u=(math.cos(a),math.sin(a));v=(-u[1],u[0])
+    world=lambda q:(org[0]+q[0]*u[0]+q[1]*v[0],org[1]+q[0]*u[1]+q[1]*v[1])
+    local=lambda q:((q[0]-org[0])*u[0]+(q[1]-org[1])*u[1],(q[0]-org[0])*v[0]+(q[1]-org[1])*v[1])
+    uv=list(map(local,poly));xmin,xmax=min(q[0] for q in uv),max(q[0] for q in uv);ymin,ymax=min(q[1] for q in uv),max(q[1] for q in uv)
+    def board(x,y,w,h,alt=False):
+        if x+w<xmin or x>xmax or y+h<ymin or y>ymax:return
+        pp=[world(q) for q in [(x,y),(x+w,y),(x+w,y+h),(x,y+h)]]
+        out.append(f'<polygon points="{coords(pp)}" fill="{fill}" fill-opacity="1" stroke="#64748b" stroke-opacity="{.49 if herring else .80}" stroke-width="{.55 if herring else .75}"/>')
+    if herring:
+        L=max(fw,fh)+gap;B=min(fw,fh)+gap
+        # A true herringbone repeat: translations (B,B), (L,-L) and a
+        # perpendicular pair. This works exactly for integral L/B modules.
+        for m in range(math.floor((xmin-ymax)/(2*L))-2, math.ceil((xmax-ymin)/(2*L))+3):
+            for k in range(math.floor((xmin+ymin)/(2*B))-2,math.ceil((xmax+ymax)/(2*B))+3):
+                x=k*B+m*L;y=k*B-m*L
+                board(x,y,L-gap,B-gap)
+                board(x+L,y+B-L,B-gap,L-gap,True)
+    elif not fl.get("roll"):
+        pu,pv=fw+gap,fh+gap
+        shift=float(fl.get("shift") or 0);off=float(fl.get("off") or 0)
+        for j in range(math.floor(ymin/pv)-1,math.ceil(ymax/pv)+2):
+            st=-mod_pos(shift*fw*j+off,pu)
+            for i in range(math.floor((xmin-st)/pu)-1,math.ceil((xmax-st)/pu)+2):
+                board(st+i*pu,j*pv,fw,fh)
+    out.append('</g>')
+    out.append(f'<polygon points="{P}" fill="none" stroke="#334155" stroke-width="1.6"/>')
+    return "".join(out),org,u,v
+
+def floor_start_svg(X,Y,org,u,v,label):
+    x,y=X(org[0]),Y(org[1])
+    out=[f'<circle cx="{x:.2f}" cy="{y:.2f}" r="3.1" fill="#b91c1c" stroke="white" stroke-width=".8"/>']
+    for d in (u,v):
+        x1,y1=x+21*d[0],y+21*d[1]
+        xa,ya=x1-5*d[0]-2.5*d[1],y1-5*d[1]+2.5*d[0]
+        xb,yb=x1-5*d[0]+2.5*d[1],y1-5*d[1]-2.5*d[0]
+        out.append(f'<path d="M{x:.1f} {y:.1f} L{x1:.1f} {y1:.1f} M{xa:.1f} {ya:.1f} L{x1:.1f} {y1:.1f} L{xb:.1f} {yb:.1f}" fill="none" stroke="#b91c1c" stroke-width="1.25"/>')
+    out.append(pill_text(x+13,y-8,label,fs=8,col="#b91c1c",weight="700"))
+    return "".join(out)
+
+def cut_register(walls):
+    """Only cuts not adequately described by a rectangular label: thin strips,
+    slivers and notches. Text identifies actual wall, size and local coordinates."""
+    rows=[];seen=set()
+    for w in walls:
+        axis=w["start_ax"]+"–"+w["end_ax"]
+        lays=[(lay,0,1,0,axis) for lay in w.get("tile_lays",[])]
+        lays += [(f["lay"],f["base"],f["sign"],f["h"],f["label"]) for f in w.get("face_projections",[])]
+        for lay,base,sign,h,owner in lays:
+            for p in lay["pieces"]+lay.get("sliver_pieces",[]):
+                if p["whole"] or (min(p["w"],p["h"])>=300 and p.get("rectangular",True)):continue
+                key=(id(lay),p["id"])
+                if key in seen:continue
+                seen.add(key)
+                b=p["b"]
+                t=min(base+sign*b["t1"],base+sign*b["t2"])
+                mark="! " if p.get("sliver") else ""
+                rows.append(f'<tr><td>{esc(axis+" · "+owner if owner!=axis else axis)}</td><td>{esc(p["id"])}</td><td>{mark}{esc(surface_cut_label(p))}</td><td>{t:.0f}</td><td>{h+b["h1"]:.0f}</td></tr>')
+    return rows
+
 def render_tile_floor_svg(r, lay, W=350, H=290):
     """Draw actual tile grid from the same world origins used by takeoff, clipped to room."""
     pts=r["points"]; fl=r["floor"]
@@ -1585,7 +1795,7 @@ def render_tile_floor_svg(r, lay, W=350, H=290):
          f'<polygon points="{poly}" fill="#f3f1ed" stroke="none"/>']
     a=math.radians(float(fl.get("ang") or 0)); u=(math.cos(a),math.sin(a)); v=(-math.sin(a),math.cos(a))
     fw,fh=lay["zw"],lay["zh"]; gap=lay["gap"]; pu,pv=fw+gap,fh+gap
-    ox=float(fl.get("ox") or pts[0][0]); oy=float(fl.get("oy") or pts[0][1])
+    ox,oy=floor_origin(pts,fl)
     dot=lambda p,q:p[0]*q[0]+p[1]*q[1]
     ou,ov=dot((ox,oy),u),dot((ox,oy),v)
     us=[dot(p,u) for p in pts]; vs=[dot(p,v) for p in pts]
@@ -1600,11 +1810,8 @@ def render_tile_floor_svg(r, lay, W=350, H=290):
                 uu=start+i*pu
                 world=[(a*u[0]+b*v[0],a*u[1]+b*v[1]) for a,b in [(uu,vv),(uu+fw,vv),(uu+fw,vv+fh),(uu,vv+fh)]]
                 out.append(f'<polygon points="{coords(world)}" fill="{lay["col"]}" stroke="#64748b" stroke-width=".65"/>')
-        # exact grid-origin indicator only if actual saved origin sits in room.
-        if point_in_poly((ox,oy),pts):
-            qx,qy=X(ox),Y(oy)
-            out.append(f'<circle cx="{qx}" cy="{qy}" r="3" fill="#b91c1c"/><path d="M {qx} {qy} l {u[0]*23} {u[1]*23} m {-u[0]*23} {-u[1]*23} l {v[0]*23} {v[1]*23}" stroke="#b91c1c" stroke-width="2" fill="none"/>')
     out.append('</g>')
+    out.append(floor_start_svg(X,Y,(ox,oy),u,v,"Старт"))
     out.append(f'<polygon points="{poly}" fill="none" stroke="#1f2937" stroke-width="2"/>')
     for it in r.get("items",[]):
         if it.get("type") in FURN_TYPES and it.get("x") is not None:
@@ -1716,21 +1923,29 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
         keys=list(dict.fromkeys(r["floor"].get("name") or r["floor"].get("kind") or "Не задано" for r in floors))
         colors={k:palette[i%len(palette)] for i,k in enumerate(keys)}
         def floor_ov(tx,ty,s):
-            out=[]
-            for r in floors:
+            out=[];starts=[]
+            for ri,r in enumerate(floors,1):
                 k=r["floor"].get("name") or r["floor"].get("kind") or "Не задано"
-                p=" ".join(f"{tx(a):.2f},{ty(b):.2f}" for a,b in r["points"])
+                svg,org,u,v=floor_pattern_svg(r,tx,ty,s,colors[k],f"floorov{ri}")
+                out.append(svg)
                 cx,cy=visual_label_center(r["points"])
-                out.append(f'<polygon points="{p}" fill="{colors[k]}" stroke="#475569" stroke-width="1.6"/>')
                 out.append(pill_text(tx(cx),ty(cy),f'{keys.index(k)+1} · {poly_area(r["points"])/1e6:.2f} м²',fs=10))
-            return "".join(out)
+                starts.append(floor_start_svg(tx,ty,org,u,v,f"С{ri}"))
+            return "".join(out+starts)
         rows=[]
         for i,k in enumerate(keys,1):
             rs=[r for r in floors if (r["floor"].get("name") or r["floor"].get("kind") or "Не задано")==k]
             rows.append(f'<tr><td style="background:{colors[k]}">{i}</td><td>{esc(k)}</td><td>{sum(poly_area(r["points"]) for r in rs)/1e6:.2f}</td></tr>')
-        add_pg("АР-П","План напольных покрытий","Площади по материалам","a3l",
-               f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms,overlay_fn=floor_ov)}</div><div class="planside"><table><thead><tr><th>№</th><th>Материал</th><th>м²</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></div>',
-               "Площади по геометрии помещений без запаса; детальная раскладка плитки — на листах помещения.")
+        origins=[]
+        for i,r in enumerate(floors,1):
+            fl=r["floor"];org=floor_origin(r["points"],fl)
+            x0=min(q[0] for q in r["points"]);y0=min(q[1] for q in r["points"])
+            pat="ёлочка (±45°)" if str(fl.get("pattern") or "").lower()=="herringbone" else "прямая / смещение"
+            origins.append(f'<tr><td><b>С{i}</b></td><td>{esc(r["name"])}<br>{esc(pat)} · {float(fl.get("w") or 600):g}×{float(fl.get("h") or 600):g}<br>ΔX {org[0]-x0:.0f}; ΔY {org[1]-y0:.0f}</td></tr>')
+        leg='<h3>Точки начала раскладки</h3><table class="mini"><tbody>'+"".join(origins)+'</tbody></table><p>ΔX вправо, ΔY вниз от верхнего левого угла габарита каждого помещения. Красные стрелки — оси рисунка.</p><p>Ёлочка: визуальная схема по заданным формату, углу и старту, не карта раскроя.</p>'
+        add_pg("АР-П","План напольных покрытий","Рисунок, направление и точки начала укладки","a3l",
+               f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms,overlay_fn=floor_ov,show_room_labels=False)}</div><div class="planside"><table><thead><tr><th>№</th><th>Материал</th><th>м²</th></tr></thead><tbody>{"".join(rows)}</tbody></table>{leg}</div></div>',
+               "Площади без запаса. Схема ёлочки по настройкам проекта; направление утверждается до укладки. Детальная раскладка керамогранита — на листах помещения.")
     for ri,r in enumerate(rooms,1):
         if r["id"] not in room_wall_data:continue
         merged,walls=room_wall_data[r["id"]]; nodes=room_box_nodes.get(r["id"],[]); floor=room_floor_lays.get(r["id"])
@@ -1771,7 +1986,13 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 else:
                     bottom=f'<div class="tilecont">{render_mini_plan_svg(r,merged,active,320,250)}{mat_table}</div>'
                 add_pg(f"ПЛ-{ri}.{i+1}",f"Раскладка плитки · {r['name']}","Развёртка, привязки и узлы","a3l",
-                       f'<div class="compactstrip">{drawing}</div>{bottom}',"Оси совпадают с планом помещения. Красная отметка — начало укладки по настройке. * Площадь зон до исключения микроподрезок. ** Закупка по всему проекту с запасом, см. ПЛ-З.")
+                       f'<div class="compactstrip">{drawing}</div>{bottom}',"Марка · ось+смещение · H высота центра, мм. Жирная линия — угол стены. Зелёный контур — облицованная грань. ! — микроподрезка, согласовать. * Площадь зон. ** Закупка по проекту, см. ПЛ-З.")
+            cuts=cut_register(walls)
+            def cut_table(group):
+                split=(len(group)+1)//2
+                def tab(seq):
+                    return '<table class="mini"><thead><tr><th>Стена / грань</th><th>Деталь</th><th>Размер, мм</th><th>t</th><th>h</th></tr></thead><tbody>'+"".join(seq)+'</tbody></table>'
+                return '<h3>Узкие подрезки и вырезы</h3><div class="grid2">'+tab(group[:split])+tab(group[split:])+'</div><p>t — от начальной оси стены до левой границы; h — от чистого пола до нижней границы. ! — менее 10 мм, исключено из закупки. Размер выреза не равен размеру заготовки.</p>'
             # Identical surfaces share one drawing with an explicit name list and count.
             def signature(n):
                 lay=n[3]
@@ -1792,10 +2013,17 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 else:
                     grouped.append((*n,"",1))
             rest=grouped
+            # Reuse the vacant bottom of up to two rows of node drawings (A3).
+            embed_cuts=bool(cuts and 0<len(rest)<=8 and len(cuts)<=34)
             for j in range(0,len(rest),12):
                 ch=rest[j:j+12]
                 cards="".join(f'<div class="nodecompact">{render_detail_node_svg(n[0],n[1],n[2],n[3],"",300,205,compact=True)}'+(f'<p class="nodecount"><b>{n[6]} одинаковых граней:</b> {esc(n[5])}</p>' if n[6]>1 else "")+'</div>' for n in ch)
-                add_pg(f"ПЛ-{ri}.У{j//12+1}",f"Примыкания, ниши и полки · {r['name']}","Детали облицовки","a3l",f'<div class="nodegrid">{cards}</div>',"Красно-малиновая линия — запил 45°. Размеры чистовой облицовки в мм.")
+                register=cut_table(cuts) if embed_cuts and j==0 else ""
+                title="Узлы, ниши и подрезки" if register else "Примыкания, ниши и полки"
+                add_pg(f"ПЛ-{ri}.У{j//12+1}",f"{title} · {r['name']}","Детали облицовки","a3l",f'<div class="nodegrid">{cards}</div>{register}',"Красно-малиновая линия — запил 45°. Размеры чистовой облицовки в мм.")
+            if cuts and not embed_cuts:
+                for j in range(0,len(cuts),46):
+                    add_pg(f"ПЛ-{ri}.П{j//46+1}",f"Узкие подрезки плитки · {r['name']}","Размеры и места установки","a3l",cut_table(cuts[j:j+46]),"Размеры чистовой облицовки — в мм.")
         else:
             for i in range(0,len(strips),2):
                 run=strips[i:i+2]
@@ -1806,7 +2034,7 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 draw="".join(f'<div class="compactstrip">{render_diafilm_strip_svg(r,merged,strip,960,430 if len(run)==1 else 300,compact=True)}</div>' for strip in run)
                 add_pg(f"АР-Р{ri}.{i//2+1}",f"Развёртки стен · {r['name']}","Привязки оборудования и отделка","a3l",
                        f'<div class="diaflay"><div class="diafleft">{mini}{info}</div><div class="diafright">{draw}</div></div>',
-                       "У точки указаны марка / высота центра от чистого пола в мм. Горизонтальные привязки и состав рамок — в ведомости электроточек.")
+                       "Марка · ось+смещение · H высота центра от чистого пола, мм. Смещение измеряется от левого угла стены по развёртке. Состав рамок — в ведомости электроточек.")
 
 
 def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=False, strict_mounting_gate=False, compact=True):
@@ -1856,13 +2084,13 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                     pr = furn_projection_on_wall(pts, it, k)
                     if pr:
                         mnt = float(it.get("mount") or 0); fh = float(it.get("h") or 800)
-                        sils.append({"t1": pr[0], "t2": pr[1], "h1": mnt, "h2": min(ceil, mnt+fh), "label": NAME_RU.get(it["type"], it["type"]), "stroke": "#0284c7" if it["type"] in PLUMB_TYPES else "#64748b"})
+                        sils.append({"t1": pr[0], "t2": pr[1], "h1": mnt, "h2": min(ceil, mnt+fh), "label": NAME_RU.get(it["type"], it["type"]), "item_id":it["id"], "stroke": "#0284c7" if it["type"] in PLUMB_TYPES else "#64748b"})
             for bx in boxes:
                 mnt = max(0.0, float(bx.get("mount") or 0)); top = min(ceil, mnt + float(bx.get("h") or ceil))
                 for c in box_contact(pts, bx, k):
                     if c["hi"] > c["lo"] and top > mnt:
                         cuts.append(rect(c["lo"], mnt, c["hi"], top))
-                        sils.append({"t1": c["lo"], "t2": c["hi"], "h1": mnt, "h2": top, "label": "Короб ГКЛ", "stroke": "#d97706", "fill": "#fef3c7"})
+                        sils.append({"t1": c["lo"], "t2": c["hi"], "h1": mnt, "h2": top, "label": "Короб ГКЛ", "item_id":bx["id"], "stroke": "#d97706", "fill": "#fef3c7"})
 
             tile_lays = []
             w_zones = z_by_k.get(k) or []
@@ -1935,6 +2163,14 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 all_micro_slivers.extend(lay["micro_slivers"])
                 all_miter_details.extend(lay["miter_details"])
                 bx_nodes.append((fnm, fw, fh, lay, fscl))
+                mount=float(bx.get("mount") or 0)
+                if fid in ("front","left","right"):
+                    add_face_projection(wall_entries,pts,bx,fid,lay,fnm,h_offset=mount)
+                elif fid=="nback":
+                    add_face_projection(wall_entries,pts,bx,"front",lay,fnm,h_offset=mount+nb,t_offset=nx)
+                elif re.fullmatch(r"s\d+f",fid):
+                    sh=sh_list[int(fid[1:-1])-1]
+                    add_face_projection(wall_entries,pts,bx,"front",lay,fnm,h_offset=mount+nb+float(sh["y"]),t_offset=nx)
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
@@ -2034,6 +2270,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 all_micro_slivers.extend(lay["micro_slivers"])
                 all_miter_details.extend(lay["miter_details"])
                 bx_nodes.append((fnm, fw, fh, lay, fscl))
+                if fid in ("front","left","right"):
+                    add_face_projection(wall_entries,pts,b_it,fid,lay,fnm,bath=True,h_offset=float(b_it.get("mount") or 0))
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
@@ -2312,7 +2550,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
         add_pg(
             f"ЭО-05.{switch_plan_no}", f"Расположение выключателей · {r['name']}",
             f"Выключателей: {len(room_switches)} · фактические места установки и назначение клавиш", "a3l",
-            f'<div class="planlay"><div class="planmain">{render_plan_svg([r], callouts=switch_callouts)}</div><div class="planside"><div class="sideblock"><h3>Как читать план</h3><p>Красные маркеры показывают места установки выключателей. Марка у маркера совпадает с таблицей. Для каждой клавиши перечислены группа света и управляемые светильники.</p></div></div></div><table><thead><tr><th>Марка</th><th>Стена / горизонтальная привязка</th><th>h, мм</th><th>Рамка</th><th>Посты, клавиши и управляемые светильники</th></tr></thead><tbody>{switch_rows}</tbody></table>',
+            f'<div class="planlay"><div class="planmain">{render_plan_svg([r], callouts=switch_callouts, W=960, H=350)}</div><div class="planside"><div class="sideblock"><h3>Как читать план</h3><p>Красные маркеры показывают места установки выключателей. Марка у маркера совпадает с таблицей. Для каждой клавиши перечислены группа света и управляемые светильники.</p></div></div></div><table><thead><tr><th>Марка</th><th>Стена / горизонтальная привязка</th><th>h, мм</th><th>Рамка</th><th>Посты, клавиши и управляемые светильники</th></tr></thead><tbody>{switch_rows}</tbody></table>',
             "Маркер на плане соответствует марке в таблице. Высоты h указаны от чистого пола до центра механизма. Если назначение клавиши отсутствует, это явно отмечено и схема не считается завершённой.", "М 1:50"
         )
         switch_plan_no += 1
