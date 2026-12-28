@@ -1913,6 +1913,41 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             f'<div class="svgbox">{render_elec_schematic_svg(el)}</div>{anom_html}',
             "Обычная (1 точка), проходная (2 точки) и перекрёстная (3+ точек) схемы определяются автоматически. Неназначенные выключатели явно маркируются как незавершённая часть проекта.", "")
 
+    # Spatial switch-location plans: one room per sheet, with explicit key -> group -> luminaire mapping.
+    switch_plan_no = 1
+    for r in rooms:
+        room_switches = [sw for sw in el["switches"] if sw["room"] == r["name"]]
+        if not room_switches:
+            continue
+        def switch_group_text(sw):
+            parts = []
+            for c in sw.get("cgs", []):
+                grp = next((g for g in el["groups"] if g["id"] == c["gid"]), None)
+                targets = ", ".join(f'{l["name"]} ×{l["cnt"]} ({l["room"]})' for l in (grp or {}).get("lights", [])) or "светильники не размещены"
+                parts.append(f'Пост {c["post"]}, клавиша {c["key"]} → {c["gid"]}{" (проходной)" if c["pass"] else ""}: {targets}')
+            if not parts:
+                parts.append("НЕ НАЗНАЧЕНО: клавиши не связаны с группами света")
+            if sw.get("raw_posts"):
+                socket_posts = [p for p in sw["raw_posts"] if p.get("t") == "so"]
+                if socket_posts:
+                    parts.append(f'Розеточных постов в общей рамке: {len(socket_posts)}')
+            return "; ".join(parts)
+        switch_callouts = [
+            {"pos": sw["pos"], "title": sw["mark"], "sub": f'h={sw["h"]} мм · ' + ", ".join(c["gid"] for c in sw.get("cgs", [])) if sw.get("cgs") else f'h={sw["h"]} мм · НЕ НАЗНАЧЕНО', "col": "#d9480f"}
+            for sw in room_switches if sw.get("pos")
+        ]
+        switch_rows = "".join(
+            f'<tr><td><b>{esc(sw["mark"])}</b></td><td>{esc(sw.get("axis_pair") or "—")}<br><small>{esc(sw.get("anchor", {}).get("full") or "Нет горизонтальной привязки")}</small></td><td>{sw.get("h") if sw.get("h") is not None else "—"}</td><td>{esc(sw.get("frame_spec") or "1п")}</td><td>{esc(switch_group_text(sw))}</td></tr>'
+            for sw in room_switches
+        )
+        add_pg(
+            f"ЭО-05.{switch_plan_no}", f"Расположение выключателей · {r['name']}",
+            f"Выключателей: {len(room_switches)} · фактические места установки и назначение клавиш", "a3l",
+            f'<div class="planlay"><div class="planmain">{render_plan_svg([r], callouts=switch_callouts)}</div><div class="planside"><div class="sideblock"><h3>Как читать план</h3><p>Красные маркеры показывают места установки выключателей. Марка у маркера совпадает с таблицей. Для каждой клавиши перечислены группа света и управляемые светильники.</p></div></div></div><table><thead><tr><th>Марка</th><th>Стена / горизонтальная привязка</th><th>h, мм</th><th>Рамка</th><th>Посты, клавиши и управляемые светильники</th></tr></thead><tbody>{switch_rows}</tbody></table>',
+            "Маркер на плане соответствует марке в таблице. Высоты h указаны от чистого пола до центра механизма. Если назначение клавиши отсутствует, это явно отмечено и схема не считается завершённой.", "М 1:50"
+        )
+        switch_plan_no += 1
+
     # Dedicated Installer-Ready Electrical Wall Mounting Elevations (ЭО-Р) for EVERY room with electrical points!
     all_elec_walls = []
     for r in rooms:
