@@ -2627,7 +2627,7 @@ function furnSlide(r,it,wi,dt){
   const others=(me.built?[]:r.items.filter(x=>{        // встраиваемое садится в модуль, а не рядом
       const c=byType[x.type];
       if(x===it||!c||!c.furn||c.built||c.deco||furnWall(r,x)!==wi) return false;
-      if((it.type==="washpen"&&x.type==="washcol"&&inPoly([+x.x||0,+x.y||0],furnBox(it).c))||(x.type==="washpen"&&it.type==="washcol"&&inPoly([+it.x||0,+it.y||0],furnBox(x).c))) return false;   // колонна в нише пенала не мешает ему
+      if(washColumnFitsPen242(it,x)) return false;
       const b=+x.mount||0, hh=b+Math.max(20,+x.h||600);
       return Math.min(h0,hh)-Math.max(b0,b) > 20;      // мешают только те, что на одной высоте
     }))
@@ -2649,17 +2649,6 @@ function furnSlide(r,it,wi,dt){
     });
     if(best) t1=best.v;
   }
-  // модуль не проходит сквозь соседа: упирается с той стороны, с которой шёл
-  others.forEach(o=>{
-    if(from+W<=o.t1+1 && t1+W>o.t1) t1=Math.min(t1, o.t1-W);
-    else if(from>=o.t2-1 && t1<o.t2) t1=Math.max(t1, o.t2);
-    else if(t1<o.t2-1 && t1+W>o.t1+1) t1=from;
-  });
-  t1=clamp(t1,0,Math.max(0,L-W));
-  others.forEach(o=>{                                // магнит на стык
-    if(Math.abs(t1-o.t2)<60) t1=o.t2;
-    else if(Math.abs(t1+W-o.t1)<60) t1=o.t1-W;
-  });
   t1=clamp(Math.round(t1),0,Math.max(0,L-W));
   const shift=t1-sp.t1;
   it.x=Math.round((+it.x||0)+d[0]*shift); it.y=Math.round((+it.y||0)+d[1]*shift);
@@ -5299,12 +5288,10 @@ function projectIssues(p){
             const sp=furnSpan(r,f,it.wall); if(!sp) return; const b=+f.mount||0, tp=b+(+f.h||0);
             if(ip.t>sp.t1+20&&ip.t<sp.t2-20&&(+it.h||0)>b&&(+it.h||0)<tp-30) add("warn",`${c.n} ${markOf(it,c)} («${r.name}») закрыт мебелью «${fc.n}»`,goItem(r,i)); }); } }
     });
-    const F=(r.items||[]).map((it,i)=>({it,i,c:byType[it.type]})).filter(x=>x.c&&x.c.furn&&!x.c.built&&!x.c.over&&!x.c.deco&&x.it.x!=null&&!/^(chair|plant|robot|ldrain|box|bstool|pouf|floorlamp|tablelamp|hamper|humid|pict|wshelf|keyh)$/.test(x.it.type));
+    const F=(r.items||[]).map((it,i)=>({it,i,c:byType[it.type]})).filter(x=>furnitureSolid242(x.it));
     for(let a=0;a<F.length;a++) for(let b=a+1;b<F.length;b++){ const A=F[a], B=F[b];
-      const a0=+A.it.mount||0, a1=a0+(+A.it.h||0), b0=+B.it.mount||0, b1=b0+(+B.it.h||0); if(a1<=b0+5||b1<=a0+5) continue;
-      const sh=it=>furnBox(Object.assign({},it,{w:Math.max(20,(+it.w||600)-30),d:Math.max(20,(+it.d||600)-30)})).c;
-      const inside=(X,Y)=>X.it.type==="washpen"&&Y.it.type==="washcol"&&inPoly([+Y.it.x||0,+Y.it.y||0],furnBox(X.it).c);   // колонна в нише пенала — так и задумано
-      if(!inside(A,B)&&!inside(B,A)&&rectsOverlap(sh(A.it),sh(B.it))) add("warn",`«${A.c.n}» и «${B.c.n}» («${r.name}») наложены друг на друга`,goItem(r,A.i)); }
+      if(furniturePairArea242(A.it,B.it,r,r)>1)
+        add("err","«"+A.c.n+"» и «"+B.c.n+"» ("+r.name+"): физическое пересечение",goItem(r,A.i)); }
     { const W=wallRoom(r), Z=(r.tiles||[]).map(z=>({z,k:W.__side[clamp(+z.wall||0,0,n-1)],F:tileCfg(z)}));
       for(let a=0;a<Z.length;a++) for(let b=a+1;b<Z.length;b++){ if(Z[a].k!==Z[b].k) continue; const A=Z[a].F, B=Z[b].F;
         if(Math.min(A.t2,B.t2)-Math.max(A.t1,B.t1)>50&&Math.min(A.h2,B.h2)-Math.max(A.h1,B.h1)>50) add("warn",`«${r.name}», стена ${W.wlab[Z[a].k]}: две зоны плитки накладываются`,()=>{ S.roomId=r.id; renderRooms(); S.sel={kind:"tile",id:Z[b].z.id}; S.wall=+Z[b].z.wall||0; setVMode("wall"); fitView(); render(); openSheet("tile"); }); } }
@@ -10287,7 +10274,7 @@ function dragTo(sp){
         it.x=px; it.y=py; if(!drag.wallHint){ drag.wallHint=1; hint("Мебель не проходит сквозь стену. В другое помещение — «Перенести в помещение» в карточке",3200); } }
       if(c.furn&&!c.deco){ furnStick(r,it);
         const wi=furnWall(r,it);
-        if(wi!=null){ const res=furnSlide(r,it,wi,0);   // не даём модулям наезжать друг на друга
+        if(wi!=null){ const res=furnSlide(r,it,wi,0);
           if(res) S.furnHint=`от угла ${mm(res.t1)} · зазор ${mm(res.gl)} / ${mm(res.gr)}`; }
       }
       if(drag.wc&&drag.wc.length){ const dx=it.x-px, dy=it.y-py; if(dx||dy) drag.wc.forEach(o=>{ o.x=Math.round(o.x+dx); o.y=Math.round(o.y+dy); }); }
@@ -10970,10 +10957,8 @@ function bathScreenPose286(r,it,side=null,auto=false){
 function acceptFurniture257(r,it,c){
   if(!furnitureBound246(it)) return true;
   const p=S.project.netReady?S.project:{...S.project,rooms:[r]};
-  const hits=furnitureConflicts242(p,it,it.id,null,r);
-  if(!hits.length) return true;
-  const reason=hits.some(x=>x.key==='wall')?'со стеной':'с другим предметом';
-  hint(`«${c.n}» не установлен: пересечение ${reason}. Выберите другое место.`,5000);
+  if(!furnitureConflicts242(p,it,it.id,null,r,true).length) return true;
+  hint("«"+c.n+"» не установлен: пересечение со стеной. Выберите другое место.",5000);
   return false;
 }
 
@@ -12708,8 +12693,7 @@ function divanApply280(r,it,m,k){
 function divanOverlap281(p,r,it){
   if(!p||!r||!furnitureBound246(it))return [];
   const result=[];
-  for(const hit of furnitureConflicts242(p,it,it.id,null,r)){
-    if(hit.key==="wall")continue;
+  for(const hit of furnitureConflicts242(p,it,it.id,null,r,false,true)){
     const owner=p.rooms.find(room=>room.items?.some(o=>o.id===hit.key));
     const o=owner?.items.find(o=>o.id===hit.key);
     if(!o)continue;
@@ -12857,14 +12841,14 @@ function itemUI(r){
       ${PL.mw?`<div class="row"><label class="field"><span>Низ ниши СВЧ, мм</span><input class="num" id="f_mwh" inputmode="decimal" value="${Math.round(PL.mw.a)}"></label>
         <label class="field"><span>Высота ниши СВЧ, мм</span><input class="num" id="f_mwt" inputmode="decimal" value="${Math.round(PL.mw.b-PL.mw.a)}"></label></div>`:""}
       <p class="note" style="margin:-4px 0 8px">На развёртке стены духовку и СВЧ можно тянуть пальцем вверх-вниз. Ниже приборов — ящики, выше и между ними — дверцы.</p>`; }
-    if(it.type==="washpen"){ const L=wpenL(it), col=washPenFind(r,it), fit=col?((+col.w||0)<=L.ni+0.5&&(+col.d||0)<=(+it.d||0)-L.T):null;
+    if(it.type==="washpen"){ const L=wpenL(it), col=washPenFind(r,it), fit=col?washColumnFitsPen242(it,col):null;
       f+=`<span class="lbl" style="display:block;margin:6px 0 6px">Ниша под колонну СМ+СУШ</span>
       <div class="row">${xpNum("colW",L.colW,"Ширина колонны, мм",400,900)}${xpNum("colH",L.colH,"Высота колонны, мм",1000,2300)}</div>
       <div class="row">${xpSel("side",L.side,"Боковая секция с полками",[["","нет"],["l","слева"],["r","справа"]])}${L.side?xpNum("sideW",L.sw,"Ширина секции, мм",200,900):""}</div>
       ${L.side?`<div class="row">${xpNum("shN",L.shelves,"Полок в секции",0,8)}</div>`:""}
       ${xpChk("ant",L.ant,"Антресоль над нишей (дверцы)")}
       <div class="btnrow" style="margin:0 0 8px"><button class="btn pri" data-act="wpcol">${col?"Выровнять колонну в нише":"Поставить колонну внутрь"}</button></div>
-      <p class="note" style="margin:-4px 0 8px;${fit===false&&S.normHints!==false?"color:var(--danger,#c0392b)":""}">Ниша в свету ${mm(L.ni)}×${mm(L.nh)} мм (колонна ${mm(L.colW)}×${mm(L.colH)} + зазор по бокам ${mm(Math.max(0,L.gap))}, сверху 30). ${col?(fit?"Колонна в нише, размер ниши подогнан под неё.":"Колонна не помещается — расширьте пенал или уменьшите зазор."):"Колонна в нишу не поставлена."} Ширина пенала = ниша + секция; можно тянуть за ручку на плане.</p>`; }
+      <p class="note" style="margin:-4px 0 8px;${fit===false&&S.normHints!==false?"color:var(--danger,#c0392b)":""}">Ниша в свету ${mm(L.ni)}×${mm(L.nh)} мм (колонна ${mm(L.colW)}×${mm(L.colH)} + зазор по бокам ${mm(Math.max(0,L.gap))}, сверху 30). ${col?(fit?"Колонна в нише, размер ниши подогнан под неё.":"Колонна задевает пенал. Проверьте ширину, глубину, высоту и положение."):"Колонна в нишу не поставлена."} Ширина пенала = ниша + секция; можно тянуть за ручку на плане.</p>`; }
     if(HOOD87.has(it.type)){ const hob=hobOf(r,it), rec=hoodRec(it), top=hob?hobTop(hob):null, gap=top!=null?(+it.mount||0)-top:null, mid=Math.round((rec[0]+rec[1])/2/50)*50;
       const wi=(()=>{ try{ return furnWall(r,it); }catch(e){ return null; } })();
       f+=`<span class="lbl" style="display:block;margin:6px 0 6px">Вытяжка: высота и вывод</span>
@@ -14377,10 +14361,10 @@ $("#sheetBody").addEventListener("click",async e=>{
     if(!col){ const q=(r.items||[]).filter(x=>x.type==="washcol"&&x.wall==null).map(x=>({x,d:Math.hypot((+x.x||0)-(+it.x||0),(+x.y||0)-(+it.y||0))})).sort((a,b)=>a.d-b.d)[0]; col=q&&q.x; }
     if(!col){ const L0=wpenL(it); col={id:uid(),type:"washcol",w:L0.colW,d:600,h:L0.colH}; r.items.push(col); }
     it.colW=Math.round(+col.w||600); it.colH=Math.round(+col.h||1700);
-    const L=wpenL(it), B=furnBox(it), ox=((L.n0+L.npw/2)-L.w/2)*(it.flip?-1:1), oy=-(+it.d||650)/2+(+col.d||600)/2+10;
+    const L=wpenL(it), B=furnBox(it), ox=((L.n0+L.npw/2)-L.w/2)*(it.flip?-1:1), oy=L.T/2;
     col.x=Math.round(B.c.reduce((a,q)=>a+q[0],0)/4+B.u[0]*ox+B.v[0]*oy); col.y=Math.round(B.c.reduce((a,q)=>a+q[1],0)/4+B.u[1]*ox+B.v[1]*oy);
-    col.ang=it.ang||0; delete col.flip; col.mount=0;
-    save(); render(); renderSheet(); hint("Колонна в нише пенала, размер ниши подогнан",2400); return; }
+    col.ang=it.ang||0; delete col.flip; col.mount=+it.mount||0;
+    save(); render(); renderSheet(); hint(washColumnFitsPen242(it,col)?"Колонна в нише пенала":"Колонна задевает пенал. Проверьте габариты ниши.",3500); return; }
   if(A==="pndtable"){ const it=r&&S.sel&&r.items[S.sel.i]; if(!it) return;
     const T0=(r.items||[]).filter(x=>/^(dtable|dtableR|table|bar|coffee)$/.test(x.type)).map(x=>({x,d:Math.hypot((+x.x||0)-(+it.x||0),(+x.y||0)-(+it.y||0))})).sort((a,b)=>a.d-b.d)[0];
     if(!T0){ hint("В помещении нет стола",2200); return; } const tb=T0.x, w=+tb.w||1200, dd=+tb.d||800;
@@ -17498,7 +17482,7 @@ function v3Furn(it, c, room){
       const L=wpenL(it), T=L.T, fl=!!it.flip, ux=u=>-hw+(fl?(L.w-u):u), xs=(u0,u1)=>{ const a=ux(u0), b=ux(u1); return [Math.min(a,b),Math.max(a,b)]; };
       const [n0,n1]=xs(L.n0,L.n0+L.npw);
       v3B(g,-hw,-hw+T,0,h,-hd,hd-10,"carcass"); v3B(g,hw-T,hw,0,h,-hd,hd-10,"carcass");
-      v3B(g,-hw,hw,0,h,-hd,-hd+6,"carcass"); v3B(g,-hw,hw,h-T,h,-hd,hd-10,"carcass");
+      v3B(g,-hw,hw,0,h,-hd,-hd+T,"carcass"); v3B(g,-hw,hw,h-T,h,-hd,hd-10,"carcass");
       v3B(g,n0,n1,L.nh,L.nh+T,-hd,hd-10,"carcass");
       if(L.side){ const bx=L.side==="l"?n0:n1, [s0,s1]=L.side==="l"?[-hw,n0]:[n1,hw];
         v3B(g,bx-T/2,bx+T/2,0,h,-hd,hd-10,"carcass");
@@ -20793,12 +20777,33 @@ function furnitureZ242(it){const c=byType[it.type]||{},z=+it.mount||0;return[z,z
 function freeFloor242(p,it){let reg=region242((p.rooms||[]).filter(r=>r.points?.length>=3).map(r=>r.points));const z=furnitureZ242(it);for(const o of openingsOf(p)){const low=o.c.doorLike?0:(+o.it.sill||+o.it.h||0),high=low+(+o.it.oh||o.c.oh||2100);if(z[0]<low-.5||z[1]>high+.5)continue;const a=o.ip.start,b=o.ip.end,n=o.ip.nrm,t=o.tw+2;const bridge=[[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]],[b[0]-n[0]*t,b[1]-n[1]*t],[a[0]-n[0]*t,a[1]-n[1]*t]];reg=polygonClipping.union(reg,[bridge]);}return reg;}
 function seatUnder242(a,b){const seat=x=>['chair','bstool'].includes(x.type),surface=x=>['table','desk'].includes(byType[x.type]?.det)||x.type==='console';let chair,top;if(seat(a)&&surface(b)){chair=a;top=b;}else if(seat(b)&&surface(a)){chair=b;top=a;}else return false;const z=furnitureZ242(top),underside=top.type==='console'?z[0]:z[1]-50,seatTop=(+chair.mount||0)+(+chair.h||byType[chair.type]?.h||900)*(chair.type==='bstool'?1:.5);return seatTop<=underside+.5;}
 function sinkOnKitchenModule242(a,b,roomA,roomB){const sink=a.type==='sink'?a:b.type==='sink'?b:null,base=a.type==='kmod'?a:b.type==='kmod'?b:null;if(!sink||!base||roomA!==roomB)return false;const close=(x,y,t=1)=>Math.abs((+x||0)-(+y||0))<=t,w=+sink.w||0,d=+sink.d||0;if(!(w>0&&d>0)||!close(sink.w,base.w)||!close(sink.d,base.d)||!close(sink.h,base.h,2)||!close(sink.mount,base.mount))return false;const ang=((+sink.ang||0)-(+base.ang||0)+540)%360-180;if(Math.abs(ang)>.1)return false;const rad=(+sink.ang||0)*Math.PI/180,dx=Math.abs(Math.cos(rad)*((+sink.x||0)-(+base.x||0))+Math.sin(rad)*((+sink.y||0)-(+base.y||0))),dy=Math.abs(-Math.sin(rad)*((+sink.x||0)-(+base.x||0))+Math.cos(rad)*((+sink.y||0)-(+base.y||0)));return Math.max(0,w-dx)*Math.max(0,d-dy)/(w*d)>=.85;}
-function furnitureConflicts242(p,it,skipID=it.id,floor=null,owner=null){if(!p.netReady){const owner=p.rooms.find(r=>(r.items||[]).some(x=>x.id===skipID));if(owner)p={...p,rooms:[owner]};}const poly=footprint242(it),z=furnitureZ242(it),hits=[];const roomOwner=owner||p.rooms.find(r=>r.items?.some(x=>x.id===skipID));
+function washColumnFitsPen242(a,b){
+  const pen=a.type==='washpen'?a:b.type==='washpen'?b:null;
+  const col=a.type==='washcol'?a:b.type==='washcol'?b:null;
+  if(!pen||!col) return false;
+  const B=furnBox(pen), L=wpenL(pen), [bottom,top]=furnitureZ242(col);
+  const base=furnitureZ242(pen)[0];
+  if(bottom<base-.5||top>base+L.nh+.5) return false;
+  return furnBox(col).c.every(([x,y])=>{
+    const dx=x-pen.x, dy=y-pen.y;
+    const u=(dx*B.u[0]+dy*B.u[1])*(pen.flip?-1:1)+B.w/2;
+    const v=dx*B.v[0]+dy*B.v[1];
+    return u>=L.n0+L.T-.5&&u<=L.n0+L.npw-L.T+.5&&v>=-B.d/2+L.T-.5&&v<=B.d/2+.5;
+  });
+}
+function furniturePairArea242(it,other,roomOwner,r,poly=footprint242(it),z=furnitureZ242(it)){
+  if(seatUnder242(it,other)||sinkOnKitchenModule242(it,other,roomOwner,r)||
+    (roomOwner===r&&washColumnFitsPen242(it,other))) return 0;
+  const oz=furnitureZ242(other);
+  if(Math.min(z[1],oz[1])-Math.max(z[0],oz[0])<=.5) return 0;
+  return area242(polygonClipping.intersection([poly],[footprint242(other)]));
+}
+function furnitureConflicts242(p,it,skipID=it.id,floor=null,owner=null,wallsOnly=false,skipWalls=false){if(!p.netReady){const owner=p.rooms.find(r=>(r.items||[]).some(x=>x.id===skipID));if(owner)p={...p,rooms:[owner]};}const poly=footprint242(it),z=furnitureZ242(it),hits=[];const roomOwner=owner||p.rooms.find(r=>r.items?.some(x=>x.id===skipID));
   const footprint=it.type==="inst"?region242(furnitureWallFootprint246(it,roomOwner)):[poly];
-  let outside=area242(polygonClipping.difference(footprint,floor||freeFloor242(p,it)));if(outside>1)hits.push({key:'wall',area:outside});if(!furnitureSolid242(it))return hits;for(const r of p.rooms||[])for(const other of r.items||[]){if(other===it||other.id===skipID||!furnitureSolid242(other)||seatUnder242(it,other)||sinkOnKitchenModule242(it,other,roomOwner,r))continue;const oz=furnitureZ242(other);if(Math.min(z[1],oz[1])-Math.max(z[0],oz[0])<=.5)continue;const A=area242(polygonClipping.intersection([poly],[footprint242(other)]));if(A>1)hits.push({key:other.id,area:A});}for(const r of p.rooms||[])for(const other of r.items||[]){if(!byType[other.type]?.intercom260||other.wall==null)continue;const pose=intercomPose265(r,other);if(Math.min(z[1],pose.z[1])-Math.max(z[0],pose.z[0])<=.5)continue;const A=area242(polygonClipping.intersection([poly],[pose.poly]));if(A>1)hits.push({key:other.id,area:A});}return hits;}
+  if(!skipWalls){const outside=area242(polygonClipping.difference(footprint,floor||freeFloor242(p,it)));if(outside>1)hits.push({key:'wall',area:outside});}if(wallsOnly||!furnitureSolid242(it))return hits;for(const r of p.rooms||[])for(const other of r.items||[]){if(other===it||other.id===skipID||!furnitureSolid242(other))continue;const A=furniturePairArea242(it,other,roomOwner,r,poly,z);if(A>1)hits.push({key:other.id,area:A});}for(const r of p.rooms||[])for(const other of r.items||[]){if(!byType[other.type]?.intercom260||other.wall==null)continue;const pose=intercomPose265(r,other);if(Math.min(z[1],pose.z[1])-Math.max(z[0],pose.z[0])<=.5)continue;const A=area242(polygonClipping.intersection([poly],[pose.poly]));if(A>1)hits.push({key:other.id,area:A});}return hits;}
 function geometry242(it){return Object.assign(Object.fromEntries(GEO242.filter(k=>it[k]!=null).map(k=>[k,structuredClone(it[k])])),{flip:!!it.flip});}
 function seedCollision242(p){collision242.project=p;collision242.items.clear();for(const r of p.rooms||[])for(const it of r.items||[])if(furnitureBound246(it))collision242.items.set(it.id,{geo:geometry242(it),rid:r.id});}
-function guardFurniture242(){const p=S.project;if(!p||collision242.busy||S.ro)return;if(collision242.project!==p){seedCollision242(p);return;}collision242.busy=true;let blocked=false;try{for(const r of p.rooms||[])for(let i=r.items.length-1;i>=0;i--){const it=r.items[i];if(!furnitureBound246(it))continue;const prev=collision242.items.get(it.id);partitionResize262(r,it,prev?.geo);const now=geometry242(it);if(prev&&JSON.stringify(prev.geo)===JSON.stringify(now))continue;const hits=furnitureConflicts242(p,it),before=prev?new Map(furnitureConflicts242(p,{...it,...prev.geo}).map(x=>[x.key,x.area])):new Map(),worse=hits.some(x=>x.area>(before.get(x.key)||0)+1);if(worse){blocked=true;const bad=hits.filter(x=>x.area>(before.get(x.key)||0)+1);const polys=bad.flatMap(h=>h.key==='wall'?polygonClipping.difference([footprint242(it)],freeFloor242(p,it)).map(p=>p[0]):p.rooms.flatMap(r=>(r.items||[]).filter(o=>o.id===h.key).map(footprint242)));conflict262={project:p,until:Date.now()+5000,polys,message:conflictMessage262(p,bad,it)};setTimeout(()=>{if(conflict262&&conflict262.until<=Date.now()){conflict262=null;render();}},5050);if(prev){for(const k of GEO242){if(k in prev.geo)it[k]=structuredClone(prev.geo[k]);else delete it[k];}}else{r.items.splice(i,1);if(S.roomId===r.id&&S.sel?.kind==='item'&&S.sel.i===i)S.sel=null;}}else collision242.items.set(it.id,{geo:now,rid:r.id});}const alive=new Set(p.rooms.flatMap(r=>(r.items||[]).map(x=>x.id)));for(const k of collision242.items.keys())if(!alive.has(k))collision242.items.delete(k);if(blocked&&Date.now()-collision242.lastHint>1000){collision242.lastHint=Date.now();hint(conflict262?.message||'Изменение отменено: пересечение со стеной или предметом.',5000);}}finally{collision242.busy=false;}}
+function guardFurniture242(){const p=S.project;if(!p||collision242.busy||S.ro)return;if(collision242.project!==p){seedCollision242(p);return;}collision242.busy=true;let blocked=false;try{for(const r of p.rooms||[])for(let i=r.items.length-1;i>=0;i--){const it=r.items[i];if(!furnitureBound246(it))continue;const prev=collision242.items.get(it.id);partitionResize262(r,it,prev?.geo);const now=geometry242(it);if(prev&&JSON.stringify(prev.geo)===JSON.stringify(now))continue;const hits=furnitureConflicts242(p,it,it.id,null,r,true),before=prev?new Map(furnitureConflicts242(p,{...it,...prev.geo},it.id,null,r,true).map(x=>[x.key,x.area])):new Map(),worse=hits.some(x=>x.area>(before.get(x.key)||0)+1);if(worse){blocked=true;const bad=hits.filter(x=>x.area>(before.get(x.key)||0)+1);const polys=bad.flatMap(h=>h.key==='wall'?polygonClipping.difference([footprint242(it)],freeFloor242(p,it)).map(p=>p[0]):p.rooms.flatMap(r=>(r.items||[]).filter(o=>o.id===h.key).map(footprint242)));conflict262={project:p,until:Date.now()+5000,polys,message:conflictMessage262(p,bad,it)};setTimeout(()=>{if(conflict262&&conflict262.until<=Date.now()){conflict262=null;render();}},5050);if(prev){for(const k of GEO242){if(k in prev.geo)it[k]=structuredClone(prev.geo[k]);else delete it[k];}}else{r.items.splice(i,1);if(S.roomId===r.id&&S.sel?.kind==='item'&&S.sel.i===i)S.sel=null;}}else collision242.items.set(it.id,{geo:now,rid:r.id});}const alive=new Set(p.rooms.flatMap(r=>(r.items||[]).map(x=>x.id)));for(const k of collision242.items.keys())if(!alive.has(k))collision242.items.delete(k);if(blocked&&Date.now()-collision242.lastHint>1000){collision242.lastHint=Date.now();hint(conflict262?.message||'Изменение отменено: пересечение со стеной.',5000);}}finally{collision242.busy=false;}}
 const saveCollisionBefore242=save;save=function(){guardFurniture242();return saveCollisionBefore242(...arguments);};
 const renderCollisionBefore242=render;render=function(){guardFurniture242();return renderCollisionBefore242(...arguments);};
 const dragCollisionBefore242=dragTo;dragTo=function(){guardFurniture242();const result=dragCollisionBefore242(...arguments);guardFurniture242();return result;};
@@ -20999,13 +21004,13 @@ function furnitureWallFootprint246(it, owner) {
   return [frame,bowl,cabinet].filter(Boolean);
 }
 
-function furnitureMoveGuard246(p, r, it) {
+function furnitureMoveGuard246(p, r, it, wallsOnly=false) {
   const project = p.netReady ? p : {...p, rooms:[r]};
   const floors = new Map();
   const check = next => {
     const z = furnitureZ242(next).join(":");
     if (!floors.has(z)) floors.set(z,freeFloor242(project,next));
-    return furnitureConflicts242(project,next,it.id,floors.get(z),r);
+    return furnitureConflicts242(project,next,it.id,floors.get(z),r,wallsOnly);
   };
   return check;
 }
@@ -21064,7 +21069,7 @@ function furnitureWallCandidates246(r,it,target,limit,align,contactOnly=false) {
 }
 
 function moveFurniture246(r,it,target,magnet=false) {
-  const check=furnitureMoveGuard246(S.project,r,it);
+  const check=furnitureMoveGuard246(S.project,r,it,true);
   const allowed=new Map(check(it).map(hit=>[hit.key,hit.area]));
   let choice=null;
   if (magnet) {
@@ -21090,8 +21095,8 @@ function moveFurniture246(r,it,target,magnet=false) {
 }
 
 function furnitureToWall246(r,it,wall) {
-  const check=furnitureMoveGuard246(S.project,r,it);
-  const allowed=new Map(check(it).filter(hit=>hit.key!=="wall").map(hit=>[hit.key,hit.area]));
+  const check=furnitureMoveGuard246(S.project,r,it,true);
+  const allowed=new Map();
   const candidates=furnitureWallCandidates246(r,it,{x:it.x,y:it.y},Infinity,true);
   for (const candidate of candidates) {
     if (wall != null && candidate.i!==wall) continue;
@@ -21539,7 +21544,7 @@ render=function(){
   for(const r of S.project.rooms||[]){
     if(!S.roomsAll&&S.vmode!=="flat"&&r!==active)continue;
     for(const it of r.items||[]){
-      if(!it.model||!DIVAN_CAT[it.type]||!furnitureBound246(it)||!layerOnIt(r,it))continue;
+      if(!furnitureSolid242(it)||!layerOnIt(r,it))continue;
       for(const overlap of divanOverlap281(S.project,r,it)){
         const key=[it.id,overlap.key].sort().join("|");if(seen.has(key))continue;seen.add(key);
         for(const poly of overlap.polys){
@@ -23688,7 +23693,7 @@ function alignRoomSeam297(r,height){
 // Claim the surface before the stage starts a drag or redraws its contents.
 document.addEventListener('pointerdown',e=>{
  const hit=e.target.closest?.('[data-bath-screen-elevation297]');
- if(!hit||e.button!==0||S.ro||S.work!=='wallfin')return;
+ if(!hit?.closest('#plan')||e.button!==0||S.ro||S.vmode!=='wall')return;
  const r=activeRoom(),i=r?.items?.findIndex(it=>it.id===hit.dataset.bathScreenElevation297)??-1;
  if(i<0)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -23708,7 +23713,7 @@ document.addEventListener('click',e=>{
    if(input?.checkValidity()&&input.value!=='')alignRoomSeam297(r,Number(input.value));
    return;
  }
- if(S.work!=='wallfin')return;
+ if(S.work!=='wallfin'&&!hit.hasAttribute('data-bath-screen-elevation297'))return;
  const id=hit.dataset.bathScreenElevation297||hit.dataset.boxElevItem;
  const i=r.items.findIndex(it=>it.id===id);if(i<0)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -23723,10 +23728,10 @@ document.addEventListener('change',e=>{
  const value=key==='vanityDoor'||key==='flip'?e.target.value==='1':key==='vanityHinge'?e.target.value:Number(e.target.value);
  const next={...it,[key]:value};
  if(['vanityAngle','vanityReach','vanityDepth','vanityHeight','flip'].includes(key)){
-   const check=furnitureMoveGuard246(S.project,r,it);
+   const check=furnitureMoveGuard246(S.project,r,it,true);
    const allowed=new Map(check(it).map(hit=>[hit.key,hit.area]));
    if(!furnitureFits246(check,next,allowed)){
-     hint('Столик пересекается со стеной или соседним предметом. Уменьшите вылет или переместите шкаф.',4500);
+     hint('Столик пересекается со стеной. Уменьшите вылет или переместите шкаф.',4500);
      renderSheet();return;
    }
  }

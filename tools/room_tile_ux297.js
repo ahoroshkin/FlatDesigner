@@ -188,7 +188,7 @@ function alignRoomSeam297(r,height){
 // Claim the surface before the stage starts a drag or redraws its contents.
 document.addEventListener('pointerdown',e=>{
  const hit=e.target.closest?.('[data-bath-screen-elevation297]');
- if(!hit||e.button!==0||S.ro||S.work!=='wallfin')return;
+ if(!hit?.closest('#plan')||e.button!==0||S.ro||S.vmode!=='wall')return;
  const r=activeRoom(),i=r?.items?.findIndex(it=>it.id===hit.dataset.bathScreenElevation297)??-1;
  if(i<0)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -208,7 +208,7 @@ document.addEventListener('click',e=>{
    if(input?.checkValidity()&&input.value!=='')alignRoomSeam297(r,Number(input.value));
    return;
  }
- if(S.work!=='wallfin')return;
+ if(S.work!=='wallfin'&&!hit.hasAttribute('data-bath-screen-elevation297'))return;
  const id=hit.dataset.bathScreenElevation297||hit.dataset.boxElevItem;
  const i=r.items.findIndex(it=>it.id===id);if(i<0)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -223,10 +223,10 @@ document.addEventListener('change',e=>{
  const value=key==='vanityDoor'||key==='flip'?e.target.value==='1':key==='vanityHinge'?e.target.value:Number(e.target.value);
  const next={...it,[key]:value};
  if(['vanityAngle','vanityReach','vanityDepth','vanityHeight','flip'].includes(key)){
-   const check=furnitureMoveGuard246(S.project,r,it);
+   const check=furnitureMoveGuard246(S.project,r,it,true);
    const allowed=new Map(check(it).map(hit=>[hit.key,hit.area]));
    if(!furnitureFits246(check,next,allowed)){
-     hint('Столик пересекается со стеной или соседним предметом. Уменьшите вылет или переместите шкаф.',4500);
+     hint('Столик пересекается со стеной. Уменьшите вылет или переместите шкаф.',4500);
      renderSheet();return;
    }
  }
