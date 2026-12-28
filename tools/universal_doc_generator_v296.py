@@ -713,8 +713,20 @@ def analyze_electrical(rooms, merged_by_room):
                         cgs.append({"post": p["post"], "key": ki, "gid": gid, "pass": p["pass"]})
                         g = gget(gid); g["switches"].append({"sw_id": it["id"], "mark": mk, "room": r["name"], "post": p["post"], "key": ki, "pass": p["pass"], "pos": pos})
                 lbl_g = set(re.findall(r"Л\d+", str(it.get("label") or "")))
-                diff_g = sorted(lbl_g - {x["gid"] for x in cgs})
-                if diff_g: anomalies.append(f"{mk} ({r['name']}): в описании упомянуты группы {', '.join(diff_g)}, не привязанные к клавишам в JSON.")
+                json_g = {x["gid"] for x in cgs}
+                diff_g = sorted(lbl_g - json_g)
+                extra_g = sorted(json_g - lbl_g)
+                if diff_g:
+                    anomalies.append(f"{mk} ({r['name']}): в описании упомянуты группы {', '.join(diff_g)}, не привязанные к клавишам в JSON.")
+                if extra_g:
+                    anomalies.append(f"{mk} ({r['name']}): в JSON назначены группы {', '.join(extra_g)}, но они отсутствуют в текстовом описании выключателя.")
+                duplicate_g = sorted(gid for gid, count in Counter(x["gid"] for x in cgs).items() if count > 1)
+                if duplicate_g:
+                    anomalies.append(f"{mk} ({r['name']}): группы {', '.join(duplicate_g)} назначены нескольким клавишам одного блока; проверить, не является ли это ошибкой дублирования.")
+                for post in posts_raw:
+                    if post["t"] == "sw" and len(post["kg"]) < post["k"]:
+                        missing_keys = post["k"] - len(post["kg"])
+                        anomalies.append(f"{mk} ({r['name']}): пост {post['post']} — {missing_keys} клавиша(ы) не имеют назначения группы освещения.")
                 sw_entry = {**rec, "cgs": cgs, "raw_posts": posts_raw}
                 switches.append(sw_entry)
                 if so_in:
