@@ -1665,6 +1665,18 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 bs_faces.append(("left", f"Экран ванны {bath_idx} · Левый торец", max(100.0, bd_b - recess), bh_b, [], "М 1:10"))
             if "right" in sides:
                 bs_faces.append(("right", f"Экран ванны {bath_idx} · Правый торец", max(100.0, bd_b - recess), bh_b, [], "М 1:10"))
+            # v297 niche: subtract the front opening and include its inner tiled faces when requested.
+            if is_v297 and niche.get("enabled") and niche.get("tiled"):
+                nw = max(1.0, float(niche.get("width") or 0))
+                nh = max(1.0, float(niche.get("height") or 0))
+                nd = max(1.0, float(niche.get("depth") or 0))
+                bs_faces.extend([
+                    ("niche_back", f"Экран ванны {bath_idx} · Ниша · задняя", nw, nh, [], "М 1:10"),
+                    ("niche_left", f"Экран ванны {bath_idx} · Ниша · левая", nd, nh, [], "М 1:10"),
+                    ("niche_right", f"Экран ванны {bath_idx} · Ниша · правая", nd, nh, [], "М 1:10"),
+                    ("niche_top", f"Экран ванны {bath_idx} · Ниша · верх", nw, nd, [], "М 1:10"),
+                    ("niche_bottom", f"Экран ванны {bath_idx} · Ниша · дно", nw, nd, [], "М 1:10"),
+                ])
             for fid, fnm, fw, fh, fcuts, fscl in bs_faces:
                 cuts_f = list(fcuts)
                 if niche_rect and fid == "front": cuts_f.append(niche_rect)
@@ -1937,7 +1949,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             for sw in room_switches if sw.get("pos")
         ]
         switch_rows = "".join(
-            f'<tr><td><b>{esc(sw["mark"])}</b></td><td>{esc(sw.get("axis_pair") or "—")}<br><small>{esc(sw.get("anchor", {}).get("full") or "Нет горизонтальной привязки")}</small></td><td>{sw.get("h") if sw.get("h") is not None else "—"}</td><td>{esc(sw.get("frame_spec") or "1п")}</td><td>{esc(switch_group_text(sw))}</td></tr>'
+            f'<tr><td><b>{esc(sw["mark"])}</b></td><td>{esc(sw.get("axis_pair") or "—")}<br><small>{esc((sw.get("anchor") or {}).get("full") or "Нет горизонтальной привязки")}</small></td><td>{sw.get("h") if sw.get("h") is not None else "—"}</td><td>{esc(sw.get("frame_spec") or "1п")}</td><td>{esc(switch_group_text(sw))}</td></tr>'
             for sw in room_switches
         )
         add_pg(
