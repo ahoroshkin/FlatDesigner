@@ -1,0 +1,22 @@
+name: Check Pages deployment source
+on:
+  push:
+    branches: [diagnostics/v300-pages-source]
+permissions:
+  contents: read
+  pages: read
+  deployments: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Inspect configured Pages source and last build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'Pages configuration:'
+          gh api "repos/$GITHUB_REPOSITORY/pages" --jq '{build_type, source, status, html_url}' || true
+          echo 'Last Pages build:'
+          gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '{status,commit,created_at,updated_at,error}' || true
+          echo 'Latest Pages deployments:'
+          gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=3" --jq '[.[] | {ref,sha,created_at,environment}]' || true
