@@ -2342,7 +2342,8 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
             embed_cuts=bool(cuts and 0<len(rest)<=8 and len(cuts)<=34)
             for j in range(0,len(rest),12):
                 ch=rest[j:j+12]
-                cards="".join(f'<div class="nodecompact">{render_detail_node_svg(n[0],n[1],n[2],n[3],"",300,205,compact=True)}'+(f'<p class="nodecount"><b>{n[6]} одинаковых граней:</b> {esc(n[5])}</p>' if n[6]>1 else "")+'</div>' for n in ch)
+                node_h=182 if embed_cuts and j==0 and len(cuts)>24 else 205
+                cards="".join(f'<div class="nodecompact">{render_detail_node_svg(n[0],n[1],n[2],n[3],"",300,node_h,compact=True)}'+(f'<p class="nodecount"><b>{n[6]} одинаковых граней:</b> {esc(n[5])}</p>' if n[6]>1 else "")+'</div>' for n in ch)
                 register=(('<h3>Размеры плит по стенам</h3>'+tile_course_table(walls)) if j==0 else "")+(cut_table(cuts) if embed_cuts and j==0 else "")
                 title="Узлы, ниши и подрезки" if register else "Примыкания, ниши и полки"
                 add_pg(f"ПЛ-{ri}.У{j//12+1}",f"{title} · {r['name']}","Детали облицовки","a3l",f'<div class="nodegrid">{cards}</div>{register}',"Красно-малиновая линия — запил 45°. Размеры чистовой облицовки в мм.")
