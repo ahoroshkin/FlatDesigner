@@ -2,7 +2,7 @@
 """
 FlatDesigner / «Обмерка» — Universal Automatic Working Documentation Generator
 Zero project-specific conditionals. Accepts ANY FlatDesigner JSON and outputs a unified
-RemPlanner-grade vector working documentation PDF (A3 landscape drawings + A4 portrait schedules)
+compact vector working documentation PDF (A3 landscape drawings + A4 portrait schedules)
 with complete installer-ready electrical mounting dimensioning (ЭО-Р), canonical cross-view marks,
 coordinate parity audit, and explicit incomplete-lighting status reporting.
 """
@@ -195,7 +195,7 @@ def layout_floor_polygon(poly, floor_cfg, prefix, surf_label):
                 "w": round(pw, 1), "h": round(ph, 1),
                 "blankW": round(pw, 1), "blankH": round(ph, 1),
                 "area": fw*fh*frac, "whole": is_whole,
-                "rectangular": True, "has_miter": False, "miter_sides": [],
+                "rectangular": True, "has_miter": False, "miter_sides": [], "world": corners_world,
             })
 
     # The browser reports exact polygon area even though its edge-piece sizes
@@ -418,12 +418,12 @@ def extract_purpose(it):
     return NAME_RU.get(it.get("type"), str(it.get("type") or ""))
 
 def parse_sw_posts(it):
-    posts = [{"post": 1, "t": "so" if it.get("pt0") == "so" else "sw", "k": max(1, int(it.get("keys") or 1)), "pass": bool(it.get("pass")), "kg": [x for x in (it.get("kg") or []) if x]}]
+    posts = [{"post": 1, "t": "so" if it.get("pt0") == "so" else "sw", "k": max(1, int(it.get("keys") or 1)), "pass": bool(it.get("pass")), "kg": list(it.get("kg") or [])}]
     extra = it.get("pp") or []
     tot = max(1, int(it.get("n") or 1), 1 + len(extra))
     for i in range(1, tot):
         raw = extra[i-1] if i-1 < len(extra) else {}
-        posts.append({"post": i+1, "t": "so" if raw.get("t") == "so" else "sw", "k": max(1, int(raw.get("k") or 1)), "pass": bool(raw.get("pass")), "kg": [x for x in (raw.get("kg") or []) if x]})
+        posts.append({"post": i+1, "t": "so" if raw.get("t") == "so" else "sw", "k": max(1, int(raw.get("k") or 1)), "pass": bool(raw.get("pass")), "kg": list(raw.get("kg") or [])})
     return posts
 
 def compute_horizontal_anchor(t_merged, wall_len, openings, start_ax, end_ax):
@@ -632,14 +632,15 @@ def analyze_electrical(rooms, merged_by_room):
         for it in r.get("items", []):
             if is_tv_furniture(it): continue
             t = it.get("type")
-            if t in LIGHT_TYPES:
+            if t in LIGHT_TYPES or (t in {"cornice", "mirrfull"} and it.get("lg")):
                 seq["light"] += 1
+                aux = t in {"cornice", "mirrfull"}
                 pos = item_world_pos(r, it) or (0.0, 0.0)
                 pts = arr_points(it) if it.get("wall") is None else [pos]
-                cnt = len(pts); w1 = int(it.get("pw") or LIGHT_W.get(t, 10)); gid = it.get("lg")
+                cnt = len(pts); w1 = int(it.get("pw") or (0 if aux else LIGHT_W.get(t, 10))); gid = it.get("lg")
                 hm = round(float(it["h"])) if it.get("h") is not None else int(drop_c)
                 lbind = compute_light_binding(r, pts)
-                entry = {"mark": it.get("mark") or f"{gid or 'СВ'}.{seq['light']}", "gid": gid, "type": t, "name": NAME_RU.get(t, t), "room": r["name"], "cnt": cnt, "watts": w1*cnt, "h": hm, "pts": pts, "binding": lbind, "purp": extract_purpose(it)}
+                entry = {"mark": it.get("mark") or f"{gid or 'СВ'}.{seq['light']}", "gid": gid, "type": t, "name": {"cornice":"Подсветка карниза", "mirrfull":"Подсветка зеркала"}.get(t, NAME_RU.get(t,t)), "aux": aux, "room": r["name"], "cnt": cnt, "watts": w1*cnt, "h": hm, "pts": pts, "binding": lbind, "purp": extract_purpose(it)}
                 lights.append(entry)
                 if gid:
                     g = gget(gid); g["lights"].append(entry); g["cnt"] += cnt; g["watts"] += w1*cnt; g["rooms"].add(r["name"])
@@ -704,12 +705,15 @@ def analyze_electrical(rooms, merged_by_room):
             elif t == "switch":
                 if auto_mk: anomalies.append(f"{mk} ({r['name']}, ось {axis_pair or '—'}): отсутствует маркировка в JSON (присвоена {mk}).")
                 cgs, so_in = [], 0
+                if it.get("n") is not None and int(it.get("n") or 1) != 1+len(it.get("pp") or []):
+                    anomalies.append(f"{mk}: число постов n={it.get('n')} не совпадает с описанием рамки ({1+len(it.get('pp') or [])}); уточнить.")
                 for p in posts_raw:
                     if p["t"] == "so":
                         so_in += 1
-                        if p["kg"]: anomalies.append(f"{mk} ({r['name']}): пост {p['post']} задан как розетка, но содержит группу {','.join(p['kg'])}.")
+                        if any(p["kg"]): anomalies.append(f"{mk} ({r['name']}): пост {p['post']} задан как розетка, но содержит группу {','.join(str(g) for g in p['kg'] if g)}.")
                         continue
                     for ki, gid in enumerate(p["kg"][:p["k"]], 1):
+                        if not gid: continue
                         cgs.append({"post": p["post"], "key": ki, "gid": gid, "pass": p["pass"]})
                         g = gget(gid); g["switches"].append({"sw_id": it["id"], "mark": mk, "room": r["name"], "post": p["post"], "key": ki, "pass": p["pass"], "pos": pos})
                 lbl_g = set(re.findall(r"Л\d+", str(it.get("label") or "")))
@@ -724,8 +728,8 @@ def analyze_electrical(rooms, merged_by_room):
                 if duplicate_g:
                     anomalies.append(f"{mk} ({r['name']}): группы {', '.join(duplicate_g)} назначены нескольким клавишам одного блока; проверить, не является ли это ошибкой дублирования.")
                 for post in posts_raw:
-                    if post["t"] == "sw" and len(post["kg"]) < post["k"]:
-                        missing_keys = post["k"] - len(post["kg"])
+                    if post["t"] == "sw" and sum(bool(g) for g in post["kg"][:post["k"]]) < post["k"]:
+                        missing_keys = post["k"] - sum(bool(g) for g in post["kg"][:post["k"]])
                         anomalies.append(f"{mk} ({r['name']}): пост {post['post']} — {missing_keys} клавиша(ы) не имеют назначения группы освещения.")
                 sw_entry = {**rec, "cgs": cgs, "raw_posts": posts_raw}
                 switches.append(sw_entry)
@@ -1252,16 +1256,24 @@ def render_mini_plan_svg(r, merged, active_ks, W=280, H=250):
         st_w = 2.8 if is_a else 1.2
         out.append(f'<line x1="{tx(a[0]):.1f}" y1="{ty(a[1]):.1f}" x2="{tx(b[0]):.1f}" y2="{ty(b[1]):.1f}" stroke="{st_col}" stroke-width="{st_w}"/>')
     rcx, rcy = visual_label_center(pts)
+    placed_axes=[]
     for k, p in enumerate(pts):
         vx, vy = p[0]-rcx, p[1]-rcy; vl = math.hypot(vx, vy) or 1.0
         mx, my = tx(p[0]) + (vx/vl)*15, ty(p[1]) + (vy/vl)*15
         mx, my = max(12, min(W-12, mx)), max(12, min(H-12, my))
+        # Offset colliding axis tags, keeping a leader back to the real corner.
+        base=(mx,my)
+        if any(math.hypot(mx-x,my-y)<20 for x,y in placed_axes):
+            opts=[(max(12,min(W-12,mx+dx)), max(12,min(H-12,my+dy))) for dx,dy in ((0,-21),(0,21),(-21,0),(21,0),(-21,-21),(21,21))]
+            mx,my=max(opts,key=lambda xy:min(math.dist(xy,q) for q in placed_axes))
+            out.append(f'<line x1="{tx(p[0]):.1f}" y1="{ty(p[1]):.1f}" x2="{mx:.1f}" y2="{my:.1f}" stroke="#64748b" stroke-width=".7"/>')
+        placed_axes.append((mx,my))
         out.append(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="9" fill="#fff" stroke="#0f172a" stroke-width="1.1"/><text x="{mx:.1f}" y="{my+3.2:.1f}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">{esc(ax_let(k))}</text>')
     out.append(pill_text(tx(rcx), ty(rcy)-1, r["name"], fs=8.2, col="#0f172a", weight="700"))
     out.append(pill_text(tx(rcx), ty(rcy)+10, f"{poly_area(pts)/1e6:.2f} м²", fs=7.5, col="#475569", weight="600"))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
-def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305):
+def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, compact=False):
     ceil = float(r.get("ceiling") or 2700)
     drop_c = float(r.get("dropC") or ceil)
     tot_len = sum(w["len"] for w in wall_entries)
@@ -1273,6 +1285,17 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305):
 
     out = [f'<rect width="{W_box}" height="{H_box}" fill="#ffffff"/>']
     cur_x_world = 0.0
+    occupied_labels=[]
+    axis_labels=[]
+    elec_overlay=[]
+    if compact:
+        run=0
+        for w in wall_entries:
+            for op in w.get("openings",[]):
+                cx=ox+(run+(op["t1"]+op["t2"])/2)*s
+                cy=Y((op["h1"]+op["h2"])/2)
+                occupied_labels.append((cx-28,cy-5,cx+28,cy+7))
+            run+=w["len"]
 
     lx = ox - 18
     out.append(f'<line x1="{lx:.1f}" y1="{Y(0):.1f}" x2="{lx:.1f}" y2="{Y(ceil):.1f}" stroke="#1d4ed8" stroke-width="1"/>')
@@ -1302,14 +1325,18 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305):
                 out.append(f'<path d="{d_str}" fill="none" stroke="#334155" stroke-width="0.75"/>')
                 b = p["b"]; pw, ph = (b["t2"]-b["t1"])*s, (b["h2"]-b["h1"])*s
                 cx_p, cy_p = X((b["t1"]+b["t2"])/2), Y((b["h1"]+b["h2"])/2)
-                if pw >= 26 and ph >= 14:
+                if compact and pw >= 34 and ph >= 15 and not p["whole"]:
+                    out.append(pill_text(cx_p,cy_p+2,f'{p["w"]:.0f}×{p["h"]:.0f}',fs=7.8,col="#374151",weight="500",op=.75))
+                elif not compact and pw >= 26 and ph >= 14:
                     out.append(f'<text x="{cx_p:.1f}" y="{cy_p-1:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">{esc(p["id"])}</text>')
                     out.append(f'<text x="{cx_p:.1f}" y="{cy_p+6.5:.1f}" text-anchor="middle" font-size="5.8" fill="#513b2b">{p["w"]:.0f}×{p["h"]:.0f}</text>')
+            if compact and (Z["t2"]-Z["t1"])*s >= 24 and (Z["h2"]-Z["h1"])*s >= 18:
+                out.append(pill_text(X((Z["t1"]+Z["t2"])/2),Y(Z["h2"])+11,lay.get("mat_code") or "—",fs=8.5,col="#111827",weight="700"))
             sx_t = Z["t2"] if lay["startX"] == "right" else ((Z["t1"]+Z["t2"])/2 if lay["startX"] == "center" else Z["t1"])
-            sy_t = Z["h1"]
+            sy_t = Z["h2"] if lay.get("startY")=="ceil" else Z["h1"]
             dx_arr = -18 if lay["startX"] == "right" else 18
             out.append(f'<line x1="{X(sx_t):.1f}" y1="{Y(sy_t):.1f}" x2="{X(sx_t)+dx_arr:.1f}" y2="{Y(sy_t)-18:.1f}" stroke="#dc2626" stroke-width="1.3"/>')
-            out.append(f'<circle cx="{X(sx_t):.1f}" cy="{Y(sy_t):.1f}" r="2.2" fill="#dc2626"/>')
+            out.append(f'<circle cx="{X(sx_t):.1f}" cy="{Y(sy_t):.1f}" r="2.5" fill="#dc2626"/>')
 
         for op in we.get("openings") or []:
             x1, y1, ow, oh = X(op["t1"]), Y(op["h2"]), (op["t2"]-op["t1"])*s, (op["h2"]-op["h1"])*s
@@ -1320,7 +1347,7 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305):
 
         for sil in we.get("silhouettes") or []:
             x1, y1, sw, sh = X(sil["t1"]), Y(sil["h2"]), (sil["t2"]-sil["t1"])*s, (sil["h2"]-sil["h1"])*s
-            out.append(f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{sw:.1f}" height="{sh:.1f}" fill="{sil.get("fill","#e2e8f0")}" fill-opacity="0.65" stroke="{sil.get("stroke","#475569")}" stroke-width="1.0" stroke-dasharray="4 2"/>')
+            out.append(f'<rect x="{x1:.1f}" y="{y1:.1f}" width="{sw:.1f}" height="{sh:.1f}" fill="{sil.get("fill","#e2e8f0")}" fill-opacity="{0.22 if compact else 0.65}" stroke="{sil.get("stroke","#475569")}" stroke-width="1.0" stroke-dasharray="4 2"/>')
             if sw >= 28 and sh >= 14:
                 out.append(f'<text x="{x1+sw/2:.1f}" y="{y1+sh/2+2.5:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#1e293b">{esc(sil["label"][:16])}</text>')
 
@@ -1329,35 +1356,63 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305):
             if ep["t"] is None or ep["h"] is None: continue
             ex, ey = X(ep["t"]), Y(ep["h"])
             col = "#d9480f" if ep["type"] == "switch" else ("#c92a2a" if ep["type"] in ("cable", "panel") else ("#7048e8" if ep["type"] in WEAK_TYPES else "#1864ab"))
-            out.append(f'<rect x="{ex-3:.1f}" y="{ey-3:.1f}" width="6" height="6" fill="{col}" stroke="#fff" stroke-width="0.7"/>')
-            out.append(pill_text(ex, ey-5.5, ep["mark"], fs=5.8, col=col, weight="700", op=0.88))
+            elec_overlay.append(f'<rect x="{ex-3:.1f}" y="{ey-3:.1f}" width="6" height="6" fill="{col}" stroke="#fff" stroke-width="0.7"/>')
+            if compact:
+                label=f'{ep["mark"]} / {ep["h"]:g}'
+                fw=max(34,len(label)*4.3+6); fh=11
+                opts=[(ex+dx,ey+dy) for dx,dy in ((0,-11),(0,15),(24,-11),(-24,-11),(24,15),(-24,15),(0,-25),(0,29),(38,-25),(-38,-25))]
+                def box_at(x,y):return (x-fw/2,y-8,x+fw/2,y+3)
+                def intersects(a,b):return not(a[2]<b[0]+1 or a[0]>b[2]-1 or a[3]<b[1]+1 or a[1]>b[3]-1)
+                def cost(xy):
+                    b=box_at(*xy)
+                    return (sum(intersects(b,q) for q in occupied_labels)*1000+
+                            80*int(b[0]<ox or b[2]>ox+tot_len*s or b[1]<Y(ceil) or b[3]>Y(0)+6)+math.dist(xy,(ex,ey)))
+                px,py=min(opts,key=cost); occupied_labels.append(box_at(px,py))
+                elec_overlay.append(f'<line x1="{ex}" y1="{ey}" x2="{px}" y2="{py-4}" stroke="{col}" stroke-width=".55"/>')
+                elec_overlay.append(pill_text(px,py,label,fs=7,col=col,weight="700",op=.94))
+            else:
+                elec_overlay.append(pill_text(ex,ey-5.5,ep["mark"],fs=5.8,col=col,weight="700",op=.88))
 
+        if compact and we.get("tile_lays"):
+            lay=max(we["tile_lays"],key=lambda q:q["area"])
+            pieces=lay.get("pieces",[])
+            rows={round((p["b"]["h1"]+p["b"]["h2"])/2,1) for p in pieces}
+            if rows:
+                course=max(rows,key=lambda h:sum(p["w"] for p in pieces if p["b"]["h1"]<h<p["b"]["h2"]))
+                row=sorted((p["b"] for p in pieces if p["b"]["h1"]<course<p["b"]["h2"]),key=lambda b:b["t1"])
+                rail=Y(0)+8
+                for b in row:
+                    a0,b0=X(b["t1"]),X(b["t2"])
+                    out.append(f'<path d="M {a0:.1f} {rail-2:.1f} V {rail+2:.1f} M {a0:.1f} {rail:.1f} H {b0:.1f} M {b0:.1f} {rail-2:.1f} V {rail+2:.1f}" fill="none" stroke="#64748b" stroke-width=".55"/>')
+                    if b0-a0>=19:
+                        out.append(f'<text x="{(a0+b0)/2:.1f}" y="{rail+9:.1f}" text-anchor="middle" font-size="7" fill="#374151">{b["t2"]-b["t1"]:.0f}</text>')
         dy2 = Y(0) + 26
         out.append(f'<line x1="{X(0):.1f}" y1="{Y(0)+2:.1f}" x2="{X(0):.1f}" y2="{dy2+4:.1f}" stroke="#1d4ed8" stroke-width="0.7"/>')
         out.append(f'<line x1="{X(L):.1f}" y1="{Y(0)+2:.1f}" x2="{X(L):.1f}" y2="{dy2+4:.1f}" stroke="#1d4ed8" stroke-width="0.7"/>')
         out.append(f'<line x1="{X(0):.1f}" y1="{dy2:.1f}" x2="{X(L):.1f}" y2="{dy2:.1f}" stroke="#1d4ed8" stroke-width="1.0"/>')
         out.append(f'<text x="{(X(0)+X(L))/2:.1f}" y="{dy2+10:.1f}" text-anchor="middle" font-size="7.8" font-weight="700" fill="#1d4ed8">{L:.0f}</text>')
 
-        ax_x = X(0)
-        out.append(f'<line x1="{ax_x:.1f}" y1="20" x2="{ax_x:.1f}" y2="{Y(ceil):.1f}" stroke="#475569" stroke-width="0.7" stroke-dasharray="3 2"/>')
-        out.append(f'<circle cx="{ax_x:.1f}" cy="12" r="8.5" fill="#fff" stroke="#0f172a" stroke-width="1.1"/><text x="{ax_x:.1f}" y="15.2" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">{esc(we["start_ax"])}</text>')
-        if idx_w == len(wall_entries) - 1:
-            ax_e = X(L)
-            out.append(f'<line x1="{ax_e:.1f}" y1="20" x2="{ax_e:.1f}" y2="{Y(ceil):.1f}" stroke="#475569" stroke-width="0.7" stroke-dasharray="3 2"/>')
-            out.append(f'<circle cx="{ax_e:.1f}" cy="12" r="8.5" fill="#fff" stroke="#0f172a" stroke-width="1.1"/><text x="{ax_e:.1f}" y="15.2" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">{esc(we["end_ax"])}</text>')
+        for ax_x,ax_name in [(X(0),we["start_ax"])]+([(X(L),we["end_ax"])] if idx_w==len(wall_entries)-1 else []):
+            ax_y=12
+            if compact and any(math.hypot(ax_x-x,ax_y-y)<18 for x,y in axis_labels):
+                ax_y=30
+            axis_labels.append((ax_x,ax_y))
+            out.append(f'<line x1="{ax_x:.1f}" y1="{ax_y+8.5}" x2="{ax_x:.1f}" y2="{Y(ceil):.1f}" stroke="#475569" stroke-width=".7" stroke-dasharray="3 2"/>')
+            out.append(f'<circle cx="{ax_x:.1f}" cy="{ax_y}" r="8.5" fill="#fff" stroke="#0f172a" stroke-width="1.1"/><text x="{ax_x:.1f}" y="{ax_y+3.2}" text-anchor="middle" font-size="8.2" font-weight="700" fill="#0f172a">{esc(ax_name)}</text>')
 
         cur_x_world += L
 
+    out.extend(elec_overlay)
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_box}" height="{H_box}" viewBox="0 0 {W_box} {H_box}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
-def render_detail_node_svg(title, w_mm, h_mm, lay, scale_txt="М 1:10", W_box=300, H_box=235):
+def render_detail_node_svg(title, w_mm, h_mm, lay, scale_txt="М 1:10", W_box=300, H_box=235, compact=False):
     padL, padT, padR, padB = 42, 32, 24, 34
     s = min((W_box-padL-padR)/max(1, w_mm), (H_box-padT-padB)/max(1, h_mm))
     ox = padL + ((W_box-padL-padR) - w_mm*s)/2.0; oy = padT + ((H_box-padT-padB) - h_mm*s)/2.0
     X = lambda v: ox + v*s; Y = lambda v: oy + (h_mm - v)*s
     out = [f'<rect width="{W_box}" height="{H_box}" fill="#fff"/>']
-    out.append(f'<text x="8" y="13" font-size="8.2" font-weight="700" fill="#0f172a">{esc(title)} · {scale_txt}</text>')
-    out.append(f'<text x="8" y="23" font-size="6.8" fill="#475569">{w_mm:.0f}×{h_mm:.0f} мм · шов {lay["gap"]} мм</text>')
+    out.append(f'<text x="8" y="13" font-size="8.2" font-weight="700" fill="#0f172a">{esc(title)}{" · "+scale_txt if scale_txt else ""}</text>')
+    out.append(f'<text x="8" y="23" font-size="6.8" fill="#475569">{w_mm:.0f}×{h_mm:.0f} мм · {esc(lay.get("mat_code",""))} · шов {lay["gap"]} мм</text>')
     out.append(f'<rect x="{X(0):.1f}" y="{Y(h_mm):.1f}" width="{w_mm*s:.1f}" height="{h_mm*s:.1f}" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>')
     for p in lay["pieces"]:
         for q in p["parts"]:
@@ -1371,10 +1426,15 @@ def render_detail_node_svg(title, w_mm, h_mm, lay, scale_txt="М 1:10", W_box=30
                 if ms=="right": out.append(f'<line x1="{rx+pw-1.3:.1f}" y1="{ry:.1f}" x2="{rx+pw-1.3:.1f}" y2="{ry+ph:.1f}" stroke="#be185d" stroke-width="2.4"/>')
                 if ms=="top": out.append(f'<line x1="{rx:.1f}" y1="{ry+1.3:.1f}" x2="{rx+pw:.1f}" y2="{ry+1.3:.1f}" stroke="#be185d" stroke-width="2.4"/>')
                 if ms=="bottom": out.append(f'<line x1="{rx:.1f}" y1="{ry+ph-1.3:.1f}" x2="{rx+pw:.1f}" y2="{ry+ph-1.3:.1f}" stroke="#be185d" stroke-width="2.4"/>')
-        if pw >= 26 and ph >= 14:
+        if compact and pw >= 27 and ph >= 11:
+            out.append(pill_text(rx+pw/2,ry+ph/2+2,f'{p["w"]:.0f}×{p["h"]:.0f}',fs=8,col="#1f2937",weight="500",op=.75))
+        elif not compact and pw >= 26 and ph >= 14:
             mtag = " 45°" if p["has_miter"] else ""
             out.append(f'<text x="{rx+pw/2:.1f}" y="{ry+ph/2-1:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">{esc(p["id"])}</text>')
             out.append(f'<text x="{rx+pw/2:.1f}" y="{ry+ph/2+6.5:.1f}" text-anchor="middle" font-size="5.8" fill="#513b2b">{p["w"]:.0f}×{p["h"]:.0f}{mtag}</text>')
+    if lay.get("hatch_rect"):
+        h=lay["hatch_rect"]
+        out.append(f'<rect x="{X(h["t1"])}" y="{Y(h["h2"])}" width="{(h["t2"]-h["t1"])*s}" height="{(h["h2"]-h["h1"])*s}" fill="none" stroke="#b91c1c" stroke-dasharray="4 2" stroke-width="1.3"/>')
     out.append(f'<text x="{ox+w_mm*s/2:.1f}" y="{Y(0)+14:.1f}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1d4ed8">{w_mm:.0f} мм</text>')
     ym = (Y(0)+Y(h_mm))/2
     out.append(f'<text x="{ox-12:.1f}" y="{ym:.1f}" transform="rotate(-90 {ox-12:.1f} {ym:.1f})" text-anchor="middle" font-size="7.5" font-weight="700" fill="#1d4ed8">{h_mm:.0f} мм</text>')
@@ -1496,7 +1556,260 @@ def render_cutting_sheet_svg(sh, mat_name):
     out.append(f'<line x1="{padL}" y1="{ay}" x2="{padL+40}" y2="{ay}" stroke="#0f766e" stroke-width="1.3"/><text x="{padL+46}" y="{ay+3}" font-size="7.5" fill="#0f766e">Направление рисунка (поворот запрещён)</text>')
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
-def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=False, strict_mounting_gate=False):
+def compact_switch_keys(sw):
+    """Show every configured key by its real index, including empty slots."""
+    lines=[]
+    for post in sw.get("raw_posts") or []:
+        n=post["post"]
+        if post["t"]=="so":
+            lines.append(f"{n}: розетка")
+            continue
+        kg=post["kg"]
+        for k in range(post["k"]):
+            gid=kg[k] if k<len(kg) else None
+            lines.append(f"{n}.{k+1}: {gid or 'не задано'}"+(" (п)" if gid and post["pass"] else ""))
+    return "; ".join(lines) or "Не назначено"
+
+
+def render_tile_floor_svg(r, lay, W=350, H=290):
+    """Draw actual tile grid from the same world origins used by takeoff, clipped to room."""
+    pts=r["points"]; fl=r["floor"]
+    x0,x1=min(p[0] for p in pts),max(p[0] for p in pts)
+    y0,y1=min(p[1] for p in pts),max(p[1] for p in pts)
+    scale=min((W-90)/max(x1-x0,1),(H-85)/max(y1-y0,1))
+    X=lambda x: (W-(x1-x0)*scale)/2+(x-x0)*scale
+    Y=lambda y: (H-(y1-y0)*scale)/2+(y-y0)*scale
+    coords=lambda pp: " ".join(f"{X(a):.2f},{Y(b):.2f}" for a,b in pp)
+    poly=coords(pts)
+    out=[f'<defs><clipPath id="clipfloor{esc(r["id"])}"><polygon points="{poly}"/></clipPath></defs>',
+         f'<polygon points="{poly}" fill="#f3f1ed" stroke="none"/>']
+    a=math.radians(float(fl.get("ang") or 0)); u=(math.cos(a),math.sin(a)); v=(-math.sin(a),math.cos(a))
+    fw,fh=lay["zw"],lay["zh"]; gap=lay["gap"]; pu,pv=fw+gap,fh+gap
+    ox=float(fl.get("ox") or pts[0][0]); oy=float(fl.get("oy") or pts[0][1])
+    dot=lambda p,q:p[0]*q[0]+p[1]*q[1]
+    ou,ov=dot((ox,oy),u),dot((ox,oy),v)
+    us=[dot(p,u) for p in pts]; vs=[dot(p,v) for p in pts]
+    shift=float(fl.get("shift") or 0); off=float(fl.get("off") or 0)
+    out.append(f'<g clip-path="url(#clipfloor{esc(r["id"])})">')
+    if str(fl.get("pattern") or "").lower() == "herringbone":
+        out.append(f'<text x="{W/2}" y="{H/2}" text-anchor="middle" font-size="12">Ёлочка: схема не рассчитана</text>')
+    else:
+        for j in range(math.floor((min(vs)-ov)/pv)-1, math.ceil((max(vs)-ov)/pv)+1):
+            vv=ov+j*pv; start=ou-mod_pos(shift*fw*j+off,pu)
+            for i in range(math.floor((min(us)-start)/pu)-1, math.ceil((max(us)-start)/pu)+1):
+                uu=start+i*pu
+                world=[(a*u[0]+b*v[0],a*u[1]+b*v[1]) for a,b in [(uu,vv),(uu+fw,vv),(uu+fw,vv+fh),(uu,vv+fh)]]
+                out.append(f'<polygon points="{coords(world)}" fill="{lay["col"]}" stroke="#64748b" stroke-width=".65"/>')
+        # exact grid-origin indicator only if actual saved origin sits in room.
+        if point_in_poly((ox,oy),pts):
+            qx,qy=X(ox),Y(oy)
+            out.append(f'<circle cx="{qx}" cy="{qy}" r="3" fill="#b91c1c"/><path d="M {qx} {qy} l {u[0]*23} {u[1]*23} m {-u[0]*23} {-u[1]*23} l {v[0]*23} {v[1]*23}" stroke="#b91c1c" stroke-width="2" fill="none"/>')
+    out.append('</g>')
+    out.append(f'<polygon points="{poly}" fill="none" stroke="#1f2937" stroke-width="2"/>')
+    for it in r.get("items",[]):
+        if it.get("type") in FURN_TYPES and it.get("x") is not None:
+            out.append(f'<polygon points="{coords(box_corners(it))}" fill="#ffffff" fill-opacity=".08" stroke="#64748b" stroke-dasharray="3 2" stroke-width=".8"/>')
+        if it.get("type") in OPENING_TYPES and it.get("wall") is not None:
+            w=int(it["wall"])%len(pts); a0,b0=pts[w],pts[(w+1)%len(pts)]
+            ll=math.hypot(b0[0]-a0[0],b0[1]-a0[1]) or 1
+            q0=float(it.get("t") or 0);q1=q0+float(it.get("w") or 0)
+            pp=[(a0[0]+(b0[0]-a0[0])*q/ll,a0[1]+(b0[1]-a0[1])*q/ll) for q in (q0,q1)]
+            out.append(f'<polyline points="{coords(pp)}" fill="none" stroke="#fff" stroke-width="4"/><polyline points="{coords(pp)}" fill="none" stroke="#64748b" stroke-width=".7"/>')
+    # Dimension wall edges without inventing cuts from sampled takeoff.
+    center=visual_label_center(pts)
+    chain_edges=[]
+    for i,p in enumerate(pts):
+        q=pts[(i+1)%len(pts)]
+        if abs(p[1]-q[1])<3 and abs(p[0]-q[0])>500:chain_edges.append((True,math.dist(p,q),i))
+        if abs(p[0]-q[0])<3 and abs(p[1]-q[1])>500:chain_edges.append((False,math.dist(p,q),i))
+    chain_indices={max((e for e in chain_edges if e[0]==direction),default=(direction,0,-1))[2] for direction in (True,False)} if abs(math.sin(a))<.001 and math.cos(a)>.999 and str(fl.get("pattern") or "").lower()!="herringbone" else set()
+    for i,p in enumerate(pts):
+        q=pts[(i+1)%len(pts)]
+        L=math.hypot(q[0]-p[0],q[1]-p[1])
+        if L<450 or i in chain_indices:continue
+        mx,my=(p[0]+q[0])/2,(p[1]+q[1])/2
+        nx,ny=-(q[1]-p[1])/L,(q[0]-p[0])/L
+        if not point_in_poly((mx+nx*20,my+ny*20),pts): nx,ny=-nx,-ny
+        lx,ly=X(mx)-nx*12,Y(my)-ny*12
+        out.append(pill_text(lx,ly+3,str(round(L)),fs=9,col="#374151",weight="500"))
+    if abs(math.sin(a))<.001 and math.cos(a)>.999 and str(fl.get("pattern") or "").lower()!="herringbone":
+        # At the longest upper/lower and side wall, indicate actual clipped tile lengths.
+        horiz=[];vert=[]
+        for i,p in enumerate(pts):
+            q=pts[(i+1)%len(pts)]
+            if abs(p[1]-q[1])<3 and abs(p[0]-q[0])>500:horiz.append((p,q))
+            if abs(p[0]-q[0])<3 and abs(p[1]-q[1])>500:vert.append((p,q))
+        for segs,is_h in ((horiz,True),(vert,False)):
+            if not segs:continue
+            pp,qq=max(segs,key=lambda t:math.dist(*t)); mx,my=(pp[0]+qq[0])/2,(pp[1]+qq[1])/2
+            if is_h:
+                inward=1 if point_in_poly((mx,my+8),pts) else -1
+                row=math.floor((my+inward*8-ov)/pv)
+                start=ou-mod_pos(shift*fw*row+off,pu)
+                lo,hi=sorted([pp[0],qq[0]]);step,size=pu,fw
+                axis=Y(my)-inward*20
+                map_t=X
+            else:
+                inward=1 if point_in_poly((mx+8,my),pts) else -1
+                lo,hi=sorted([pp[1],qq[1]]);start=ov;step,size=pv,fh
+                axis=X(mx)-inward*20
+                map_t=Y
+            for ix in range(math.floor((lo-start)/step)-1,math.ceil((hi-start)/step)+1):
+                aa=max(lo,start+ix*step);bb=min(hi,start+ix*step+size)
+                if bb-aa<1:continue
+                l1,l2=map_t(aa),map_t(bb);mid=(l1+l2)/2
+                if is_h:
+                    out.append(f'<path d="M {l1} {axis-3} V {axis+3} M {l1} {axis} H {l2} M {l2} {axis-3} V {axis+3}" stroke="#475569" stroke-width=".6" fill="none"/>')
+                    if l2-l1>14:out.append(pill_text(mid,axis-4,str(round(bb-aa)),fs=7.6,col="#374151",weight="500"))
+                else:
+                    out.append(f'<path d="M {axis-3} {l1} H {axis+3} M {axis} {l1} V {l2} M {axis-3} {l2} H {axis+3}" stroke="#475569" stroke-width=".6" fill="none"/>')
+                    if l2-l1>14:out.append(f'<text x="{axis-5}" y="{mid}" font-size="7.5" text-anchor="middle" transform="rotate(-90 {axis-5} {mid})" fill="#374151">{round(bb-aa)}</text>')
+            if is_h:
+                yy=axis-inward*14
+                out.append(f'<path d="M {X(lo)} {yy-2} V {yy+2} M {X(lo)} {yy} H {X(hi)} M {X(hi)} {yy-2} V {yy+2}" stroke="#475569" stroke-width=".6" fill="none"/>')
+                out.append(pill_text((X(lo)+X(hi))/2,yy-3,str(round(hi-lo)),fs=8.5,col="#374151",weight="600"))
+            else:
+                xx=axis-inward*15
+                out.append(f'<path d="M {xx-2} {Y(lo)} H {xx+2} M {xx} {Y(lo)} V {Y(hi)} M {xx-2} {Y(hi)} H {xx+2}" stroke="#475569" stroke-width=".6" fill="none"/>')
+                out.append(f'<text x="{xx-5}" y="{(Y(lo)+Y(hi))/2}" font-size="8.5" text-anchor="middle" transform="rotate(-90 {xx-5} {(Y(lo)+Y(hi))/2})" fill="#374151">{round(hi-lo)}</text>')
+    # Tile module and exact saved setting; floor origin not drawn at fictional position.
+    title=f'{lay.get("mat_code","")} · {fw:g}×{fh:g} · шов {gap:g} мм'
+    out.append(f'<text x="{W/2}" y="12" font-size="10" text-anchor="middle" font-weight="700" fill="#111827">{esc(title)}</text>')
+    # Net area is already displayed in the material table; leave dimension rails clear.
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans">{"".join(out)}</svg>'
+
+
+def add_compact_electrical_schedule(el,add_pg):
+    # A single point per original record, including distribution board and combined sockets.
+    sws={e["id"]:e for e in el["switches"]}
+    records=sorted(el["pts_by_id"].values(),key=lambda x:(x["room"],x["mw_idx"] if x["mw_idx"] is not None else -1,x["t_merged"] or 0))
+    def row(e):
+        a=e.get("anchor") or {}
+        sw=sws.get(e["id"])
+        key=compact_switch_keys(sw) if sw else NAME_RU.get(e["type"],e["type"])
+        t=round(e["t_merged"]) if e["t_merged"] is not None else "—"
+        return (f'<tr><td><b>{esc(e["mark"])}</b></td><td>{esc(e["room"])}</td>'
+                f'<td>{esc(e["axis_pair"] or "—")} / {t}</td><td>{esc(a.get("label") or "—")}</td>'
+                f'<td>{e["h"] if e["h"] is not None else "—"}</td><td>{esc(e["frame_spec"])}</td><td>{esc(key)}</td><td>{esc(e["purp"])}</td></tr>')
+    batches=[]; batch=[]; budget=0
+    for e in records:
+        # Long captions or key mappings require extra rows. Keep readable font and avoid pagination drift.
+        cost=max(1,math.ceil(len(e.get("purp") or "")/54),math.ceil(len(compact_switch_keys(sws[e["id"]]))/68) if e["id"] in sws else 1)
+        if batch and budget+cost>39:
+            batches.append(batch);batch=[];budget=0
+        batch.append(e);budget+=cost
+    if batch:batches.append(batch)
+    i=0
+    for page,ch in enumerate(batches,1):
+        add_pg(f"ЭО-СП.{page}","Ведомость электроточек",f"Позиции {i+1}–{i+len(ch)} из {len(records)}","a3l",
+               '<table class="compactpoints"><thead><tr><th>Марка</th><th>Помещение</th><th>Оси / t, мм</th><th>Привязка</th><th>h, мм</th><th>Рамка</th><th>Механизмы / клавиши</th><th>Назначение</th></tr></thead><tbody>'
+               +"".join(row(e) for e in ch)+'</tbody></table>',
+               "t — от первого угла стены по направлению осей. h — от чистого пола до центра блока. Шаг 71 мм — типовой; уточнить по выбранной серии. (п) — флаг проходной клавиши в проекте.")
+        i+=len(ch)
+
+
+def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,nested,tile_groups,el,add_pg):
+    # One overview of installed floor materials, without a fictitious pattern for unsupported flooring.
+    floors=[r for r in rooms if r.get("floor")]
+    if floors:
+        palette=["#eee7db","#e0e7e9","#e9ddd3","#e6ebda","#dddde4"]
+        keys=list(dict.fromkeys(r["floor"].get("name") or r["floor"].get("kind") or "Не задано" for r in floors))
+        colors={k:palette[i%len(palette)] for i,k in enumerate(keys)}
+        def floor_ov(tx,ty,s):
+            out=[]
+            for r in floors:
+                k=r["floor"].get("name") or r["floor"].get("kind") or "Не задано"
+                p=" ".join(f"{tx(a):.2f},{ty(b):.2f}" for a,b in r["points"])
+                cx,cy=visual_label_center(r["points"])
+                out.append(f'<polygon points="{p}" fill="{colors[k]}" stroke="#475569" stroke-width="1.6"/>')
+                out.append(pill_text(tx(cx),ty(cy),f'{keys.index(k)+1} · {poly_area(r["points"])/1e6:.2f} м²',fs=10))
+            return "".join(out)
+        rows=[]
+        for i,k in enumerate(keys,1):
+            rs=[r for r in floors if (r["floor"].get("name") or r["floor"].get("kind") or "Не задано")==k]
+            rows.append(f'<tr><td style="background:{colors[k]}">{i}</td><td>{esc(k)}</td><td>{sum(poly_area(r["points"]) for r in rs)/1e6:.2f}</td></tr>')
+        add_pg("АР-П","План напольных покрытий","Площади по материалам","a3l",
+               f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms,overlay_fn=floor_ov)}</div><div class="planside"><table><thead><tr><th>№</th><th>Материал</th><th>м²</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div></div>',
+               "Площади по геометрии помещений без запаса; детальная раскладка плитки — на листах помещения.")
+    for ri,r in enumerate(rooms,1):
+        if r["id"] not in room_wall_data:continue
+        merged,walls=room_wall_data[r["id"]]; nodes=room_box_nodes.get(r["id"],[]); floor=room_floor_lays.get(r["id"])
+        tile=bool(nodes or floor or any(w["tile_lays"] for w in walls))
+        # Wall rows limited by actual wall length; very long runs retain continuation sheets.
+        limit=12000 if tile else 15500
+        strips=[]; run=[]; length=0
+        for w in walls:
+            if run and length+w["len"]>limit:
+                strips.append(run);run=[];length=0
+            run.append(w);length+=w["len"]
+        if run:strips.append(run)
+        active=[w["k"] for w in walls]
+        if tile:
+            material_lays=[lay for w in walls for lay in w["tile_lays"]]+[n[3] for n in nodes]+([floor] if floor else [])
+            summary={}
+            for lay in material_lays:
+                k=lay.get("material_key")
+                q=summary.setdefault(k,{"lay":lay,"area":0});q["area"]+=lay["area"]
+            mats=[]
+            for k,q in summary.items():
+                l=q["lay"]
+                mats.append(f'<tr><td><b>{esc(l.get("mat_code",""))}</b></td><td>{esc(l["name"])}<br>{l["zw"]:g}×{l["zh"]:g} · шов {l["gap"]:g}</td><td>{q["area"]/1e6:.2f}</td><td>{nested.get(k,{}).get("purch_opt","—")}</td></tr>')
+            mat_table='<table class="mini"><thead><tr><th>Код</th><th>Формат / шов, мм</th><th>м² *</th><th>шт. **</th></tr></thead><tbody>'+"".join(mats)+'</tbody></table>'
+            important=[n for n in nodes if "Фасад" in n[0] or ("Экран ванны" in n[0] and "Фронт" in n[0])]
+            main_nodes=important[:2]; rest=[n for n in nodes if n not in main_nodes]
+            for i,strip in enumerate(strips):
+                active=[w["k"] for w in strip]
+                drawing=render_diafilm_strip_svg(r,merged,strip,1200,330,compact=True)
+                if i==0:
+                    mini=render_mini_plan_svg(r,merged,active,320,250)
+                    floor_html=render_tile_floor_svg(r,floor,340,270) if floor else ""
+                    nhtml="".join(render_detail_node_svg(n[0],n[1],n[2],n[3],"",300,190,compact=True) for n in main_nodes)
+                    screen_alert = any((it.get("bathScreen297") or {}).get("niche",{}).get("enabled") and not all(float((it.get("bathScreen297") or {}).get("niche",{}).get(k) or 0)>0 for k in ("width","height","depth")) for it in r.get("items",[]))
+                    if screen_alert:
+                        nhtml += '<p class="shortwarn">Ниша экрана: не заданы высота/глубина.</p>'
+                    bottom=f'<div class="tilebottom"><div><h3>Ориентация стен</h3>{mini}<h3>Материалы</h3>{mat_table}</div><div><h3>Раскладка пола</h3>{floor_html or "<p>Не задана.</p>"}</div><div><h3>Основные узлы</h3>{nhtml or "<p>Отдельные узлы не заданы.</p>"}</div></div>'
+                else:
+                    bottom=f'<div class="tilecont">{render_mini_plan_svg(r,merged,active,320,250)}{mat_table}</div>'
+                add_pg(f"ПЛ-{ri}.{i+1}",f"Раскладка плитки · {r['name']}","Развёртка, привязки и узлы","a3l",
+                       f'<div class="compactstrip">{drawing}</div>{bottom}',"Оси совпадают с планом помещения. Красная отметка — начало укладки по настройке. * Площадь зон до исключения микроподрезок. ** Закупка по всему проекту с запасом, см. ПЛ-З.")
+            # Identical surfaces share one drawing with an explicit name list and count.
+            def signature(n):
+                lay=n[3]
+                return (round(n[1],3),round(n[2],3),lay.get("material_key"),lay["gap"],
+                    tuple((tuple(tuple(round(q[k],3) for k in ("t1","h1","t2","h2")) for q in p["parts"]),tuple(p["miter_sides"])) for p in lay["pieces"]))
+            groups={}
+            for n in rest:
+                groups.setdefault(signature(n),[]).append(n)
+            grouped=[]
+            for g in groups.values():
+                n=g[0]
+                if len(g)>1:
+                    label="; ".join(x[0] for x in g)
+                    # Compact combined labels for equal shelves and niche top/bottom.
+                    if all(x[0].startswith(("Ниша · ","Полка ")) for x in g):
+                        label=f"Одинаковые грани · {len(g)} шт."
+                    grouped.append((label,n[1],n[2],n[3],n[4],"; ".join(x[0] for x in g),len(g)))
+                else:
+                    grouped.append((*n,"",1))
+            rest=grouped
+            for j in range(0,len(rest),12):
+                ch=rest[j:j+12]
+                cards="".join(f'<div class="nodecompact">{render_detail_node_svg(n[0],n[1],n[2],n[3],"",300,205,compact=True)}'+(f'<p class="nodecount"><b>{n[6]} одинаковых граней:</b> {esc(n[5])}</p>' if n[6]>1 else "")+'</div>' for n in ch)
+                add_pg(f"ПЛ-{ri}.У{j//12+1}",f"Примыкания, ниши и полки · {r['name']}","Детали облицовки","a3l",f'<div class="nodegrid">{cards}</div>',"Красно-малиновая линия — запил 45°. Размеры чистовой облицовки в мм.")
+        else:
+            for i in range(0,len(strips),2):
+                run=strips[i:i+2]
+                active=[w["k"] for strip in run for w in strip]
+                mini=render_mini_plan_svg(r,merged,active,300,245)
+                ce=r.get("dropC") or r.get("ceiling")
+                info=f'<h3>Отделка</h3><p>Потолок: {ce:g} мм<br>Пол: {esc((r.get("floor") or {}).get("name") or "не задан")}</p>'
+                draw="".join(f'<div class="compactstrip">{render_diafilm_strip_svg(r,merged,strip,960,430 if len(run)==1 else 300,compact=True)}</div>' for strip in run)
+                add_pg(f"АР-Р{ri}.{i//2+1}",f"Развёртки стен · {r['name']}","Привязки оборудования и отделка","a3l",
+                       f'<div class="diaflay"><div class="diafleft">{mini}{info}</div><div class="diafright">{draw}</div></div>',
+                       "У точки указаны марка / высота центра от чистого пола в мм. Горизонтальные привязки и состав рамок — в ведомости электроточек.")
+
+
+def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=False, strict_mounting_gate=False, compact=True):
     proj = json.load(open(json_path, encoding="utf-8"))
     rooms = [r for r in (proj.get("rooms") or []) if len(r.get("points") or []) >= 3 and not r.get("common") and not COMMON_RE.match(str(r.get("name") or ""))]
     if not rooms: raise ValueError("No valid rooms in project JSON")
@@ -1508,7 +1821,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
         raise RuntimeError(f"BLOCKED: {len(el['blocking_errors'])} electrical mounting errors: {el['blocking_errors'][:3]}")
 
     tile_groups, all_miter_details, all_micro_slivers = {}, [], []
-    room_tile_areas, room_wall_data, room_box_nodes = {}, {}, {}
+    room_tile_areas, room_wall_data, room_box_nodes, room_floor_lays = {}, {}, {}, {}
     occluded_total_m2 = 0.0
     grout_by_color = {}
 
@@ -1567,7 +1880,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
                 mkey = tile_material_group_key(lay, z)
-                grp = tile_groups.setdefault(mkey, {"sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z.get("reserve")) if z.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
+                lay["material_key"] = mkey
+                grp = tile_groups.setdefault(mkey, {"name": lay["name"], "article": z.get("article") or z.get("sku") or "", "sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z.get("reserve")) if z.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
                 grp["pcs"].extend(lay["pieces"]); grp["where"].add("Стены"); grp["rooms"].add(r["name"])
 
             wall_entries.append({"k": k, "start_ax": ax_let(k), "end_ax": ax_let((k+1)%wcnt), "len": L, "openings": openings, "silhouettes": sils, "elec_pts": elecs, "tile_lays": tile_lays})
@@ -1625,7 +1939,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
                 mkey = tile_material_group_key(lay, z)
-                grp = tile_groups.setdefault(mkey, {"sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z.get("reserve")) if z.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
+                lay["material_key"] = mkey
+                grp = tile_groups.setdefault(mkey, {"name": lay["name"], "article": z.get("article") or z.get("sku") or "", "sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z.get("reserve")) if z.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
                 grp["pcs"].extend(lay["pieces"]); grp["where"].add("Короба и ниши"); grp["rooms"].add(r["name"])
 
         # Bath Screen (Экран ванны из керамогранита): none / factory (excluded) / tiled (included in joint nesting!)
@@ -1678,7 +1993,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             if "right" in sides:
                 bs_faces.append(("right", f"Экран ванны {bath_idx} · Правый торец", max(100.0, bd_b - recess), bh_b, [], "М 1:10"))
             # v297 niche: subtract the front opening and include its inner tiled faces when requested.
-            if is_v297 and niche.get("enabled") and niche.get("tiled"):
+            if is_v297 and niche.get("enabled") and niche.get("tiled") and all(float(niche.get(k) or 0)>0 for k in ("width","height","depth")):
                 nw = max(1.0, float(niche.get("width") or 0))
                 nh = max(1.0, float(niche.get("height") or 0))
                 nd = max(1.0, float(niche.get("depth") or 0))
@@ -1705,8 +2020,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                         "h": float(bs.get("h") or inh_b.get("h") or 300),
                         "gap": float(bs.get("gap") if bs.get("gap") is not None else inh_b.get("gap") or 2),
                         "dir": bs.get("dir") or inh_b.get("dir") or "h",
-                        "gridX291": float(bs.get("gridX291") or 0),
-                        "gridY291": float(bs.get("gridY291") or 0),
+                        "off": float(bs.get("gridX291") if bs.get("gridX291") is not None else bs.get("off") or 0),
+                        "offY291": float(bs.get("gridY291") if bs.get("gridY291") is not None else bs.get("offY291") or 0),
                         "col": bs.get("col") or inh_b.get("col") or inh_b.get("colorHex"),
                         "gcol": bs.get("gcol") or inh_b.get("gcol"),
                     })
@@ -1723,7 +2038,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
                 mkey = tile_material_group_key(lay, z_bs)
-                grp = tile_groups.setdefault(mkey, {"sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z_bs.get("reserve")) if z_bs.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
+                lay["material_key"] = mkey
+                grp = tile_groups.setdefault(mkey, {"name": lay["name"], "article": z_bs.get("article") or z_bs.get("sku") or "", "sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z_bs.get("reserve")) if z_bs.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
                 grp["pcs"].extend(lay["pieces"]); grp["where"].add("Экран ванны"); grp["rooms"].add(r["name"])
         if bx_nodes: room_box_nodes[r["id"]] = bx_nodes
 
@@ -1739,6 +2055,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             lay_fl = layout_floor_polygon(r["points"], fl, f"ПЛ{r['name'][:2].upper()}", f"{r['name']} · Пол")
             if lay_fl is None:
                 continue
+            room_floor_lays[r["id"]] = lay_fl
             room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + f_area/1e6
             g_key = GCOL_RU.get(lay_fl["gcol"], lay_fl["gcol"])
             grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((fw+fh)/(fw*fh))*max(1.5, float(fl.get("gap") or 2))*float(fl.get("thick") or 9)*1.6*f_area/1e6)
@@ -1748,7 +2065,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             if is_herringbone:
                 floor_reserve = max(floor_reserve, 15.0)
                 mkey += " [ёлочка]"
-            grp = tile_groups.setdefault(mkey, {"sw": max(fw, fh), "sh": min(fw, fh), "brand": lay_fl["brand"], "reserve": floor_reserve, "pcs": [], "where": set(), "rooms": set(), "herringbone": is_herringbone, "area_based_tiles": 0, "measured_area_mm2": 0.0})
+            lay_fl["material_key"] = mkey
+            grp = tile_groups.setdefault(mkey, {"name": lay_fl["name"], "article": fl.get("article") or fl.get("sku") or "", "sw": max(fw, fh), "sh": min(fw, fh), "brand": lay_fl["brand"], "reserve": floor_reserve, "pcs": [], "where": set(), "rooms": set(), "herringbone": is_herringbone, "area_based_tiles": 0, "measured_area_mm2": 0.0})
             grp["reserve"] = max(grp.get("reserve", 7.0), floor_reserve)
             if is_herringbone:
                 grp["area_based_tiles"] += math.ceil(f_area / max(1.0, fw * fh))
@@ -1771,6 +2089,15 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                       "area_m2": float(v.get("measured_area_mm2", 0.0)) / 1e6,
                       "util": None, "waste_m2": None, "pattern_estimate_only": True})
         nested[k] = n
+    for _, entries in room_wall_data.values():
+        for entry in entries:
+            for lay in entry["tile_lays"]:
+                lay["mat_code"] = nested.get(lay.get("material_key"), {}).get("prefix", "")
+    for nodes in room_box_nodes.values():
+        for _, _, _, lay, _ in nodes:
+            lay["mat_code"] = nested.get(lay.get("material_key"), {}).get("prefix", "")
+    for lay in room_floor_lays.values():
+        lay["mat_code"] = nested.get(lay.get("material_key"), {}).get("prefix", "")
     tot_tile_area = sum(v["area_m2"] for v in nested.values())
     tot_net_opt = sum(v["net_opt"] for v in nested.values())
     tot_res_opt = sum(v["res_opt"] for v in nested.values())
@@ -1789,7 +2116,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
     )
 
     def sheet_frame(code, title, subtitle, cls, main_html, notes_html, scale_txt=""):
-        scl_part = (" · " + scale_txt) if scale_txt else ""
+        scl_part = (" · " + scale_txt) if scale_txt and not compact else ""
         fmt_s = "A3 альб." if cls == "a3l" else "A4 книж."
         pname = esc(proj.get("name") or "Без названия")
         pdate = esc(proj.get("date") or "23.12.2026")
@@ -1814,13 +2141,26 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
         f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, show_dims=True)}</div><div class="planside">{exp_tbl}{leg_ar}</div></div>',
         "1. Все размеры указаны в миллиметрах. 2. Общая площадь указана по фактической геометрии модели без МОП.", "М 1:50")
 
-    # 2. AR-02 Demolition & Partitions
-    src_w = len(((proj.get("src") or {}).get("net") or {}).get("walls") or [])
-    cur_w = len((proj.get("net") or {}).get("walls") or [])
-    add_pg("АР-02", "План демонтажа и монтажа перегородок", f"Контроль стен: исходных {src_w}, текущих {cur_w}", "a3l",
-        f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, show_dims=True)}</div><div class="planside">{exp_tbl}<div class="sideblock"><h3>Аудит конструктива</h3><p>Исходные стены (src): <b>{src_w}</b><br>Текущие стены (net): <b>{cur_w}</b><br>Монтаж перегородок и коробов ГКЛ уточняется по развёрткам.</p></div></div></div>',
-        "1. Все размеры указаны в миллиметрах. 2. Во всех мокрых зонах и местах установки шкафов выдержать углы 90°.", "М 1:50")
-
+    # Demolition and build plan only when measured wall geometry actually differs.
+    def net_geometry(net):
+        ns = {n["id"]: (round(n["x"], 1), round(n["y"], 1)) for n in net.get("nodes", [])}
+        return {(*sorted((ns[w["a"]], ns[w["b"]])), float(w.get("t") or 0))
+                for w in net.get("walls", []) if w["a"] in ns and w["b"] in ns}
+    src_net = (proj.get("src") or {}).get("net") or {}
+    now_net = proj.get("net") or {}
+    if src_net.get("walls") and now_net.get("walls"):
+        old, new = net_geometry(src_net), net_geometry(now_net)
+        removed, added = old-new, new-old
+        if removed or added:
+            def ov_changes(tx,ty,scale):
+                out=[]
+                for walls,col,dash in ((removed,"#b91c1c",' stroke-dasharray="6 3"'),(added,"#047857","")):
+                    for a,b,w in sorted(walls):
+                        out.append(f'<line x1="{tx(a[0])}" y1="{ty(a[1])}" x2="{tx(b[0])}" y2="{ty(b[1])}" stroke="{col}" stroke-width="{max(2,w*scale)}"{dash}/>')
+                return "".join(out)
+            add_pg("АР-02","План демонтажа и монтажа","Изменения относительно обмера","a3l",
+                f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms,overlay_fn=ov_changes,show_dims=True)}</div><div class="planside"><div class="sideblock"><h3>Изменения стен</h3><p style="color:#b91c1c">Демонтаж: {len(removed)}</p><p style="color:#047857">Монтаж: {len(added)}</p></div></div></div>',
+                "Красный пунктир — демонтируемые стены; зелёным — новые. Уточнить конструкцию и согласование изменений до работ.")
     # 3. AR-03 Furniture Plan
     if any(it.get("type") in FURN_TYPES for r in rooms for it in r.get("items", [])):
         add_pg("АР-03", "План расстановки мебели и оборудования", "В реальных габаритах модели", "a3l",
@@ -1828,9 +2168,10 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             "1. Все габариты мебели соответствуют цифровой модели. 2. Привязки оборудования приведены на развёртках стен.", "М 1:50")
 
     # 4. Electrical Plans + Dedicated Mounting Elevations (ЭО-Р) + Explicit Lighting Status!
-    if el["sockets"] or el["switches"] or el["weaks"]:
+    if el["sockets"] or el["switches"] or el["weaks"] or el["panels"]:
         sock_co = []
         for s in el["sockets"]:
+            if compact and s["cat"]=="В рамке выкл.": continue
             albl = s["anchor"]["short"] if s.get("anchor") else ""
             mtag = f" {s['posts']}п" if s["posts"] > 1 else ""
             sock_co.append({"pos": s["pos"], "title": f'{s["mark"]}{mtag} (h={s["h"]})', "sub": f'{albl} · {s["purp"]}' if albl else s["purp"], "col": "#c92a2a" if s["cat"]=="Отд. линия" else "#1864ab"})
@@ -1842,21 +2183,21 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             albl = p["anchor"]["short"] if p.get("anchor") else ""
             sock_co.append({"pos": p["pos"], "title": f'{p["mark"]} (h={p["h"]})', "sub": f'{albl} · Щит распределительный', "col": "#b91c1c"})
         # Also show switches on ЭО-01 when no separate lighting plan exists, so every point is visible on plan
-        if not el["lights"]:
+        if not el["lights"] or compact:
             for sw in el["switches"]:
                 albl = sw["anchor"]["short"] if sw.get("anchor") else ""
-                sock_co.append({"pos": sw["pos"], "title": f'{sw["mark"]} (h={sw["h"]})', "sub": f'{albl} · БЕЗ ГРУППЫ СВЕТА!', "col": "#d9480f"})
+                sock_co.append({"pos": sw["pos"], "title": f'{sw["mark"]} (h={sw["h"]})', "sub": f'{albl} · Выключатель', "col": "#d9480f"})
         leg_so = (
             '<div class="sideblock"><h3>Обозначения ЭО-01</h3><ul class="leg">'
             '<li><i style="background:#1864ab"></i>Бытовые розетки 230 В</li>'
             '<li><i style="background:#c92a2a"></i>Отдельные силовые линии и ЩР</li>'
             '<li><i style="background:#7048e8"></i>Слаботочные сети (UTP, ДМФ, ТВ)</li>'
             '<li><i style="background:#d9480f"></i>Выключатели</li></ul>'
-            '<p style="margin-top:1.5mm">Полные размерные привязки по осям и высотам — на развёртках <b>ЭО-Р</b> и в ведомостях <b>ЭО-СП</b>.</p></div>'
+            '<p style="margin-top:1.5mm">Размерные привязки — на развёртках помещений и в ведомости электроточек.</p></div>'
         )
         add_pg("ЭО-01", "План розеток, силовых выводов и слаботочных сетей", f"Точек 230 В: {len(el['sockets'])} · Выкл.: {len(el['switches'])} · Слаботочка: {len(el['weaks'])}", "a3l",
-            f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, callouts=sock_co)}</div><div class="planside">{exp_tbl}{leg_so}</div></div>',
-            "1. Номера точек на плане, развёртках ЭО-Р и в ведомостях ЭО-СП идентичны. 2. Высоты до центра механизма от +0.000. 3. Цепи мокрых зон защитить УЗО ≤ 30 мА.", "М 1:50")
+            f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, callouts=sock_co, show_furn=True)}</div><div class="planside">{exp_tbl}{leg_so}</div></div>',
+            "Высоты до центра механизма от чистого пола. Марки соответствуют ведомости электроточек.", "М 1:50")
 
     if el["lights"]:
         gcol = {g["id"]: g["col"] for g in el["groups"]}
@@ -1866,6 +2207,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 col = gcol.get(l["gid"], "#334155")
                 lb = l["binding"]
                 ap = lb["anchor_pt"]
+                if l.get("aux"):
+                    g.append(pill_text(tx(ap[0]),ty(ap[1]),l["gid"] or "—",fs=7.5,col=col)); continue
                 # Wall-to-fixture X and Y dimensional anchor lines (blue dashed + mm pill)
                 for h_info in (lb["hx"], lb["hy"]):
                     if not h_info: continue
@@ -1884,10 +2227,10 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                     x, y = tx(px), ty(py)
                     g.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.8" fill="#fff" stroke="{col}" stroke-width="1.6"/><line x1="{x-3.3:.1f}" y1="{y-3.3:.1f}" x2="{x+3.3:.1f}" y2="{y+3.3:.1f}" stroke="{col}" stroke-width="1.1"/><line x1="{x+3.3:.1f}" y1="{y-3.3:.1f}" x2="{x-3.3:.1f}" y2="{y+3.3:.1f}" stroke="{col}" stroke-width="1.1"/>')
             return "".join(g)
-        lt_co = [{"pos": l["binding"]["anchor_pt"], "title": f'{l["gid"] or "Без гр."} ({l["cnt"]} шт · {l["watts"]} Вт)', "sub": f'{l["name"]} · {l["binding"]["short"]}', "col": gcol.get(l["gid"], "#334155")} for l in el["lights"]]
+        lt_co = [{"pos": l["binding"]["anchor_pt"], "title": f'{l["gid"] or "Без гр."} · {l["name"]}' if l.get("aux") else f'{l["gid"] or "Без гр."} ({l["cnt"]} шт)', "sub": f'{l["name"]} · {l["binding"]["short"]}', "col": gcol.get(l["gid"], "#334155")} for l in el["lights"]]
         tot_w = sum(l["watts"] for l in el["lights"])
-        add_pg("ЭО-02", "План размещения светильников с привязками", f"Групп: {len(el['groups'])} · Мощность: {tot_w} Вт", "a3l",
-            f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, overlay_fn=ov_lt_axes, callouts=lt_co)}</div><div class="planside">{exp_tbl}<div class="sideblock"><h3>Обозначения ЭО-02</h3><p>Перекрестия в круге — светильники.<br><b style="color:#1d4ed8">Синий пунктир</b> — привязка центра первого светильника от ближайших стен (X, Y, мм).<br><b>Цветной пунктир</b> — шаг между центрами светильников в ряду/сетке (мм).<br>Сводная таблица привязок — на листе <b>ЭО-СП.1</b>.</p></div></div></div>',
+        add_pg("ЭО-02", "План размещения светильников с привязками", f"Групп: {len(el['groups'])}", "a3l",
+            f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, overlay_fn=ov_lt_axes, callouts=lt_co, show_furn=True)}</div><div class="planside">{exp_tbl}<div class="sideblock"><h3>Обозначения ЭО-02</h3><p>Перекрестия в круге — светильники.<br><b style="color:#1d4ed8">Синий пунктир</b> — привязка центра первого светильника от ближайших стен (X, Y, мм).<br><b>Цветной пунктир</b> — шаг между центрами светильников в ряду/сетке (мм).<br>Подсветка карнизов и зеркал обозначена группой; точки монтажа уточняются по изделию.</p></div></div></div>',
             "1. Все привязки потолочных светильников указаны от чистовой поверхности ближайших стен до центров приборов (мм). 2. Для влажных зон применять светильники IP44–IP65.", "М 1:50")
 
         def ov_sw_arcs(tx, ty, s):
@@ -1916,12 +2259,14 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                         g.append(f'<path d="M{sx:.1f},{sy:.1f} Q{cx_a:.1f},{cy_a:.1f} {dx:.1f},{dy:.1f}" fill="none" stroke="{col}" stroke-width="1.3" stroke-dasharray="{dash}" opacity="0.82"/>')
             return "".join(g)
         sw_co = [{"pos": sw["pos"], "title": f'{sw["mark"]} (h={sw["h"]})', "sub": ", ".join(f'{c["gid"]}{"(п)" if c["pass"] else ""}' for c in sw["cgs"]) or "НЕ НАЗНАЧЕНО!", "col": "#d9480f"} for sw in el["switches"]]
+        key_rows = "".join(f'<tr><td><b>{esc(sw["mark"])}</b></td><td>{esc(compact_switch_keys(sw))}</td></tr>' for sw in el["switches"])
+        key_table = f'<div class="sideblock"><h3>Клавиши → группы</h3><table class="mini"><tbody>{key_rows}</tbody></table></div>' if compact else ""
         add_pg("ЭО-03", "План распределения групп светильников к выключателям", f"Выключателей: {len(el['switches'])} · дуги связей на плане", "a3l",
-            f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, overlay_fn=ov_sw_arcs, callouts=sw_co)}</div><div class="planside">{exp_tbl}<div class="sideblock"><h3>Обозначения ЭО-03</h3><p>Цветные пунктирные дуги связывают каждый выключатель с управляемой группой светильников. Индекс <b>(п)</b> — проходная/перекрёстная клавиша.</p></div></div></div>',
-            "1. Данный лист рассматривать совместно со схемой ЭО-04 и развёртками ЭО-Р. 2. Все высоты от чистового пола.", "М 1:50")
+            f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, overlay_fn=ov_sw_arcs, callouts=sw_co, show_furn=True)}</div><div class="planside">{key_table}<div class="sideblock"><h3>Обозначения ЭО-03</h3><p>Цветные пунктирные дуги связывают каждый выключатель с управляемой группой светильников. Индекс <b>(п)</b> — проходная/перекрёстная клавиша.</p></div></div></div>',
+            "См. ведомость точек и развёртки помещений. Связи неполных групп уточнить до монтажа.", "М 1:50")
 
     # ALWAYS emit ЭО-04 when switches OR lights exist — so unassigned switches (e.g. Galerny) are explicitly shown as INCOMPLETE!
-    if el["lights"] or el["switches"]:
+    if not compact and (el["lights"] or el["switches"]):
         all_aud = el["incomplete_warns"] + el["anomalies"]
         anom_items = "".join(f"<li>{esc(a)}</li>" for a in all_aud)
         if el["lighting_status"] == "incomplete_unassigned":
@@ -1939,8 +2284,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
 
     # Spatial switch-location plans: one room per sheet, with explicit key -> group -> luminaire mapping.
     switch_plan_no = 1
-    for r in rooms:
-        room_switches = [sw for sw in el["switches"] if sw["room"] == r["name"]]
+    for r in ([] if compact else rooms):
+        room_switches = [sw for sw in el["switches"] if sw["room_id"] == r["id"]]
         if not room_switches:
             continue
         def switch_group_text(sw):
@@ -1961,7 +2306,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             for sw in room_switches if sw.get("pos")
         ]
         switch_rows = "".join(
-            f'<tr><td><b>{esc(sw["mark"])}</b></td><td>{esc(sw.get("axis_pair") or "—")}<br><small>{esc((sw.get("anchor") or {}).get("full") or "Нет горизонтальной привязки")}</small></td><td>{sw.get("h") if sw.get("h") is not None else "—"}</td><td>{esc(sw.get("frame_spec") or "1п")}</td><td>{esc(switch_group_text(sw))}</td></tr>'
+            f'<tr><td><b>{esc(sw["mark"])}</b></td><td>{esc(sw.get("axis_pair") or "—")}<br><small>{esc((sw.get("anchor") or {}).get("label") or "Нет горизонтальной привязки")}</small></td><td>{sw.get("h") if sw.get("h") is not None else "—"}</td><td>{esc(sw.get("frame_spec") or "1п")}</td><td>{esc(switch_group_text(sw))}</td></tr>'
             for sw in room_switches
         )
         add_pg(
@@ -1977,7 +2322,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
     for r in rooms:
         for wb in el["wall_bundles"].get(r["id"], []):
             all_elec_walls.append((r, merged_by_room[r["id"]], wb))
-    for ei in range(0, len(all_elec_walls), 2):
+    for ei in range(0, 0 if compact else len(all_elec_walls), 2):
         chunk = all_elec_walls[ei:ei+2]
         no = ei // 2 + 1
         r0, m0, wb0 = chunk[0]
@@ -2048,8 +2393,10 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             f'<div class="planlay"><div class="planmain">{render_plan_svg(rooms, overlay_fn=ov_hf, callouts=hvac_co, show_furn=True)}</div><div class="planside">{exp_tbl}<div class="sideblock"><h3>Обозначения ОВ-01</h3><ul class="leg"><li><i style="background:#fee2e2;border:1px solid #dc2626"></i>Электрический тёплый пол (≤ 31 °C СП 60.13330.2020)</li><li><i style="background:#dc2626"></i>Радиаторы, полотенцесуш., термостат</li><li><i style="background:#0284c7"></i>Кондиционирование и вентиляция</li></ul></div></div></div>',
             "1. Тёплый пол укладывать с отступом 100–150 мм от стен и стационарной мебели/сантехники. 2. Защита цепи УЗО ≤ 30 мА.", "М 1:50")
 
-    # 7. Universal Automatic "Diafilm" Wall Elevations for EVERY Room
-    for r in rooms:
+    # 7. Compact room documents: floor + walls + key nodes; expanded legacy output on request.
+    if compact:
+        add_compact_room_pages(rooms, room_wall_data, room_box_nodes, room_floor_lays, nested, tile_groups, el, add_pg)
+    for r in ([] if compact else rooms):
         merged, wall_entries = room_wall_data[r["id"]]
         has_tiles = any(we["tile_lays"] for we in wall_entries)
         perim = sum(we["len"] for we in wall_entries)
@@ -2103,7 +2450,9 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                     "М 1:20 / 1:10 / 1:5")
 
     # 8. Electrical Schedules with Unambiguous Mounting Anchors, Multi-Post Pitch & Lighting Status (A4P)
-    if el["sockets"] or el["switches"] or el["weaks"]:
+    if compact and el["pts_by_id"]:
+        add_compact_electrical_schedule(el, add_pg)
+    if not compact and (el["sockets"] or el["switches"] or el["weaks"]):
         sw_rows_list = []
         for sw in el["switches"]:
             cg_parts = [f'П{c["post"]}.К{c["key"]} → <b>{esc(c["gid"])}</b>{" (прох.)" if c["pass"] else ""}' for c in sw["cgs"]]
@@ -2172,7 +2521,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             cuts_label = f'{v["net_opt"]} по площади / —' if v.get("pattern_estimate_only") else f'{v["wholes"]} / {v["cuts"]}'
             reuse_label = "—" if v.get("pattern_estimate_only") else str(v["reused"])
             waste_label = "—" if v.get("waste_m2") is None else f'{v["waste_m2"]:.2f} м²'
-            art_rows.append(f'<tr><td><b>{v["prefix"]} · {esc(k)}</b></td><td>{esc(tile_groups[k]["brand"])}</td><td>{esc(wh_s)}</td><td>{v["area_m2"]:.2f}</td><td>{cuts_label}</td><td><b>{reuse_label}</b></td><td><b>{v["purch_opt"]} шт</b> ({v["net_opt"]}+{v["res_opt"]})</td><td>{v["purch_cons"]} шт</td><td>{waste_label}</td></tr>')
+            art_rows.append(f'<tr><td><b>{v["prefix"]} · {esc(tile_groups[k].get("name") or k)} {esc(tile_groups[k].get("article") or "")}</b></td><td>{esc(tile_groups[k]["brand"])}</td><td>{esc(wh_s)}</td><td>{v["area_m2"]:.2f}</td><td>{cuts_label}</td><td><b>{reuse_label}</b></td><td><b>{v["purch_opt"]} шт</b> ({v["net_opt"]}+{v["res_opt"]})</td><td>{v["purch_cons"]} шт</td><td>{waste_label}</td></tr>')
         tot_wh = sum(v["wholes"] for v in nested.values())
         tot_ct = sum(v["cuts"] for v in nested.values())
         tot_ws = sum(v["waste_m2"] or 0 for v in nested.values())
@@ -2182,18 +2531,18 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
         hb_note = '<div class="box-warn"><b>Ёлочка:</b> закупка рассчитана по чистой площади с запасом не менее 15%. Ведомость не содержит карты отдельных подрезок и повторного использования обрезков; отходы и число подрезанных деталей для этой раскладки не заявляются.</div>' if has_herringbone_estimate else ""
         rm_rows = "".join(f'<tr><td>Площадь облицовки: {esc(rn)}</td><td><b>{ra:.2f} м²</b></td><td>Без двойного учёта перекрытых слоёв (исключено {occluded_total_m2:.2f} м²)</td></tr>' for rn, ra in sorted(room_tile_areas.items()))
 
-        add_pg("ПЛ-З", "Сводная ведомость плитки, затирки, профилей и запила 45°", f"Общая чистая площадь: {tot_tile_area:.2f} м²", "a4p",
+        add_pg("ПЛ-З", "Сводная ведомость плитки, затирки, профилей и запила 45°", f"Общая чистая площадь: {tot_tile_area:.2f} м²", "a3l" if compact else "a4p",
             '<h3>Ведомость плитки по артикулам (сравнение: С обрезками vs БЕЗ обрезков)</h3>'
             '<table><thead><tr><th>Код / Наименование</th><th>Бренд/колл.</th><th>Где</th><th>Чистая S, м²</th><th>Целых / подр.</th><th>Обрезков</th><th>К закупке (с запасом)</th><th>Без обрезков</th><th>Отходы</th></tr></thead><tbody>'
             + "".join(art_rows)
             + f'<tr class="tot"><td colspan="3"><b>ИТОГО ПЛИТКА ПО ОБЪЕКТУ</b></td><td><b>{tot_tile_area:.2f} м²</b></td><td><b>{total_piece_label}</b></td><td><b>{tot_reused}</b></td><td><b>{tot_purch_opt} шт</b></td><td><b>{tot_purch_cons} шт</b></td><td><b>{tot_ws:.2f} м²</b></td></tr></tbody></table>'
             + '<h3>Распределение по помещениям, затирка, клей и обработка углов</h3>'
             + '<table><thead><tr><th>Позиция</th><th>Значение</th><th>Примечание</th></tr></thead><tbody>'
-            + hb_note + rm_rows + grout_rows
+            + rm_rows + grout_rows
             + f'<tr><td>Клей плиточный (C2TE S1)</td><td><b>{tot_tile_area*6.0:.1f} кг</b></td><td>Расход ~6 кг/м² по чистой площади</td></tr>'
             + f'<tr><td>Запил внешних углов под 45° (заусовка)</td><td><b>{total_miter_m:.2f} м.п. ({len(all_miter_details)} кромок)</b></td><td>Припуск +2 мм учтён в раскрое; альтернатива — наружный профиль</td></tr>'
-            + '</tbody></table>' + sliver_warn,
-            "Запас 7% начислен один раз по материалу после агрегации. Утверждённая композиция швов не изменялась ради экономии.", "")
+            + '</tbody></table>' + hb_note + sliver_warn,
+            "Количество к закупке включает заданный в проекте запас; расчёт предварительный. Клей и затирка — оценки по площади.", "")
 
         if include_cutting_appendix:
             all_sheets = [(k, sh) for k, v in nested.items() for sh in v["sheets"]]
@@ -2241,7 +2590,24 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
         f'<div class="box-ok"><b>Сводка проекта (универсальный движок FlatDesigner):</b> помещений: <b>{len(rooms)}</b> ({exp_tot:.2f} м²) · электроточек с привязкой: <b>{len(el["pts_by_id"])}</b> (развёрток ЭО-Р: <b>{(len(all_elec_walls)+1)//2}</b>) · групп света: <b>{len(el["groups"])}</b> · площадь плитки: <b>{tot_tile_area:.2f} м²</b> ({tot_purch_opt} шт к закупке, {tot_reused} обрезков, {total_miter_m:.2f} м.п. запила 45°).</div>'
         + readiness_box
     )
-    toc_page = sheet_frame("ОД-01", "Ведомость рабочих чертежей и общие данные", "Единый универсальный комплект рабочей документации", "a4p", toc_main, "1. Все размеры в мм, площади в м². 2. Исходные данные JSON не изменяются.", "")
+    if compact:
+        audit = el["blocking_errors"] + el["incomplete_warns"] + el["anomalies"]
+        tile_alerts = []
+        if all_micro_slivers:
+            tile_alerts.append(f"Плитка: {len(all_micro_slivers)} подрезок шириной менее 10 мм исключены из расчёта; узкую подрезку необходимо согласовать.")
+        for rr in rooms:
+            for it in rr.get("items", []):
+                ni = (it.get("bathScreen297") or {}).get("niche") or {}
+                if ni.get("enabled") and not all(float(ni.get(k) or 0)>0 for k in ("width","height","depth")):
+                    tile_alerts.append(f"{rr['name']}: параметры ниши экрана ванны неполные; высоту и глубину уточнить до заказа.")
+        warnings = "".join(f"<li>{esc(a)}</li>" for a in audit+tile_alerts)
+        toc_main = (
+            '<div class="compacttoc"><div><table><thead><tr><th>Лист</th><th>Шифр</th><th>Наименование</th><th>Формат</th></tr></thead><tbody>'
+            '<tr><td>1</td><td>ОД-01</td><td>Состав комплекта</td><td>A3 альб.</td></tr>'
+            + toc_rows + '</tbody></table></div><div><h3>Требует уточнения до работ</h3>'
+            + (f'<ul class="audit">{warnings}</ul>' if warnings else '<p>По автоматической проверке замечаний нет.</p>')
+            + '<p>Исходный проект не изменён. Размеры в мм. Высоты — от чистого пола.</p></div></div>')
+    toc_page = sheet_frame("ОД-01", "Ведомость рабочих чертежей и общие данные", "Рабочие чертежи", "a3l" if compact else "a4p", toc_main, "1. Все размеры в мм, площади в м². 2. Исходные данные JSON не изменяются.", "")
     all_pages = [toc_page] + [p[3] for p in pages]
     tot_p = len(all_pages)
     numbered = [pg.replace("__PNO__", f"Лист {i+1} из {tot_p}") for i, pg in enumerate(all_pages)]
@@ -2293,6 +2659,24 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
     .box-err {{ background: #fef2f2; border: 1.1px solid #dc2626; padding: 1.8mm 2.3mm; margin-top: 1.8mm; font-size: 6.9pt; color: #991b1b; }}
     .box-warn ul.cols2 {{ columns: 2; column-gap: 6mm; margin: 1mm 0 0 4mm; padding: 0; }}
     .box-err ul {{ margin: 1mm 0 0 4mm; padding: 0; }}
+    .compacttoc {{ display:grid; grid-template-columns: 1.15fr 1fr; gap: 7mm; }}
+    .audit {{ font-size: 7.5pt; margin: 0; padding-left: 5mm; line-height: 1.4; }}
+    .audit li {{ margin-bottom: 1.4mm; }}
+    .compactstrip svg {{ width:100%; height:auto; display:block; }}
+    .tilebottom {{ display:grid; grid-template-columns: 1fr 1.05fr 1.2fr; gap: 4mm; align-items:start; }}
+    .tilebottom svg {{ width:100%; height:auto; display:block; max-height: 84mm; }}
+    .tilebottom > div:last-child svg {{ max-height:57mm; }}
+    .tilebottom > div:first-child svg {{ max-height:65mm; }}
+    .tilebottom h3 {{ margin: .8mm 0 1mm; color:#1e293b; border-bottom:.5px solid #94a3b8; }}
+    .tilecont {{ display:grid; grid-template-columns: 100mm 120mm; gap:6mm; }}
+    .tilecont svg {{ width: 100%; max-height:90mm; }}
+    .nodegrid {{ display:grid; grid-template-columns: repeat(4,1fr); gap:1.6mm; }}
+    .nodecompact {{ border: .5px solid #cbd5e1; }}
+    .nodecount {{ margin: .4mm 1.7mm 1.3mm; font-size: 7.3pt; line-height:1.25; }}
+    .shortwarn {{ margin: 0; color:#991b1b; font-size:7.3pt; }}
+    .nodecompact svg {{ width:100%; height:auto; display:block; max-height:74mm; }}
+    table.compactpoints {{ font-size:7.6pt; }}
+    table.compactpoints th, table.compactpoints td {{ padding:.85mm 1.15mm; }}
     .bottombar {{ margin-top: auto; padding-top: 1.8mm; border-top: 0.8px solid #94a3b8; display: grid; grid-template-columns: 1fr 132mm; gap: 4mm; align-items: end; }}
     .page.a4p .bottombar {{ grid-template-columns: 1fr 98mm; }}
     .notes {{ font-size: 6.3pt; color: #475569; line-height: 1.32; }}
@@ -2303,13 +2687,16 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
     table.stamp td.st-logo b {{ font-size: 8.8pt; }}
     </style></head><body>{"".join(numbered)}</body></html>"""
 
-    weasyprint.HTML(string=doc_html).write_pdf(pdf_out_path)
+    doc = weasyprint.HTML(string=doc_html).render()
+    if compact and len(doc.pages) != tot_p:
+        raise RuntimeError(f"PDF pagination mismatch: {tot_p} logical versus {len(doc.pages)} physical pages")
+    doc.write_pdf(pdf_out_path)
     return {
         "project": proj.get("name"),
         "rooms": len(rooms),
         "pages": tot_p,
-        "a3l": sum(1 for p in pages if p[2] == "A3 альб."),
-        "a4p": 1 + sum(1 for p in pages if p[2] == "A4 книж."),
+        "a3l": int(compact) + sum(1 for p in pages if p[2] == "A3 альб."),
+        "a4p": int(not compact) + sum(1 for p in pages if p[2] == "A4 книж."),
         "size_kb": round(os.path.getsize(pdf_out_path) / 1024.0, 1),
         "elec_points": len(el["pts_by_id"]),
         "elec_mounting_walls": len(all_elec_walls),
@@ -2328,8 +2715,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Usage: universal_doc_generator.py <input.json> <output.pdf> [--strict]")
+        print("Usage: universal_doc_generator.py <input.json> <output.pdf> [--strict] [--detailed] [--cutting]")
         sys.exit(1)
     strict = "--strict" in sys.argv[3:]
-    res = generate_universal_pdf(sys.argv[1], sys.argv[2], strict_mounting_gate=strict)
+    res = generate_universal_pdf(sys.argv[1], sys.argv[2], strict_mounting_gate=strict, compact="--detailed" not in sys.argv[3:], include_cutting_appendix="--cutting" in sys.argv[3:])
     print(json.dumps(res, ensure_ascii=False))
