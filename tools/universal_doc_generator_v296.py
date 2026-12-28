@@ -996,7 +996,33 @@ def render_elec_wall_mounting_svg(wb, W_box=940, H_box=318):
 
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_box}" height="{H_box}" viewBox="0 0 {W_box} {H_box}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
-def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_id="", niche_rect=None, miter_allow=2.0, min_dim=10.0):
+def anchored_wall_columns(lo,hi,stock,gap,side,min_cut=30.0):
+    """Fixed factory edge at physical start, with standard joint spacing.
+    If the far-edge remainder is too narrow, balance only its adjacent
+    stock column; never alter the first full module at the start edge.
+    Return coordinates, not rounded pixel positions."""
+    length=hi-lo
+    if length<=0 or stock<=0 or gap<0:return [],False
+    intervals=[]; x=0.0
+    while x<length-1e-6:
+        intervals.append((x,min(x+stock,length)))
+        x+=stock+gap
+    balanced=False
+    # Room for two cut columns and at least one preserved whole start tile.
+    if len(intervals)>=3 and intervals[-1][1]-intervals[-1][0]<min_cut:
+        a=intervals[-2][0]; b=length; w=(b-a-gap)/2
+        if min_cut<=w<=stock:
+            intervals[-2:]=[(a,a+w),(a+w+gap,b)]
+            balanced=True
+    # If the total length ends inside a joint, any residual joint is intentional.
+    if side=="right":
+        intervals=[(hi-b,hi-a) for a,b in reversed(intervals)]
+    else:
+        intervals=[(lo+a,lo+b) for a,b in intervals]
+    return intervals,balanced
+
+
+def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_id="", niche_rect=None, miter_allow=2.0, min_dim=10.0, anchor_side=None):
     wn, hn = float(z.get("w") or 600), float(z.get("h") or 600)
     d = "v" if z.get("dir") == "v" else "h"
     zw, zh = (min(wn, hn), max(wn, hn)) if d == "v" else (max(wn, hn), min(wn, hn))
@@ -1007,6 +1033,10 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
     y0 = Z["h2"] - nr*H if z.get("startY")=="ceil" else Z["h1"]
     x0 = Z["t2"] - nc*W if z.get("startX")=="right" else ((Z["t1"]+Z["t2"])/2 - nc*W/2 if z.get("startX")=="center" else Z["t1"])
     x0 += float(z.get("off") or 0); y0 += float(z.get("offY291") or 0)
+    fixed_cols=None; balanced=False
+    if anchor_side in ("left","right") and not float(z.get("shift") or 0):
+        fixed_cols,balanced=anchored_wall_columns(Z["t1"],Z["t2"],zw,gap,anchor_side)
+        x0=Z["t1"] if anchor_side=="left" else Z["t2"]-zw
     pieces, micro_slivers, miter_details, sliver_pieces = [], [], [], []
     seq = 0; miter_mm = 0.0
     area = sum(rarea(q) for q in eff_region)
@@ -1015,12 +1045,16 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
             y = y0 + row*H
             if y + zh <= Z["h1"] + 0.5 or y >= Z["h2"] - 0.5: continue
             start = x0 - mod_pos(float(z.get("shift") or 0)*zw*row, W)
-            col = math.floor((Z["t1"]-start)/W) - 1
-            while True:
-                x = start + col*W; col += 1
+            if fixed_cols is not None:
+                cols=fixed_cols
+            else:
+                lo=math.floor((Z["t1"]-start)/W)-1
+                hi=math.ceil((Z["t2"]-start)/W)+1
+                cols=((start+col*W,start+col*W+zw) for col in range(lo,hi))
+            for x,x2 in cols:
                 if x >= Z["t2"] - 0.5: break
-                if x + zw <= Z["t1"] + 0.5: continue
-                c = {"t1": x, "t2": x+zw, "h1": y, "h2": y+zh}
+                if x2 <= Z["t1"] + 0.5: continue
+                c = {"t1": x, "t2": x2, "h1": y, "h2": y+zh}
                 parts = [inter for q in eff_region if (inter := rinter(q, c)) and rarea(inter) > 0.01]
                 a = sum(rarea(q) for q in parts)
                 if a < 0.01: continue
@@ -1062,7 +1096,8 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
                     pieces.append({**p, "id": pid, "surf": surf_label, "whole": whole and p["rectangular"], "blankW": bw, "blankH": bh, "miter_sides": ms, "has_miter": bool(ms)})
     return {
         "Z": Z, "zw": zw, "zh": zh, "gap": gap, "x0": x0, "y0": y0,
-        "startX": z.get("startX") or "left", "startY": z.get("startY") or "floor",
+        "startX": anchor_side or z.get("startX") or "left", "startY": z.get("startY") or "floor",
+        "anchor_side":anchor_side if fixed_cols is not None else None,"balanced_edge":balanced,
         "off": float(z.get("off") or 0), "area": area, "pieces": pieces,
         "micro_slivers": micro_slivers, "sliver_pieces": sliver_pieces, "miter_m": miter_mm/1000.0, "miter_details": miter_details,
         "col": col_hex(z.get("col")), "gcol": z.get("gcol") or "lgrey",
@@ -1078,13 +1113,36 @@ def min_cut_dimension(lay):
     ds += [min(q["t2"]-q["t1"],q["h2"]-q["h1"]) for p in pcs if not p["rectangular"] for q in p["parts"]]
     return min(ds,default=0.)
 
-def propose_wall_phase(z,eff,prefix,name,baseline):
-    """Optional preview: shift the vertical joint grid only. Never change stock,
-    wall geometry, course heights, or saved project phase. Prefer a minimum
-    100 mm cut if achievable. Only trigger on very narrow pieces <30 mm.
-    Return the original layout if no improvement."""
+def box_anchor_side(z,box_contacts):
+    """Detect a zone endpoint next to a full-height box face. Do not select
+    ambiguous two-sided contacts or partial-height protrusions."""
+    Z=rect(z["t1"],z["h1"],z["t2"],z["h2"])
+    tol=max(4.,float(z.get("gap") or 2)+2.)
+    sides=set()
+    for c in box_contacts:
+        if c["h1"]>Z["h1"]+tol or c["h2"]<Z["h2"]-tol:continue
+        if abs(c["t1"]-Z["t2"])<=tol:sides.add("right")
+        if abs(c["t2"]-Z["t1"])<=tol:sides.add("left")
+    return next(iter(sides)) if len(sides)==1 else None
+
+
+def propose_wall_phase(z,eff,prefix,name,baseline,box_contacts=()):
+    """Optional universal cut optimization. A detected box start edge is
+    fixed first; balance only the opposite edge if needed. Other surfaces
+    use a phase search triggered by cuts under 30 mm. Never change stock,
+    wall geometry, course heights, or saved project phase."""
     before=min_cut_dimension(baseline)
-    if not 0<before<30 or baseline["Z"]["t2"]-baseline["Z"]["t1"]<100 or z.get("lockPhase") or z.get("gridLocked"):
+    if z.get("lockPhase") or z.get("gridLocked") or z.get("gridX291") is not None:
+        return baseline
+    # A user/geometry-constrained start edge is a hard constraint. A generic
+    # phase search must never move that edge to resolve a cut elsewhere.
+    side=box_anchor_side(z,box_contacts)
+    if side and not float(z.get("shift") or 0):
+        lay=layout_surface_clean(z,eff,prefix,name,anchor_side=side)
+        lay["anchor_note"]={"surface":name,"side":side,"balanced":lay["balanced_edge"],
+                            "remaining_slivers":len(lay["sliver_pieces"])}
+        return lay
+    if not 0<before<30 or baseline["Z"]["t2"]-baseline["Z"]["t1"]<100:
         return baseline
     pitch=baseline["zw"]+baseline["gap"]
     if pitch>2400:return baseline
@@ -1438,7 +1496,7 @@ def render_clean_elevation(r,walls,W_box,H_box):
                 cx=(a+b)/2; tw=len(lab)*4.3+5
                 cx=max(9+tw/2,min(W_box-9-tw/2,cx))
                 extent=(min(a,b,cx-tw/2)-1,max(a,b,cx+tw/2)+1)
-                dims.append(dict(a=a,b=b,cx=cx,lab=lab,extent=extent,axis=axis,t=t,dist=dist,marks=marks))
+                dims.append(dict(a=a,b=b,cx=cx,lab=lab,extent=extent,axis=axis,t=t,dist=dist,marks=marks,point_h=max(ep["h"] for ep in eps)))
             run+=w["len"]
         lanes=[]
         for d in sorted(dims,key=lambda q:(q["extent"][0],q["extent"][1])):
@@ -1494,7 +1552,8 @@ def render_clean_elevation(r,walls,W_box,H_box):
             # Tile-start marker at the configured reference corner.
             a=Z["t2"] if lay["startX"]=="right" else (Z["t1"]+Z["t2"])/2 if lay["startX"]=="center" else Z["t1"]
             h=Z["h2"] if lay["startY"]=="ceil" else Z["h1"]
-            out.append(f'<path d="M{X(a)} {Y(h)} l9 -9" stroke="#b91c1c" stroke-width="1.1"/><circle cx="{X(a)}" cy="{Y(h)}" r="1.8" fill="#b91c1c"/>')
+            dx=-9 if lay["startX"]=="right" else 9
+            labels.append(f'<path d="M{X(a)} {Y(h)} l{dx} -9" stroke="#b91c1c" stroke-width="1.1"/><circle cx="{X(a)}" cy="{Y(h)}" r="1.8" fill="#b91c1c"/>')
         for op in w.get("openings",[]):
             xx=X(op["t1"]);ww=(op["t2"]-op["t1"])*scale;hh=(op["h2"]-op["h1"])*scale
             col="#0369a1" if op["type"]=="window" else "#92400e"
@@ -1542,7 +1601,10 @@ def render_clean_elevation(r,walls,W_box,H_box):
     # True dimension rails: a is the nearer corner, b is point projection.
     for d in dims:
         a,b,cx,y=d["a"],d["b"],d["cx"],railstart+d["lane"]*14
-        lines.append(f'<path d="M{a:.2f} {floor_y+1} V{y+2} M{b:.2f} {floor_y+1} V{y+2}" fill="none" stroke="#94a3b8" stroke-width=".48"/>')
+        lines.append(f'<path d="M{a:.2f} {floor_y+1} V{y+2}" fill="none" stroke="#94a3b8" stroke-width=".48"/>')
+        # A continuous dashed witness reaches the actual symbol centre;
+        # identical X positions share the rail up to the highest point.
+        lines.append(f'<path data-mounting-witness="{esc(d["marks"])}" d="M{b:.2f} {Y(d["point_h"]):.2f} V{y+2:.2f}" fill="none" stroke="#2563eb" stroke-width=".72" stroke-dasharray="3.3 2.4" opacity=".82"/>')
         lines.append(f'<path d="M{min(a,b):.2f} {y} H{max(a,b):.2f} M{a-1.6:.2f} {y+1.6} l3.2 -3.2 M{b-1.6:.2f} {y+1.6} l3.2 -3.2" fill="none" stroke="#1d4ed8" stroke-width=".85"/>')
         # Text is associated to point ID; witness endpoints provide direction.
         dlabels.append(f'<text x="{cx:.2f}" y="{y-2.7:.2f}" font-size="7.1" font-weight="600" text-anchor="middle" fill="#1d4ed8">{esc(d["lab"])}</text>')
@@ -2227,6 +2289,20 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                     k=(v["axis"],v["old"],v["new"])
                     grouped_phase.setdefault(k,[]).append(v["surface"].split(" · ",1)[-1])
                 phase_note='<p class="shortwarn"><b>Вариант раскладки, не утверждён:</b> '+esc("; ".join(", ".join(names)+f" · {k[0]} {k[1]:g} → {k[2]:g} мм" for k,names in grouped_phase.items()))+'</p>'
+            anchors=[l["anchor_note"] for l in material_lays if l.get("anchor_note")]
+            if anchors:
+                atext=[]
+                for a in anchors:
+                    side="справа" if a["side"]=="right" else "слева"
+                    msg=f'{a["surface"].split(" · ",1)[-1]}: целый модуль от короба {side}'
+                    if a["balanced"]:msg+=", подрезки уравнены"
+                    if a["remaining_slivers"]:msg+=f', осталось микро-подрезок: {a["remaining_slivers"]}'
+                    atext.append(msg)
+                anchor_text='<b>Опорная грань:</b> '+esc("; ".join(atext))
+                if phase_note:
+                    phase_note=phase_note.replace('<p class="shortwarn">','<p class="shortwarn">'+anchor_text+'; ',1)
+                else:
+                    phase_note='<p class="shortwarn">'+anchor_text+'</p>' 
             important=[n for n in nodes if "Фасад" in n[0] or ("Экран ванны" in n[0] and "Фронт" in n[0])]
             main_nodes=important[:2]; rest=[n for n in nodes if n not in main_nodes]
             for i,strip in enumerate(strips):
@@ -2247,7 +2323,7 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 else:
                     bottom=f'<div class="tilecont">{render_mini_plan_svg(r,merged,active,320,250)}{mat_table}</div>'
                 add_pg(f"ПЛ-{ri}.{i+1}",f"Раскладка плитки · {r['name']}","Развёртка, привязки и узлы","a3l",
-                       f'{phase_note}<div class="compactstrip">{drawing}</div>{bottom}',"У точки: марка / высота центра от чистого пола. Синие размерные линии — от ближайшего угла до центра точки; серый ряд — ширины плит верхнего ряда; мелкие размеры в таблице. Высоты рядов и подрезки — в узлах. Размеры в мм. * Площадь зон. ** Закупка по проекту, см. ПЛ-З.")
+                       f'{phase_note}<div class="compactstrip">{drawing}</div>{bottom}',"У точки: марка / высота центра от чистого пола. Синие размерные линии — от ближайшего угла; пунктир — до центра электроточки; серый ряд — ширины плит верхнего ряда; мелкие размеры в таблице. Высоты рядов и подрезки — в узлах. Размеры в мм. * Площадь зон. ** Закупка по проекту, см. ПЛ-З.")
             cuts=cut_register(walls)
             def cut_table(group):
                 split=(len(group)+1)//2
@@ -2295,7 +2371,7 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 draw="".join(f'<div class="compactstrip">{render_diafilm_strip_svg(r,merged,strip,960,430 if len(run)==1 else 300,compact=True)}</div>' for strip in run)
                 add_pg(f"АР-Р{ri}.{i//2+1}",f"Развёртки стен · {r['name']}","Привязки оборудования и отделка","a3l",
                        f'<div class="diaflay"><div class="diafleft">{mini}{info}</div><div class="diafright">{draw}</div></div>',
-                       "У точки: марка / высота центра от чистого пола, мм. Синяя размерная линия внизу — от ближайшего угла до вертикальной проекции центра точки. Марка рядом с размером связывает его с точкой. Состав рамок — в ведомости электроточек.")
+                       "У точки: марка / высота центра от чистого пола, мм. Синяя размерная линия внизу — от ближайшего угла; пунктир — до центра точки. Марка рядом с размером связывает его с точкой. Состав рамок — в ведомости электроточек.")
 
 
 def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=False, strict_mounting_gate=False, compact=True, optimize_cuts=False):
@@ -2335,6 +2411,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             openings = [dict(rect(op["t1"], op["h1"], op["t2"], op["h2"]), type=op["type"]) for op in room_wops[k]]
             cuts = [rect(op["t1"], op["h1"], op["t2"], op["h2"]) for op in room_wops[k]]
             sils, elecs = [], []
+            box_contacts=[]
             for it in (r.get("items") or []):
                 if it["id"] in el["pts_by_id"]:
                     rec = el["pts_by_id"][it["id"]]
@@ -2350,7 +2427,9 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 mnt = max(0.0, float(bx.get("mount") or 0)); top = min(ceil, mnt + float(bx.get("h") or ceil))
                 for c in box_contact(pts, bx, k):
                     if c["hi"] > c["lo"] and top > mnt:
-                        cuts.append(rect(c["lo"], mnt, c["hi"], top))
+                        contact=rect(c["lo"], mnt, c["hi"], top)
+                        cuts.append(contact)
+                        box_contacts.append(contact)
                         sils.append({"t1": c["lo"], "t2": c["hi"], "h1": mnt, "h2": top, "label": "Короб ГКЛ", "item_id":bx["id"], "stroke": "#d97706", "fill": "#fef3c7"})
 
             tile_lays = []
@@ -2364,7 +2443,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 ax_pair = f"{ax_let(k)}{ax_let((k+1)%wcnt)}"
                 lay = layout_surface_clean(z, eff, f"С{ax_pair}", f"{r['name']} · Стена {ax_let(k)}–{ax_let((k+1)%wcnt)}")
                 if optimize_cuts:
-                    lay=propose_wall_phase(z,eff,f"С{ax_pair}",f"{r['name']} · Стена {ax_let(k)}–{ax_let((k+1)%wcnt)}",lay)
+                    lay=propose_wall_phase(z,eff,f"С{ax_pair}",f"{r['name']} · Стена {ax_let(k)}–{ax_let((k+1)%wcnt)}",lay,box_contacts)
                 tile_lays.append(lay)
                 all_micro_slivers.extend(lay["micro_slivers"])
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
