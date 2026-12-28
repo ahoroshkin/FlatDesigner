@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   studio-browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -21,7 +21,7 @@ jobs:
           node tools/test_studio300.cjs index.html
       - name: Install browser for testing
         run: |
-          npm install --no-save playwright@1.58.2
+          npm install --no-save playwright@1.62.1
           npx playwright install --with-deps chromium
       - name: Check and capture actual program
         run: node tools/test_studio300_browser.cjs index.html studio-screenshots
