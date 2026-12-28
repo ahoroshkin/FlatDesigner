@@ -6776,6 +6776,38 @@ function instGeom(r,it){                             // ось, фронт ча�
     if(tt>1&&ss>=0&&ss<=1&&(clear==null||tt<clear)) clear=tt; }
   return {B,P,bm,bowl0,bowl1,wi,sideL,sideR,clear};
 }
+function instResizeHandle(it,key,xy,vector,value,limit,extra=''){
+  const [x,y]=xy,[dx,dy]=vector,a=Math.atan2(dy,dx)*180/Math.PI;
+  const title={wl:"Левый край шкафа",wr:"Правый край шкафа",d:"Глубина шкафа",h:"Высота шкафа"}[key];
+  return `<g transform="translate(${x} ${y}) rotate(${a})" data-inst-resize="${key}" data-inst-id="${esc(it.id)}" data-vector="${dx},${dy}" data-size="${value}" data-limit="${limit}" ${extra} style="cursor:${Math.abs(dx)>=Math.abs(dy)?'ew':'ns'}-resize;touch-action:none"><title>${title}</title><circle r="12" fill="var(--paper)" stroke="var(--accent)" stroke-width="2"/><path d="M-7 0H7M-3 -4L-7 0L-3 4M3 -4L7 0L3 4" fill="none" stroke="var(--accent)" stroke-width="1.6" pointer-events="none"/></g>`;
+}
+function instPlanResize(r,it,T){
+  if(S.ro||!layerEditable195(r,it)) return '';
+  const G=instGeom(r,it), B=G.P.box;
+  if(!B.on) return '';
+  const [left,right]=instEdges(B), u=G.B.u, v=G.B.v;
+  const limits=G.wi==null?[Math.max(-left,4000),Math.max(right,4000)]:[r.points[G.wi],r.points[(G.wi+1)%r.points.length]].map(([x,y])=>(x-G.bm[0])*u[0]+(y-G.bm[1])*u[1]).sort((a,b)=>a-b).map(Math.abs);
+  const full=B.full&&G.wi!=null;
+  const a=full?-limits[0]:left,b=full?limits[1]:right;
+  const pt=(x,y)=>W2S(T,[G.bm[0]+u[0]*x+v[0]*y,G.bm[1]+u[1]*x+v[1]*y]);
+  const vec=(axis,sign)=>axis.map(x=>x*T.s*sign);
+  const edges=`data-edges="${-a},${b}"`;
+  return instResizeHandle(it,'wl',pt(a,B.d/2),vec(u,-1),-a,limits[0],edges)+
+    instResizeHandle(it,'wr',pt(b,B.d/2),vec(u,1),b,limits[1],edges)+
+    instResizeHandle(it,'d',pt((a+b)/2,B.d),vec(v,1),B.d,2000);
+}
+function instElevResize(r,it,t1,t2,X,Y,s,L,Hc){
+  if(S.ro||!layerEditable195(r,it)) return '';
+  const B=instP(it).box;
+  if(!B.on) return '';
+  const tc=(t1+t2)/2,[left,right]=instEdges(B);
+  const a=B.full?0:Math.max(0,tc+left),b=B.full?L:Math.min(L,tc+right);
+  const h=B.tall?Hc:Math.min(Hc,B.h);
+  const edges=`data-edges="${tc-a},${b-tc}"`;
+  return instResizeHandle(it,'wl',[X(a),Y(h/2)],[-s,0],tc-a,tc,edges)+
+    instResizeHandle(it,'wr',[X(b),Y(h/2)],[s,0],b-tc,L-tc,edges)+
+    instResizeHandle(it,'h',[X((a+b)/2),Y(h)],[0,-s],h,Hc);
+}
 function instTxt(r,it){
   if(it.type!=="inst") return "";
   const G=instGeom(r,it), P=G.P, H=Math.round(+it.h||1120);
@@ -7277,6 +7309,7 @@ function elevPanel(r,i,x0,yF,s,P,opt){
     if(it.type==="washpen") o.push(wpenLbl(it,t1,t2,b,X,Y,s,col,P,tx,vCuts));
     if(it.type==="inst"){ const cuts={h:[],v:[]}; o.push(instElevSVG(it,t1,t2,X,Y,s,col,P,L,Hc,tx,cuts)); cuts.h.forEach(x=>hCuts.push(x)); cuts.v.forEach(x=>vCuts.push(x)); }
     if(opt.noHandle!==true && !boxActive292(r,it) && S.sel?.kind==="item" && r.items[S.sel.i]?.id===it.id){ // only the selected furniture has a move handle
+      if(it.type==="inst"&&!opt.print) o.push(instElevResize(r,it,t1,t2,X,Y,s,L,Hc));
       const hx=X((t1+t2)/2), hy=Y(furnHY(it,b,top));
       const selF=S.sel&&S.sel.kind==="item"&&r.items[S.sel.i]===it;
       const rr=selF?11:8;
@@ -8829,6 +8862,9 @@ function render00(){
   if(S.srcGhost&&!stageActive()&&srcOf(S.project)&&(S.vmode==="plan"||S.vmode==="flat")){ const sg=segsOf(srcOf(vp).net), TT=S.view;
     body+=sg.map(q=>{ const a=W2S(TT,q.a), b=W2S(TT,q.b); return `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#888780" stroke-width="${Math.max(2,q.t*TT.s).toFixed(1)}" opacity=".22" stroke-linecap="butt"/>`; }).join(""); }
   if(vp)body+=lightControlOverlay197(vp,S.view,P)+mirrorSwitchOverlay198(vp,S.view,P);
+  const selected=r&&S.sel?.kind==="item"?r.items[S.sel.i]:null;
+  if((S.vmode==="plan"||S.vmode==="flat")&&selected?.type==="inst"&&layerOnIt(r,selected))
+    body+=instPlanResize(r,selected,S.view);
   renderPlanBody259(el,cmFix(body));
   const step=o.gridStep||1000;
   const sc=`1:${Math.max(1,Math.round(1/S.view.s*3.78))}`;
@@ -9782,6 +9818,54 @@ const stage=$("#plan");
 let ptrs=new Map(), gesture=null, downAt=0, downPt=null, moved=0, drag=null, pinch=null, slop=8;
 
 const UI_OVER="#lpal,#rmenu,#vmenu,#smenu,.hud,.zoomers,.zgrip,.edit-route248,.edit-picker248";
+let instBoxDrag=null;
+stage.addEventListener('pointerdown',e=>{
+  const handle=e.target.closest?.('[data-inst-resize]');
+  if(!handle||e.button!==0||S.ro) return;
+  const r=room(),it=r?.items.find(i=>i.id===handle.dataset.instId);
+  if(!it||!layerEditable195(r,it)) return;
+  const matrix=stage.getScreenCTM();
+  if(!matrix) return;
+  const inverse=matrix.inverse(),d=handle.dataset;
+  instBoxDrag={it,key:d.instResize,vector:d.vector.split(',').map(Number),value:+d.size,limit:+d.limit,
+    edges:d.edges?.split(',').map(Number),origin:new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse),
+    inverse,id:e.pointerId,box:instP(it).box,previous:it.inst,changed:false};
+  try{stage.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();e.stopImmediatePropagation();
+},true);
+stage.addEventListener('pointermove',e=>{
+  const D=instBoxDrag;
+  if(!D||D.id!==e.pointerId) return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(D.inverse),[dx,dy]=D.vector;
+  const delta=((p.x-D.origin.x)*dx+(p.y-D.origin.y)*dy)/(dx*dx+dy*dy);
+  const min=D.key==='d'?Math.max(100,+D.it.d||0):D.key==='h'?Math.max(200,+D.it.h||0):Math.max(300,(+D.it.w||0)/2);
+  if(D.limit<min||(!D.changed&&Math.abs(delta)<3)) return;
+  const value=clamp(Math.round(D.value+delta),min,Math.floor(D.limit));
+  if(!D.changed&&value===Math.round(D.value)) return;
+  if(!D.changed){markHistory();D.changed=true;}
+  const box={...D.box,[D.key]:value};
+  if(D.edges){
+    box.full=false;
+    const [wl,wr]=D.edges;
+    box.wl=D.key==='wl'?value:Math.round(wl);
+    box.wr=D.key==='wr'?value:Math.round(wr);
+    box.w=box.wl+box.wr;
+  }
+  if(D.key==='h') box.tall=false;
+  D.it.inst={...D.it.inst,box};
+  render();
+},true);
+for(const type of ['pointerup','pointercancel'])stage.addEventListener(type,e=>{
+  const D=instBoxDrag;
+  if(!D||D.id!==e.pointerId) return;
+  instBoxDrag=null;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!D.changed) return;
+  if(type==='pointercancel') D.it.inst=D.previous;
+  else save();
+  render();if(S.sheet)renderSheet();
+},true);
 stage.addEventListener("pointerdown",e=>{
   if(e.target.closest&&e.target.closest(UI_OVER)) return;   // это панель поверх плана — не наш жест
   // захват указателя не критичен: если браузер его не даёт, обработку
