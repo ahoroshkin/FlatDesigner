@@ -185,14 +185,17 @@ function alignRoomSeam297(r,height){
  }
  save();render();renderSheet();if(V3.open)v3Rebuild();
 }
-// Claim the surface before the stage starts a drag or redraws its contents.
+// Open an elevation surface before the stage claims the gesture for dragging.
 document.addEventListener('pointerdown',e=>{
- const hit=e.target.closest?.('[data-bath-screen-elevation297]');
+ const hit=e.target.closest?.('[data-bath-screen-elevation297],[data-box-elev-item]');
  if(!hit?.closest('#plan')||e.button!==0||S.ro||S.vmode!=='wall')return;
- const r=activeRoom(),i=r?.items?.findIndex(it=>it.id===hit.dataset.bathScreenElevation297)??-1;
+ const bathId=hit.dataset.bathScreenElevation297;
+ if(!bathId&&S.work!=='wallfin')return;
+ const r=activeRoom(),i=r?.items?.findIndex(it=>it.id===(bathId||hit.dataset.boxElevItem))??-1;
  if(i<0)return;
  e.preventDefault();e.stopImmediatePropagation();
  S.sel={kind:'item',i};openSheet('item');
+ if(hit.dataset.boxElevFace)boxOpen292(r,r.items[i],hit.dataset.boxElevFace,'isolated');
 },true);
 document.addEventListener('click',e=>{
  const hit=e.target.closest?.('[data-bath-screen-elevation297],[data-box-elev-item],[data-room-seam-align],[data-floor-hb-rotate]');

@@ -22342,7 +22342,7 @@ function boxTileElevationFace(r,it,i,t1,t2,b,top,X,Y,opt){
   return `<g data-box-elev-face="${face}" data-box-elev-item="${esc(it.id)}"${opt.print?"":' style="cursor:pointer"'}>${pieceGraphic295(layout.C,px,py,{
     dims:opt.dims!==false,print:!!opt.print,showWholeDims:true,
     printFontScale:S.tilePrintFontScale296||1
-  })}</g>`;
+  })}${opt.print?"":`<rect x="${X(t1)}" y="${Y(top)}" width="${X(t2)-X(t1)}" height="${Y(b)-Y(top)}" fill="transparent" pointer-events="all" aria-label="Открыть раскладку грани короба"/>`}</g>`;
 }
 function boxElevation288(r,it,face,t1,t2,b,top,X,Y){
  const faces=boxLayout288(r,it),G=boxGeometry288(it);
@@ -23690,14 +23690,17 @@ function alignRoomSeam297(r,height){
  }
  save();render();renderSheet();if(V3.open)v3Rebuild();
 }
-// Claim the surface before the stage starts a drag or redraws its contents.
+// Open an elevation surface before the stage claims the gesture for dragging.
 document.addEventListener('pointerdown',e=>{
- const hit=e.target.closest?.('[data-bath-screen-elevation297]');
+ const hit=e.target.closest?.('[data-bath-screen-elevation297],[data-box-elev-item]');
  if(!hit?.closest('#plan')||e.button!==0||S.ro||S.vmode!=='wall')return;
- const r=activeRoom(),i=r?.items?.findIndex(it=>it.id===hit.dataset.bathScreenElevation297)??-1;
+ const bathId=hit.dataset.bathScreenElevation297;
+ if(!bathId&&S.work!=='wallfin')return;
+ const r=activeRoom(),i=r?.items?.findIndex(it=>it.id===(bathId||hit.dataset.boxElevItem))??-1;
  if(i<0)return;
  e.preventDefault();e.stopImmediatePropagation();
  S.sel={kind:'item',i};openSheet('item');
+ if(hit.dataset.boxElevFace)boxOpen292(r,r.items[i],hit.dataset.boxElevFace,'isolated');
 },true);
 document.addEventListener('click',e=>{
  const hit=e.target.closest?.('[data-bath-screen-elevation297],[data-box-elev-item],[data-room-seam-align],[data-floor-hb-rotate]');
