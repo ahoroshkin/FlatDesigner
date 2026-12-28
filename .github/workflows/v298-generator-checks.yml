@@ -1,0 +1,37 @@
+name: v298 documentation generator checks
+
+on:
+  push:
+    branches:
+      - fix/v298-pdf-lighting-takeoff
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  python-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile universal PDF generator
+        run: python -m py_compile tools/universal_doc_generator_v296.py
+      - name: Verify v297 bath screen and PDF defaults
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("tools/universal_doc_generator_v296.py").read_text(encoding="utf-8")
+          required = [
+              'b_it.get("bathScreen297")',
+              'def tile_material_group_key(',
+              'include_cutting_appendix=False',
+              'Spatial switch-location plans:',
+              '"niche_back"',
+          ]
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit("Missing v298 implementation markers: " + ", ".join(missing))
+          print("v298 implementation markers verified")
+          PY
