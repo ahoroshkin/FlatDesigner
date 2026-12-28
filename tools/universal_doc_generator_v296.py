@@ -1071,6 +1071,54 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
         "thick": float(z.get("thick") or 10), "glue": float(z.get("glue") or 6),
     }
 
+def min_cut_dimension(lay):
+    """Minimum built piece dimension, including narrow arms of notched pieces."""
+    pcs=lay["pieces"]+lay["sliver_pieces"]
+    ds=[min(p["w"],p["h"]) for p in pcs]
+    ds += [min(q["t2"]-q["t1"],q["h2"]-q["h1"]) for p in pcs if not p["rectangular"] for q in p["parts"]]
+    return min(ds,default=0.)
+
+def propose_wall_phase(z,eff,prefix,name,baseline):
+    """Optional preview: shift the vertical joint grid only. Never change stock,
+    wall geometry, course heights, or saved project phase. Prefer a minimum
+    100 mm cut if achievable. Only trigger on very narrow pieces <30 mm.
+    Return the original layout if no improvement."""
+    before=min_cut_dimension(baseline)
+    if not 0<before<30 or baseline["Z"]["t2"]-baseline["Z"]["t1"]<100 or z.get("lockPhase") or z.get("gridLocked"):
+        return baseline
+    pitch=baseline["zw"]+baseline["gap"]
+    if pitch>2400:return baseline
+    off=float(z.get("off") or 0)
+    # Search a complete repeat; half-millimetre positions include fine grout widths.
+    candidates=[]
+    for j in range(-math.floor(pitch/2),math.ceil(pitch/2)+1):
+        cand=layout_surface_clean(dict(z,off=off+j),eff,prefix,name)
+        mn=min_cut_dimension(cand)
+        key=(len(cand["sliver_pieces"]),-min(mn,100),len(cand["pieces"]),-mn,abs(j))
+        candidates.append((key,j,cand,mn))
+    _,delta,lay,after=min(candidates,key=lambda x:x[0])
+    if after<=before or len(lay["sliver_pieces"])>len(baseline["sliver_pieces"]):return baseline
+    lay["phase_proposal"]={"axis":"X","old":off,"new":off+delta,"delta":delta,"before":before,"after":after,"surface":name}
+    return lay
+
+def propose_niche_phase(z,eff,prefix,name,baseline,shelves,**kwargs):
+    """Place a hidden horizontal joint inside a shelf band. Each interior face
+    uses the same local height; preserve front facade and shelves unchanged."""
+    if not baseline["sliver_pieces"] or not shelves or z.get("lockPhase"):return baseline
+    before=min_cut_dimension(baseline)
+    # Common candidate is centre of the first physical shelf. A grout line
+    # inside this band is hidden on all three vertical faces.
+    for sh in shelves:
+        target=float(sh["y"])+float(sh["thick"])/2
+        old=float(z.get("offY291") or 0)
+        new=old+target-baseline["y0"]
+        lay=layout_surface_clean(dict(z,offY291=new),eff,prefix,name,**kwargs)
+        after=min_cut_dimension(lay)
+        if not lay["sliver_pieces"] and after>before:
+            lay["phase_proposal"]={"axis":"Y","old":old,"new":new,"delta":new-old,"before":before,"after":after,"surface":name}
+            return lay
+    return baseline
+
 def nest_universal(sw, sh, pieces, mat_prefix, kerf=3.0, min_u=60.0, res_pct=7.0):
     wholes = [p for p in pieces if p["whole"]]
     cw = lambda p: p.get("blankW", p["w"]); ch = lambda p: p.get("blankH", p["h"])
@@ -1305,7 +1353,7 @@ def add_face_projection(entries, pts, item, fid, lay, label, bath=False, h_offse
 
 def surface_cut_label(p):
     # For L-shaped pieces display notch widths/heights from the actual decomposed geometry.
-    base=f'{p["w"]:.0f}×{p["h"]:.0f}'
+    base=f'{round(p["w"],1):g}×{round(p["h"],1):g}'
     if not p.get("rectangular",True):
         b=p["b"]
         holes=sub_rects([b],p["parts"])
@@ -1356,7 +1404,161 @@ def place_drawing_label(out,occupied,x,y,txt,fs,col,weight,bounds,preferred=(),l
     out.append(pill_text(px,py,txt,fs=fs,col=col,weight=weight,op=.94))
     return True
 
+def nearest_wall_corner(w,t):
+    """Distance from the nearer endpoint, in the same orientation as the elevation."""
+    L=float(w["len"]); t=max(0.,min(L,float(t)))
+    return (w["start_ax"],t,0.) if t<=L-t else (w["end_ax"],L-t,L)
+
+def render_clean_elevation(r,walls,W_box,H_box):
+    """Working drawing: geometry stays free of tile-size labels. Horizontal
+    mounting dimensions use actual witness lines to the nearest wall corner.
+    The dimensions and tile width chain are in separate outside bands."""
+    ceil=float(r.get("ceiling") or 2700); drop=float(r.get("dropC") or ceil)
+    tiled=any(w.get("tile_lays") or w.get("face_projections") for w in walls)
+    total=sum(w["len"] for w in walls)
+    padL,padR=49,25
+    scale=min((W_box-padL-padR)/max(total,1),(H_box-100)/ceil)
+    # Pack true endpoint intervals into distinct dimension rails, including
+    # their text extents. Equal plan positions use one rail and several marks.
+    def assign(scale):
+        ox=padL+(W_box-padL-padR-total*scale)/2
+        dims=[]; run=0
+        for w in walls:
+            groups={}
+            for ep in w.get("elec_pts",[]):
+                if ep.get("t") is None or ep.get("h") is None:continue
+                groups.setdefault(round(ep["t"],2),[]).append(ep)
+            for t,eps in groups.items():
+                axis,dist,base=nearest_wall_corner(w,t)
+                a=ox+(run+base)*scale;b=ox+(run+t)*scale
+                marks="/".join(ep["mark"] for ep in eps)
+                lab=f"{axis} {dist:.0f} · {marks}"
+                # On tight spans place text in the nearest free rail, using
+                # same baseline and a leader from the actual measured span.
+                cx=(a+b)/2; tw=len(lab)*4.3+5
+                cx=max(9+tw/2,min(W_box-9-tw/2,cx))
+                extent=(min(a,b,cx-tw/2)-1,max(a,b,cx+tw/2)+1)
+                dims.append(dict(a=a,b=b,cx=cx,lab=lab,extent=extent,axis=axis,t=t,dist=dist,marks=marks))
+            run+=w["len"]
+        lanes=[]
+        for d in sorted(dims,key=lambda q:(q["extent"][0],q["extent"][1])):
+            for i,lane in enumerate(lanes):
+                if all(d["extent"][1]+3<e[0] or d["extent"][0]>e[1]+3 for e in lane):break
+            else:
+                i=len(lanes);lanes.append([])
+            lanes[i].append(d["extent"]);d["lane"]=i
+        return ox,dims,len(lanes)
+    for _ in range(3):
+        ox,dims,nlanes=assign(scale)
+        bottom=(22 if tiled else 9)+max(1,nlanes)*14+30
+        scale=min((W_box-padL-padR)/max(total,1),(H_box-31-bottom)/ceil)
+    ox,dims,nlanes=assign(scale)
+    top=31
+    Y=lambda h:top+(ceil-h)*scale
+    floor_y=Y(0)
+    railstart=floor_y+(23 if tiled else 9)
+    wallrail=railstart+max(1,nlanes)*14+8
+    out=[f'<rect width="{W_box}" height="{H_box}" fill="#fff"/>']
+    lines=[];labels=[];pointlabels=[];corners=[];axislabels=[];dlabels=[];reserve_labels=[];run=0
+    lx=ox-15
+    out.append(f'<path d="M {lx} {Y(ceil)} V {floor_y} M {lx-3} {Y(ceil)} H {ox-2} M {lx-3} {floor_y} H {ox-2}" stroke="#1d4ed8" stroke-width=".75" fill="none"/>')
+    ym=(Y(ceil)+floor_y)/2
+    out.append(f'<text x="{lx-5}" y="{ym}" transform="rotate(-90 {lx-5} {ym})" text-anchor="middle" font-size="8" fill="#1d4ed8">{ceil:g}</text>')
+    def surface(lay,X,FY):
+        # Colour fill and real tile outlines, without text inside fields.
+        draw_tile_surface(out,[],lay,X,FY,scale,"")
+    def width_chain(lay,X,rail):
+        # Top course is unobstructed by the doorway in typical layouts.
+        # Show width of actual top-course tiles, not fictitious module widths.
+        pcs=lay["pieces"]+lay.get("sliver_pieces",[])
+        if not pcs:return
+        h=max(p["b"]["h2"] for p in pcs)-.25
+        row=[p for p in pcs if p["b"]["h1"]<h<p["b"]["h2"]]
+        for p in row:
+            b=p["b"];a,c=sorted([X(b["t1"]),X(b["t2"])])
+            if c-a<.3:continue
+            lines.append(f'<path d="M{a:.2f} {rail-2} V{rail+2} M{a:.2f} {rail} H{c:.2f} M{c:.2f} {rail-2} V{rail+2}" stroke="#64748b" stroke-width=".6" fill="none"/>')
+            if c-a>=16:
+                labels.append(f'<text x="{(a+c)/2:.2f}" y="{rail+8}" text-anchor="middle" font-size="6.8" fill="#374151">{round(p["w"],1):g}</text>')
+    for idx,w in enumerate(walls):
+        L=w["len"]; X=lambda t:ox+(run+t)*scale
+        x1,x2=X(0),X(L); corners.append(x1)
+        if idx==len(walls)-1:corners.append(x2)
+        out.append(f'<rect x="{x1}" y="{top}" width="{x2-x1}" height="{ceil*scale}" fill="#f8fafc" stroke="#334155" stroke-width=".7"/>')
+        if drop<ceil-2:out.append(f'<path d="M{x1} {Y(drop)} H{x2}" fill="none" stroke="#94a3b8" stroke-width=".65" stroke-dasharray="4 3"/>')
+        for lay in w.get("tile_lays",[]):
+            surface(lay,X,Y)
+            Z=lay["Z"];cw=(Z["t2"]-Z["t1"])*scale
+            if cw>19:labels.append(pill_text(X((Z["t1"]+Z["t2"])/2),Y(Z["h2"])+11,lay.get("mat_code") or "—",fs=7.8,col="#0f172a",weight="700",op=.90))
+            width_chain(lay,X,floor_y+5)
+            # Tile-start marker at the configured reference corner.
+            a=Z["t2"] if lay["startX"]=="right" else (Z["t1"]+Z["t2"])/2 if lay["startX"]=="center" else Z["t1"]
+            h=Z["h2"] if lay["startY"]=="ceil" else Z["h1"]
+            out.append(f'<path d="M{X(a)} {Y(h)} l9 -9" stroke="#b91c1c" stroke-width="1.1"/><circle cx="{X(a)}" cy="{Y(h)}" r="1.8" fill="#b91c1c"/>')
+        for op in w.get("openings",[]):
+            xx=X(op["t1"]);ww=(op["t2"]-op["t1"])*scale;hh=(op["h2"]-op["h1"])*scale
+            col="#0369a1" if op["type"]=="window" else "#92400e"
+            out.append(f'<rect x="{xx}" y="{Y(op["h2"])}" width="{ww}" height="{hh}" fill="white" stroke="{col}" stroke-width="1.1"/>')
+            if ww>=27:
+                tx,ty=xx+ww/2,Y((op["h1"]+op["h2"])/2)
+                txt=f'{op["t2"]-op["t1"]:.0f}×{op["h2"]-op["h1"]:.0f}'
+                reserve_labels.append((tx-len(txt)*2.1-3,ty-8,tx+len(txt)*2.1+3,ty+3))
+                out.append(f'<text x="{tx}" y="{ty}" text-anchor="middle" font-size="7.2" fill="{col}">{txt}</text>')
+        projected={f["item_id"] for f in w.get("face_projections",[])}
+        for sil in w.get("silhouettes",[]):
+            if sil.get("item_id") in projected:continue
+            xx=X(sil["t1"]);ww=(sil["t2"]-sil["t1"])*scale;hh=(sil["h2"]-sil["h1"])*scale
+            out.append(f'<rect x="{xx}" y="{Y(sil["h2"])}" width="{ww}" height="{hh}" fill="{sil.get("fill","#e2e8f0")}" fill-opacity=".12" stroke="{sil.get("stroke","#64748b")}" stroke-width=".7" stroke-dasharray="3 2"/>')
+            if ww>=32 and hh>=12:out.append(f'<text x="{xx+ww/2}" y="{Y((sil["h1"]+sil["h2"])/2)}" font-size="6.3" text-anchor="middle" fill="#475569">{esc(sil["label"][:16])}</text>')
+        for f in w.get("face_projections",[]):
+            l=f["lay"]; Z=l["Z"]; FX=lambda t:X(f["base"]+f["sign"]*t);FY=lambda h:Y(f["h"]+h)
+            aa,bb=sorted([FX(Z["t1"]),FX(Z["t2"])]);ya,yb=FY(Z["h2"]),FY(Z["h1"])
+            if f["label"].startswith(("Короб ","Экран ванны")) and f["fid"] in ("front","left","right"):
+                out.append(f'<rect x="{aa}" y="{ya}" width="{bb-aa}" height="{yb-ya}" fill="#f4f3ef" stroke="#0f766e" stroke-width="1"/>')
+            if f.get("recessed"):
+                out.append(f'<rect x="{aa}" y="{ya}" width="{bb-aa}" height="{yb-ya}" fill="#cbd5e1" stroke="#64748b" stroke-width=".7" stroke-dasharray="3 2"/>')
+            surface(l,FX,FY)
+            if f.get("recessed"):
+                out.append(f'<rect x="{aa}" y="{ya}" width="{bb-aa}" height="{yb-ya}" fill="#334155" fill-opacity=".12" stroke="#475569" stroke-width=".8" stroke-dasharray="3 2"/>')
+            if f["label"].startswith(("Короб ","Экран ванны")) and f["fid"] in ("front","left","right") and not f.get("recessed"):
+                out.append(f'<rect x="{aa}" y="{ya}" width="{bb-aa}" height="{yb-ya}" fill="none" stroke="#0f766e" stroke-width="1.05"/>')
+                code=l.get("mat_code") or ""
+                if bb-aa>=18:labels.append(pill_text((aa+bb)/2,ya+10,code,fs=7.4,col="#0f766e",weight="700",op=.93))
+                if Z["h2"]+f["h"]>=ceil-8:width_chain(l,FX,floor_y+5)
+        for ep in w.get("elec_pts",[]):
+            if ep.get("t") is None or ep.get("h") is None:continue
+            ex,ey=X(ep["t"]),Y(ep["h"])
+            col="#d9480f" if ep["type"]=="switch" else "#c92a2a" if ep["type"] in ("cable","panel") else "#7048e8" if ep["type"] in WEAK_TYPES else "#1864ab"
+            pointlabels.append((ex,ey,f'{ep["mark"]} / {ep["h"]:g}',col))
+        # Wall-length dimension is always the outer rail.
+        lines.append(f'<path d="M{x1} {floor_y+1} V{wallrail+3} M{x2} {floor_y+1} V{wallrail+3} M{x1} {wallrail} H{x2}" fill="none" stroke="#1d4ed8" stroke-width=".6"/>')
+        text=f'{L:.0f}'
+        labels.append(pill_text((x1+x2)/2,wallrail+10,text,fs=8,col="#1d4ed8",weight="700"))
+        for xx,ax in [(x1,w["start_ax"])]+([(x2,w["end_ax"])] if idx==len(walls)-1 else []):
+            yy=11 if not any(abs(xx-a)<15 and b==11 for a,b in axislabels) else 25
+            axislabels.append((xx,yy))
+            out.append(f'<path d="M{xx} {yy+7} V{top}" stroke="#64748b" stroke-width=".6" stroke-dasharray="2 2"/><circle cx="{xx}" cy="{yy}" r="7" fill="white" stroke="#0f172a" stroke-width="1"/><text x="{xx}" y="{yy+2.7}" font-size="7.5" text-anchor="middle" font-weight="700">{esc(ax)}</text>')
+        run+=L
+    # True dimension rails: a is the nearer corner, b is point projection.
+    for d in dims:
+        a,b,cx,y=d["a"],d["b"],d["cx"],railstart+d["lane"]*14
+        lines.append(f'<path d="M{a:.2f} {floor_y+1} V{y+2} M{b:.2f} {floor_y+1} V{y+2}" fill="none" stroke="#94a3b8" stroke-width=".48"/>')
+        lines.append(f'<path d="M{min(a,b):.2f} {y} H{max(a,b):.2f} M{a-1.6:.2f} {y+1.6} l3.2 -3.2 M{b-1.6:.2f} {y+1.6} l3.2 -3.2" fill="none" stroke="#1d4ed8" stroke-width=".85"/>')
+        # Text is associated to point ID; witness endpoints provide direction.
+        dlabels.append(f'<text x="{cx:.2f}" y="{y-2.7:.2f}" font-size="7.1" font-weight="600" text-anchor="middle" fill="#1d4ed8">{esc(d["lab"])}</text>')
+    for xx in corners:out.append(f'<path d="M{xx} {top} V{floor_y}" stroke="#0f172a" stroke-width="2.1"/>')
+    out.extend(lines);out.extend(labels);out.extend(dlabels)
+    # Labels in view contain just the mark and height. Reserve symbols AND
+    # keep labels out of the three dimension bands.
+    occ=reserve_labels+[(x-3.1,y-3.1,x+3.1,y+3.1) for x,y,_,_ in pointlabels]
+    for x,y,t,c in pointlabels:
+        out.append(f'<rect x="{x-2.6}" y="{y-2.6}" width="5.2" height="5.2" fill="{c}" stroke="white" stroke-width=".6"/>')
+        if not place_drawing_label(out,occ,x,y,t,7.1,c,"700",(max(4,ox-21),top+1,min(W_box-4,ox+total*scale+21),floor_y),preferred=((0,-11),(0,14))):
+            out.append(pill_text(x,y-6,t,fs=6.5,col=c,weight="700"))
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_box}" height="{H_box}" viewBox="0 0 {W_box} {H_box}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
+
 def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, compact=False):
+    if compact:return render_clean_elevation(r,wall_entries,W_box,H_box)
     ceil = float(r.get("ceiling") or 2700)
     drop_c = float(r.get("dropC") or ceil)
     tot_len = sum(w["len"] for w in wall_entries)
@@ -1419,7 +1621,7 @@ def render_diafilm_strip_svg(r, merged, wall_entries, W_box=940, H_box=305, comp
                     b = p["b"]; pw, ph = (b["t2"]-b["t1"])*s, (b["h2"]-b["h1"])*s
                     cx_p, cy_p = X((b["t1"]+b["t2"])/2), Y((b["h1"]+b["h2"])/2)
                     if compact and pw >= 34 and ph >= 15 and not p["whole"]:
-                        out.append(pill_text(cx_p,cy_p+2,f'{p["w"]:.0f}×{p["h"]:.0f}',fs=7.8,col="#374151",weight="500",op=.75))
+                        out.append(pill_text(cx_p,cy_p+2,f'{round(p["w"],1):g}×{round(p["h"],1):g}',fs=7.8,col="#374151",weight="500",op=.75))
                     elif not compact and pw >= 26 and ph >= 14:
                         out.append(f'<text x="{cx_p:.1f}" y="{cy_p-1:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">{esc(p["id"])}</text>')
                         out.append(f'<text x="{cx_p:.1f}" y="{cy_p+6.5:.1f}" text-anchor="middle" font-size="5.8" fill="#513b2b">{p["w"]:.0f}×{p["h"]:.0f}</text>')
@@ -1553,15 +1755,26 @@ def render_detail_node_svg(title, w_mm, h_mm, lay, scale_txt="М 1:10", W_box=30
                 if ms=="top": out.append(f'<line x1="{rx:.1f}" y1="{ry+1.3:.1f}" x2="{rx+pw:.1f}" y2="{ry+1.3:.1f}" stroke="#be185d" stroke-width="2.4"/>')
                 if ms=="bottom": out.append(f'<line x1="{rx:.1f}" y1="{ry+ph-1.3:.1f}" x2="{rx+pw:.1f}" y2="{ry+ph-1.3:.1f}" stroke="#be185d" stroke-width="2.4"/>')
         if compact:
-            txt=("! " if p.get("sliver") else "")+f'{p["w"]:.0f}×{p["h"]:.0f}'
-            small_labels.append((rx+pw/2,ry+ph/2,txt,"#b91c1c" if p.get("sliver") else "#1f2937"))
+            txt=("! " if p.get("sliver") else "")+f'{round(p["w"],1):g}×{round(p["h"],1):g}'
+            if p.get("rectangular") and pw>=len(txt)*4.6+7 and ph>=13:
+                out.append(f'<text x="{rx+pw/2:.1f}" y="{ry+ph/2+2:.1f}" font-size="7.3" text-anchor="middle" fill="#334155">{esc(txt)}</text>')
         elif not compact and pw >= 26 and ph >= 14:
             mtag = " 45°" if p["has_miter"] else ""
             out.append(f'<text x="{rx+pw/2:.1f}" y="{ry+ph/2-1:.1f}" text-anchor="middle" font-size="6.4" font-weight="700" fill="#0f172a">{esc(p["id"])}</text>')
             out.append(f'<text x="{rx+pw/2:.1f}" y="{ry+ph/2+6.5:.1f}" text-anchor="middle" font-size="5.8" fill="#513b2b">{p["w"]:.0f}×{p["h"]:.0f}{mtag}</text>')
     if compact:
-        for x,y,txt,col in small_labels:
-            place_drawing_label(out,occupied,x,y,txt,7.6,col,"500",(7,30,W_box-5,H_box-17))
+        counts={}
+        for p in lay["pieces"]+lay.get("sliver_pieces",[]):
+            k=f'{round(p["w"],1):g}×{round(p["h"],1):g}'
+            counts[k]=counts.get(k,0)+1
+        vals=[f'{k} ({v} шт.)' if v>1 else k for k,v in counts.items()]
+        # A separate, aligned caption line lists sizes of all pieces, even narrow ones.
+        out.append(f'<text x="{W_box/2}" y="{H_box-3}" text-anchor="middle" font-size="6.7" fill="#475569">{esc(" · ".join(vals) if len(" · ".join(vals))<=74 else "Размеры подрезок: см. ведомость узлов")}</text>')
+    if lay.get("niche_rect"):
+        n=lay["niche_rect"]
+        out.append(f'<rect x="{X(n["t1"])}" y="{Y(n["h2"])}" width="{(n["t2"]-n["t1"])*s}" height="{(n["h2"]-n["h1"])*s}" fill="#dbe4ea" stroke="#64748b" stroke-dasharray="3 2" stroke-width=".8"/>')
+        # Separate side-section with explicit dimensions, avoiding overlay with the face.
+        out.append(f'<text x="{W_box/2:.1f}" y="{H_box-13:.1f}" text-anchor="middle" font-size="7.5" fill="#334155">Ниша {n["t2"]-n["t1"]:.0f}×{n["h2"]:.0f} · глубина {lay["niche_depth"]:.0f} мм</text>')
     if lay.get("hatch_rect"):
         h=lay["hatch_rect"]
         out.append(f'<rect x="{X(h["t1"])}" y="{Y(h["h2"])}" width="{(h["t2"]-h["t1"])*s}" height="{(h["h2"]-h["h1"])*s}" fill="none" stroke="#b91c1c" stroke-dasharray="4 2" stroke-width="1.3"/>')
@@ -1781,6 +1994,22 @@ def cut_register(walls):
                 rows.append(f'<tr><td>{esc(axis+" · "+owner if owner!=axis else axis)}</td><td>{esc(p["id"])}</td><td>{mark}{esc(surface_cut_label(p))}</td><td>{t:.0f}</td><td>{h+b["h1"]:.0f}</td></tr>')
     return rows
 
+def tile_course_table(walls):
+    rows=[];seen=set()
+    for w in walls:
+        axis=w["start_ax"]+"–"+w["end_ax"]
+        for lay in w.get("tile_lays",[]):
+            key=id(lay)
+            if key in seen:continue
+            seen.add(key)
+            pcs=lay["pieces"]+lay.get("sliver_pieces",[])
+            # Heights of courses in actual pieces, including cuts around openings.
+            bands=sorted({(round(p["b"]["h1"],1),round(p["h"],1)) for p in pcs if p["h"]>=10})
+            vals="; ".join(f'{a:g}:{b:g}' for a,b in bands)
+            widths="; ".join(f'{x:g}' for x in sorted({round(p["w"],1) for p in pcs}))
+            rows.append(f'<tr><td>{axis} · {esc(lay.get("mat_code",""))}</td><td>{esc(widths)}</td><td>{esc(vals)}</td></tr>')
+    return '<table class="mini"><thead><tr><th>Стена</th><th>Ширины плит</th><th>Ряды h:высота</th></tr></thead><tbody>'+"".join(rows)+'</tbody></table>' if rows else ""
+
 def render_tile_floor_svg(r, lay, W=350, H=290):
     """Draw actual tile grid from the same world origins used by takeoff, clipped to room."""
     pts=r["points"]; fl=r["floor"]
@@ -1915,6 +2144,25 @@ def add_compact_electrical_schedule(el,add_pg):
         i+=len(ch)
 
 
+def bath_niche_section_svg(niche,height,W=340,H=112):
+    nw=float(niche.get("width") or 0);nh=float(niche.get("height") or 0);nd=float(niche.get("depth") or 0)
+    if min(nw,nh,nd)<=0:return ""
+    # Scale the short depth/height detail, break the upper part of the screen
+    # rather than making 80 mm feature unreadably small.
+    s=min(36/max(nd,1),44/max(nh,1))
+    x=139;y=82; xr=x+nd*s;yt=y-nh*s
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans">'
+       f'<text x="170" y="12" font-size="9" font-weight="700" text-anchor="middle" fill="#1e293b">Разрез экрана · ниша для ног</text>'
+       f'<path d="M{x} 24 V{yt} H{xr} V{y}" stroke="#0f766e" stroke-width="2.5" fill="none"/>'
+       f'<path d="M{x} 24 H{x+7} V{yt-6} H{xr+6} V{y} H{xr} V{yt} H{x} Z" fill="#d6d3d1" stroke="#64748b" stroke-width=".5"/>'
+       f'<path d="M{x-20} {y} H{xr+30}" stroke="#334155" stroke-width="1.1"/>'
+       f'<path d="M{x} {y+5} V{y+14} M{xr} {y+5} V{y+14} M{x} {y+10} H{xr}" stroke="#1d4ed8" stroke-width=".8" fill="none"/>'
+       f'<text x="{(x+xr)/2}" y="{y+22}" text-anchor="middle" font-size="8" fill="#1d4ed8">{nd:g}</text>'
+       f'<path d="M{xr+12} {yt} V{y} M{xr+9} {yt} H{xr+16} M{xr+9} {y} H{xr+16}" stroke="#1d4ed8" stroke-width=".8" fill="none"/>'
+       f'<text x="{xr+20}" y="{(yt+y)/2+3}" font-size="8" fill="#1d4ed8">{nh:g}</text>'
+       f'<text x="8" y="28" font-size="7" fill="#475569">Экран: h={height:g},</text><text x="8" y="39" font-size="7" fill="#475569">ширина ниши {nw:g}</text>'
+       f'<text x="8" y="50" font-size="7" fill="#475569">Размеры в мм</text></svg>')
+
 def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,nested,tile_groups,el,add_pg):
     # One overview of installed floor materials, without a fictitious pattern for unsupported flooring.
     floors=[r for r in rooms if r.get("floor")]
@@ -1970,14 +2218,27 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 l=q["lay"]
                 mats.append(f'<tr><td><b>{esc(l.get("mat_code",""))}</b></td><td>{esc(l["name"])}<br>{l["zw"]:g}×{l["zh"]:g} · шов {l["gap"]:g}</td><td>{q["area"]/1e6:.2f}</td><td>{nested.get(k,{}).get("purch_opt","—")}</td></tr>')
             mat_table='<table class="mini"><thead><tr><th>Код</th><th>Формат / шов, мм</th><th>м² *</th><th>шт. **</th></tr></thead><tbody>'+"".join(mats)+'</tbody></table>'
+            phase=[l["phase_proposal"] for l in material_lays if l.get("phase_proposal")]
+            phase_note=""
+            if phase:
+                # One concise line per distinct change, with all surfaces named.
+                grouped_phase={}
+                for v in phase:
+                    k=(v["axis"],v["old"],v["new"])
+                    grouped_phase.setdefault(k,[]).append(v["surface"].split(" · ",1)[-1])
+                phase_note='<p class="shortwarn"><b>Вариант раскладки, не утверждён:</b> '+esc("; ".join(", ".join(names)+f" · {k[0]} {k[1]:g} → {k[2]:g} мм" for k,names in grouped_phase.items()))+'</p>'
             important=[n for n in nodes if "Фасад" in n[0] or ("Экран ванны" in n[0] and "Фронт" in n[0])]
             main_nodes=important[:2]; rest=[n for n in nodes if n not in main_nodes]
             for i,strip in enumerate(strips):
                 active=[w["k"] for w in strip]
-                drawing=render_diafilm_strip_svg(r,merged,strip,1200,330,compact=True)
+                drawing=render_diafilm_strip_svg(r,merged,strip,1200,365,compact=True)
                 if i==0:
                     mini=render_mini_plan_svg(r,merged,active,320,250)
                     floor_html=render_tile_floor_svg(r,floor,340,270) if floor else ""
+                    for it in r.get("items",[]):
+                        bs=it.get("bathScreen297") or {};ni=bs.get("niche") or {}
+                        if ni.get("enabled") and all(float(ni.get(k) or 0)>0 for k in ("width","height","depth")):
+                            floor_html+=bath_niche_section_svg(ni,float(bs.get("height") or it.get("h") or 600))
                     nhtml="".join(render_detail_node_svg(n[0],n[1],n[2],n[3],"",300,190,compact=True) for n in main_nodes)
                     screen_alert = any((it.get("bathScreen297") or {}).get("niche",{}).get("enabled") and not all(float((it.get("bathScreen297") or {}).get("niche",{}).get(k) or 0)>0 for k in ("width","height","depth")) for it in r.get("items",[]))
                     if screen_alert:
@@ -1986,13 +2247,13 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 else:
                     bottom=f'<div class="tilecont">{render_mini_plan_svg(r,merged,active,320,250)}{mat_table}</div>'
                 add_pg(f"ПЛ-{ri}.{i+1}",f"Раскладка плитки · {r['name']}","Развёртка, привязки и узлы","a3l",
-                       f'<div class="compactstrip">{drawing}</div>{bottom}',"Марка · ось+смещение · H высота центра, мм. Жирная линия — угол стены. Зелёный контур — облицованная грань. ! — микроподрезка, согласовать. * Площадь зон. ** Закупка по проекту, см. ПЛ-З.")
+                       f'{phase_note}<div class="compactstrip">{drawing}</div>{bottom}',"У точки: марка / высота центра от чистого пола. Синие размерные линии — от ближайшего угла до центра точки; серый ряд — ширины плит верхнего ряда; мелкие размеры в таблице. Высоты рядов и подрезки — в узлах. Размеры в мм. * Площадь зон. ** Закупка по проекту, см. ПЛ-З.")
             cuts=cut_register(walls)
             def cut_table(group):
                 split=(len(group)+1)//2
                 def tab(seq):
                     return '<table class="mini"><thead><tr><th>Стена / грань</th><th>Деталь</th><th>Размер, мм</th><th>t</th><th>h</th></tr></thead><tbody>'+"".join(seq)+'</tbody></table>'
-                return '<h3>Узкие подрезки и вырезы</h3><div class="grid2">'+tab(group[:split])+tab(group[split:])+'</div><p>t — от начальной оси стены до левой границы; h — от чистого пола до нижней границы. ! — менее 10 мм, исключено из закупки. Размер выреза не равен размеру заготовки.</p>'
+                return '<h3>Узкие подрезки и вырезы</h3><div class="grid2">'+tab(group[:split])+tab(group[split:])+'</div><p>t — от начальной оси стены до левой границы; h — от чистого пола до нижней границы. ! — менее 10 мм, исключено из закупки. Размер выреза не равен размеру заготовки. В таблице рядов h — отметка низа плитки.</p>'
             # Identical surfaces share one drawing with an explicit name list and count.
             def signature(n):
                 lay=n[3]
@@ -2018,7 +2279,7 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
             for j in range(0,len(rest),12):
                 ch=rest[j:j+12]
                 cards="".join(f'<div class="nodecompact">{render_detail_node_svg(n[0],n[1],n[2],n[3],"",300,205,compact=True)}'+(f'<p class="nodecount"><b>{n[6]} одинаковых граней:</b> {esc(n[5])}</p>' if n[6]>1 else "")+'</div>' for n in ch)
-                register=cut_table(cuts) if embed_cuts and j==0 else ""
+                register=(('<h3>Размеры плит по стенам</h3>'+tile_course_table(walls)) if j==0 else "")+(cut_table(cuts) if embed_cuts and j==0 else "")
                 title="Узлы, ниши и подрезки" if register else "Примыкания, ниши и полки"
                 add_pg(f"ПЛ-{ri}.У{j//12+1}",f"{title} · {r['name']}","Детали облицовки","a3l",f'<div class="nodegrid">{cards}</div>{register}',"Красно-малиновая линия — запил 45°. Размеры чистовой облицовки в мм.")
             if cuts and not embed_cuts:
@@ -2034,10 +2295,10 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 draw="".join(f'<div class="compactstrip">{render_diafilm_strip_svg(r,merged,strip,960,430 if len(run)==1 else 300,compact=True)}</div>' for strip in run)
                 add_pg(f"АР-Р{ri}.{i//2+1}",f"Развёртки стен · {r['name']}","Привязки оборудования и отделка","a3l",
                        f'<div class="diaflay"><div class="diafleft">{mini}{info}</div><div class="diafright">{draw}</div></div>',
-                       "Марка · ось+смещение · H высота центра от чистого пола, мм. Смещение измеряется от левого угла стены по развёртке. Состав рамок — в ведомости электроточек.")
+                       "У точки: марка / высота центра от чистого пола, мм. Синяя размерная линия внизу — от ближайшего угла до вертикальной проекции центра точки. Марка рядом с размером связывает его с точкой. Состав рамок — в ведомости электроточек.")
 
 
-def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=False, strict_mounting_gate=False, compact=True):
+def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=False, strict_mounting_gate=False, compact=True, optimize_cuts=False):
     proj = json.load(open(json_path, encoding="utf-8"))
     rooms = [r for r in (proj.get("rooms") or []) if len(r.get("points") or []) >= 3 and not r.get("common") and not COMMON_RE.match(str(r.get("name") or ""))]
     if not rooms: raise ValueError("No valid rooms in project JSON")
@@ -2102,6 +2363,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 if not eff: continue
                 ax_pair = f"{ax_let(k)}{ax_let((k+1)%wcnt)}"
                 lay = layout_surface_clean(z, eff, f"С{ax_pair}", f"{r['name']} · Стена {ax_let(k)}–{ax_let((k+1)%wcnt)}")
+                if optimize_cuts:
+                    lay=propose_wall_phase(z,eff,f"С{ax_pair}",f"{r['name']} · Стена {ax_let(k)}–{ax_let((k+1)%wcnt)}",lay)
                 tile_lays.append(lay)
                 all_micro_slivers.extend(lay["micro_slivers"])
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
@@ -2160,6 +2423,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 z = dict(mat, t1=0, t2=fw, h1=0, h2=fh)
                 eff = sub_rects([rect(0, 0, fw, fh)], fcuts)
                 lay = layout_surface_clean(z, eff, f"К{b_idx}-{fid[:3].upper()}", f"{r['name']} · {fnm}", is_box=True, face_id=fid, niche_rect=fnr)
+                if optimize_cuts and fid in ("nback","nleft","nright"):
+                    lay=propose_niche_phase(z,eff,f"К{b_idx}-{fid[:3].upper()}",f"{r['name']} · {fnm}",lay,sh_list,is_box=True,face_id=fid,niche_rect=fnr)
                 all_micro_slivers.extend(lay["micro_slivers"])
                 all_miter_details.extend(lay["miter_details"])
                 bx_nodes.append((fnm, fw, fh, lay, fscl))
@@ -2199,7 +2464,13 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
             tk = bs.get("toeKick")
             tk_rect = rect(float(tk.get("start") or 0), 0.0, float(tk.get("end") or bw_b), float(tk.get("height") or 100)) if (tk and tk.get("enabled", True)) else None
             niche = bs.get("niche") or {}
-            niche_rect = rect(float(niche.get("x") or 0), 0.0, float(niche.get("x") or 0) + float(niche.get("width") or 0), float(niche.get("height") or 0)) if is_v297 and niche.get("enabled") else None
+            niche_rect=None
+            if is_v297 and niche.get("enabled") and all(float(niche.get(k) or 0)>0 for k in ("width","height","depth")):
+                nx=max(0.,min(bw_b,float(niche.get("x") or 0)))
+                nw=min(bw_b-nx,float(niche["width"]))
+                nh=min(bh_b,float(niche["height"]))
+                nd=float(niche["depth"])
+                if nw>0 and nh>0 and nd>0:niche_rect=rect(nx,0,nx+nw,nh)
             ht = bs.get("hatch")
             ht_enabled = bool(ht and ht.get("enabled", True))
             inh_b = bs.get("material")
@@ -2228,18 +2499,16 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                 bs_faces.append(("left", f"Экран ванны {bath_idx} · Левый торец", max(100.0, bd_b - recess), bh_b, [], "М 1:10"))
             if "right" in sides:
                 bs_faces.append(("right", f"Экран ванны {bath_idx} · Правый торец", max(100.0, bd_b - recess), bh_b, [], "М 1:10"))
-            # v297 niche: subtract the front opening and include its inner tiled faces when requested.
-            if is_v297 and niche.get("enabled") and niche.get("tiled") and all(float(niche.get(k) or 0)>0 for k in ("width","height","depth")):
-                nw = max(1.0, float(niche.get("width") or 0))
-                nh = max(1.0, float(niche.get("height") or 0))
-                nd = max(1.0, float(niche.get("depth") or 0))
+            # Tiled recess: back and underside; side returns only where there
+            # is actually a face inside the screen footprint. No duplicate floor.
+            if niche_rect and niche.get("tiled") and "front" in sides:
+                nx,nw,nh,nd=niche_rect["t1"],niche_rect["t2"]-niche_rect["t1"],niche_rect["h2"],float(niche["depth"])
                 bs_faces.extend([
-                    ("niche_back", f"Экран ванны {bath_idx} · Ниша · задняя", nw, nh, [], "М 1:10"),
-                    ("niche_left", f"Экран ванны {bath_idx} · Ниша · левая", nd, nh, [], "М 1:10"),
-                    ("niche_right", f"Экран ванны {bath_idx} · Ниша · правая", nd, nh, [], "М 1:10"),
-                    ("niche_top", f"Экран ванны {bath_idx} · Ниша · верх", nw, nd, [], "М 1:10"),
-                    ("niche_bottom", f"Экран ванны {bath_idx} · Ниша · дно", nw, nd, [], "М 1:10"),
+                    ("niche_back",f"Экран ванны {bath_idx} · Ниша · задняя",nw,nh,[],"М 1:10"),
+                    ("niche_top",f"Экран ванны {bath_idx} · Ниша · верх",nw,nd,[],"М 1:10"),
                 ])
+                if nx>0.5:bs_faces.append(("niche_left",f"Экран ванны {bath_idx} · Ниша · левая",nd,nh,[],"М 1:10"))
+                if nx+nw<bw_b-.5:bs_faces.append(("niche_right",f"Экран ванны {bath_idx} · Ниша · правая",nd,nh,[],"М 1:10"))
             for fid, fnm, fw, fh, fcuts, fscl in bs_faces:
                 cuts_f = list(fcuts)
                 if niche_rect and fid == "front": cuts_f.append(niche_rect)
@@ -2261,17 +2530,28 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
                         "col": bs.get("col") or inh_b.get("col") or inh_b.get("colorHex"),
                         "gcol": bs.get("gcol") or inh_b.get("gcol"),
                     })
+                if fid.startswith("niche_") and niche_rect and fid in ("niche_back","niche_top"):
+                    z_bs["off"]=float(z_bs.get("off") or 0)-niche_rect["t1"]
+                    z_bs["offY291"]=0.
                 eff = sub_rects([rect(0, 0, fw, fh)], cuts_f)
-                lay = layout_surface_clean(z_bs, eff, f"ЭВ{bath_idx}-{fid[0].upper()}", f"{r['name']} · {fnm}", is_box=(len(sides) > 1), face_id=fid)
+                lay = layout_surface_clean(z_bs, eff, f"ЭВ{bath_idx}-{fid.upper()}", f"{r['name']} · {fnm}", is_box=(len(sides) > 1), face_id=fid)
                 if ht_box:
                     lay["hatch_rect"] = ht_box
                 if tk_rect and fid == "front":
                     lay["toekick_rect"] = tk_rect
+                if niche_rect and fid=="front":
+                    lay["niche_rect"]=niche_rect
+                    lay["niche_depth"]=float(niche["depth"])
                 all_micro_slivers.extend(lay["micro_slivers"])
                 all_miter_details.extend(lay["miter_details"])
                 bx_nodes.append((fnm, fw, fh, lay, fscl))
                 if fid in ("front","left","right"):
                     add_face_projection(wall_entries,pts,b_it,fid,lay,fnm,bath=True,h_offset=float(b_it.get("mount") or 0))
+                elif fid=="niche_back" and niche_rect:
+                    add_face_projection(wall_entries,pts,b_it,"front",lay,fnm,bath=True,h_offset=float(b_it.get("mount") or 0),t_offset=niche_rect["t1"])
+                    for w0 in wall_entries:
+                        for f0 in w0.get("face_projections",[]):
+                            if f0["lay"] is lay:f0["recessed"]=True
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
@@ -2831,6 +3111,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
     if compact:
         audit = el["blocking_errors"] + el["incomplete_warns"] + el["anomalies"]
         tile_alerts = []
+        if optimize_cuts:
+            tile_alerts.append("Раскладка плитки — предложенный вариант оптимизации; изменения сетки указаны на листах ПЛ. Исходный JSON не перезаписывается.")
         if all_micro_slivers:
             tile_alerts.append(f"Плитка: {len(all_micro_slivers)} подрезок шириной менее 10 мм исключены из расчёта; узкую подрезку необходимо согласовать.")
         for rr in rooms:
@@ -2953,8 +3235,8 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        print("Usage: universal_doc_generator.py <input.json> <output.pdf> [--strict] [--detailed] [--cutting]")
+        print("Usage: universal_doc_generator.py <input.json> <output.pdf> [--strict] [--detailed] [--cutting] [--optimize-cuts]")
         sys.exit(1)
     strict = "--strict" in sys.argv[3:]
-    res = generate_universal_pdf(sys.argv[1], sys.argv[2], strict_mounting_gate=strict, compact="--detailed" not in sys.argv[3:], include_cutting_appendix="--cutting" in sys.argv[3:])
+    res = generate_universal_pdf(sys.argv[1], sys.argv[2], strict_mounting_gate=strict, compact="--detailed" not in sys.argv[3:], include_cutting_appendix="--cutting" in sys.argv[3:], optimize_cuts="--optimize-cuts" in sys.argv[3:])
     print(json.dumps(res, ensure_ascii=False))
