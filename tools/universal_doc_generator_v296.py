@@ -720,7 +720,7 @@ def analyze_electrical(rooms, merged_by_room):
                     anomalies.append(f"{mk} ({r['name']}): в описании упомянуты группы {', '.join(diff_g)}, не привязанные к клавишам в JSON.")
                 if extra_g:
                     anomalies.append(f"{mk} ({r['name']}): в JSON назначены группы {', '.join(extra_g)}, но они отсутствуют в текстовом описании выключателя.")
-                duplicate_g = sorted(gid for gid, count in Counter(x["gid"] for x in cgs).items() if count > 1)
+                duplicate_g = sorted({x["gid"] for x in cgs if sum(1 for y in cgs if y["gid"] == x["gid"]) > 1})
                 if duplicate_g:
                     anomalies.append(f"{mk} ({r['name']}): группы {', '.join(duplicate_g)} назначены нескольким клавишам одного блока; проверить, не является ли это ошибкой дублирования.")
                 for post in posts_raw:
