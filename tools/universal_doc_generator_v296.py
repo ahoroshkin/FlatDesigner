@@ -54,6 +54,19 @@ GROUP_COLS = ["#c92a2a", "#1864ab", "#2b8a3e", "#d9480f", "#7048e8", "#0b7285", 
 COMMON_RE = re.compile(r"^(общий коридор|лифтовой холл|проход к сплит|сплит-шахта|подъезд|лестничн)", re.I)
 
 def esc(s): return html.escape(str(s if s is not None else ""))
+def tile_material_group_key(lay, source):
+    """Keep distinct SKUs, formats, thicknesses, colours, pack sizes and batches separate."""
+    def norm(v):
+        return str(v if v is not None else "").strip().casefold()
+    parts = (
+        lay.get("name"), lay.get("brand"),
+        source.get("article") or source.get("sku") or source.get("art") or source.get("productId"),
+        lay.get("zw"), lay.get("zh"), lay.get("thick"), lay.get("col"),
+        source.get("perBox"), source.get("areaBoxM2"), source.get("batch") or source.get("lot"),
+    )
+    return "tile:" + "|".join(norm(v) for v in parts)
+
+
 def ax_let(i): return CYR_AXES[i] if i < len(CYR_AXES) else f"{CYR_AXES[i%len(CYR_AXES)]}{i//len(CYR_AXES)+1}"
 def col_hex(c, fb="#e8e4de"):
     if not c: return fb
@@ -1471,7 +1484,7 @@ def render_cutting_sheet_svg(sh, mat_name):
     out.append(f'<line x1="{padL}" y1="{ay}" x2="{padL+40}" y2="{ay}" stroke="#0f766e" stroke-width="1.3"/><text x="{padL+46}" y="{ay+3}" font-size="7.5" fill="#0f766e">Направление рисунка (поворот запрещён)</text>')
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
-def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=True, strict_mounting_gate=False):
+def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=False, strict_mounting_gate=False):
     proj = json.load(open(json_path, encoding="utf-8"))
     rooms = [r for r in (proj.get("rooms") or []) if len(r.get("points") or []) >= 3 and not r.get("common") and not COMMON_RE.match(str(r.get("name") or ""))]
     if not rooms: raise ValueError("No valid rooms in project JSON")
@@ -1541,7 +1554,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Tru
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
-                mkey = f"{lay['name']} ({lay['col']})"
+                mkey = tile_material_group_key(lay, z)
                 grp = tile_groups.setdefault(mkey, {"sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z.get("reserve")) if z.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
                 grp["pcs"].extend(lay["pieces"]); grp["where"].add("Стены"); grp["rooms"].add(r["name"])
 
@@ -1599,17 +1612,22 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Tru
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
-                mkey = f"{lay['name']} ({lay['col']})"
+                mkey = tile_material_group_key(lay, z)
                 grp = tile_groups.setdefault(mkey, {"sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z.get("reserve")) if z.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
                 grp["pcs"].extend(lay["pieces"]); grp["where"].add("Короба и ниши"); grp["rooms"].add(r["name"])
 
         # Bath Screen (Экран ванны из керамогранита): none / factory (excluded) / tiled (included in joint nesting!)
         for bath_idx, b_it in enumerate([x for x in (r.get("items") or []) if x.get("type") == "bath"], 1):
-            bs = b_it.get("bathScreen296") or b_it.get("screen296")
+            bs = b_it.get("bathScreen297") or b_it.get("bathScreen296") or b_it.get("screen296")
             if not bs: continue
-            bs_type = bs.get("type") or "none"
-            if bs_type != "tiled":
-                continue  # factory or none MUST NEVER be included in tile takeoff!
+            is_v297 = "bathScreen297" in b_it
+            if is_v297:
+                if not bs.get("enabled"): continue
+                bs_type = "tiled"
+            else:
+                bs_type = bs.get("type") or "none"
+                if bs_type != "tiled":
+                    continue  # factory or none MUST NEVER be included in tile takeoff!
             bw_b = float(b_it.get("w") or 1700)
             bd_b = float(b_it.get("d") or 750)
             bh_b = float(bs.get("height") or b_it.get("h") or 600)
@@ -1617,9 +1635,28 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Tru
             sides = bs.get("sides") or ["front"]
             tk = bs.get("toeKick")
             tk_rect = rect(float(tk.get("start") or 0), 0.0, float(tk.get("end") or bw_b), float(tk.get("height") or 100)) if (tk and tk.get("enabled", True)) else None
+            niche = bs.get("niche") or {}
+            niche_rect = rect(float(niche.get("x") or 0), 0.0, float(niche.get("x") or 0) + float(niche.get("width") or 0), float(niche.get("height") or 0)) if is_v297 and niche.get("enabled") else None
             ht = bs.get("hatch")
             ht_enabled = bool(ht and ht.get("enabled", True))
-            inh_b = bs.get("material") or next((z for z in (r.get("tiles") or []) if z.get("col")), (r.get("tiles") or [None])[0])
+            inh_b = bs.get("material")
+            source = str(bs.get("source") or "")
+            if not inh_b and source == "floor":
+                inh_b = r.get("floor")
+            elif not inh_b and source.startswith("wall:"):
+                sid = source.split(":", 1)[1]
+                for ti, tile in enumerate(r.get("tiles") or []):
+                    if str(tile.get("id") or ti) == sid:
+                        inh_b = tile
+                        break
+            elif not inh_b and source.startswith("box:"):
+                bits = source.split(":")
+                box_id = bits[1] if len(bits) > 1 else ""
+                face_id = bits[2] if len(bits) > 2 else "front"
+                bx_src = next((q for q in (r.get("items") or []) if q.get("type") == "gkbox" and str(q.get("id")) == box_id), None)
+                inh_b = (((bx_src or {}).get("finish288") or {}).get("faces") or {}).get(face_id) if bx_src else None
+            if not inh_b:
+                inh_b = next((z for z in (r.get("tiles") or []) if z.get("col")), (r.get("tiles") or [None])[0])
             if not inh_b: continue
             bs_faces = []
             if "front" in sides:
@@ -1630,13 +1667,25 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Tru
                 bs_faces.append(("right", f"Экран ванны {bath_idx} · Правый торец", max(100.0, bd_b - recess), bh_b, [], "М 1:10"))
             for fid, fnm, fw, fh, fcuts, fscl in bs_faces:
                 cuts_f = list(fcuts)
+                if niche_rect and fid == "front": cuts_f.append(niche_rect)
                 ht_box = None
                 if ht_enabled and (ht.get("face") or "front") == fid:
-                    hx0, hy0, hw0, hh0 = float(ht.get("x") or 100), float(ht.get("y") or 120), float(ht.get("w") or 400), float(ht.get("h") or 400)
+                    hx0, hy0, hw0, hh0 = float(ht.get("x") or 100), float(ht.get("y") or 120), float(ht.get("w") or ht.get("width") or 400), float(ht.get("h") or ht.get("height") or 400)
                     ht_box = rect(hx0, hy0, hx0+hw0, hy0+hh0)
                     if ht.get("tiled") is False:
                         cuts_f.append(ht_box)
                 z_bs = dict(inh_b, t1=0, t2=fw, h1=0, h2=fh, cornerTreatment296="miter_45" if len(sides) > 1 else "none")
+                if is_v297:
+                    z_bs.update({
+                        "w": float(bs.get("w") or inh_b.get("w") or 300),
+                        "h": float(bs.get("h") or inh_b.get("h") or 300),
+                        "gap": float(bs.get("gap") if bs.get("gap") is not None else inh_b.get("gap") or 2),
+                        "dir": bs.get("dir") or inh_b.get("dir") or "h",
+                        "gridX291": float(bs.get("gridX291") or 0),
+                        "gridY291": float(bs.get("gridY291") or 0),
+                        "col": bs.get("col") or inh_b.get("col") or inh_b.get("colorHex"),
+                        "gcol": bs.get("gcol") or inh_b.get("gcol"),
+                    })
                 eff = sub_rects([rect(0, 0, fw, fh)], cuts_f)
                 lay = layout_surface_clean(z_bs, eff, f"ЭВ{bath_idx}-{fid[0].upper()}", f"{r['name']} · {fnm}", is_box=(len(sides) > 1), face_id=fid)
                 if ht_box:
@@ -1649,7 +1698,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Tru
                 room_tile_areas[r["name"]] = room_tile_areas.get(r["name"], 0.0) + lay["area"]/1e6
                 g_key = GCOL_RU.get(lay["gcol"], lay["gcol"])
                 grout_by_color[g_key] = grout_by_color.get(g_key, 0.0) + (((lay["zw"]+lay["zh"])/(lay["zw"]*lay["zh"]))*lay["gap"]*lay["thick"]*1.6*lay["area"]/1e6)
-                mkey = f"{lay['name']} ({lay['col']})"
+                mkey = tile_material_group_key(lay, z_bs)
                 grp = tile_groups.setdefault(mkey, {"sw": max(lay["zw"], lay["zh"]), "sh": min(lay["zw"], lay["zh"]), "brand": lay["brand"], "reserve": float(z_bs.get("reserve")) if z_bs.get("reserve") is not None else 7.0, "pcs": [], "where": set(), "rooms": set()})
                 grp["pcs"].extend(lay["pieces"]); grp["where"].add("Экран ванны"); grp["rooms"].add(r["name"])
         if bx_nodes: room_box_nodes[r["id"]] = bx_nodes
