@@ -1,0 +1,33 @@
+name: v300 real browser acceptance
+on:
+  push:
+    branches: [feature/v300-studio-interface]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Node regression tests
+        run: |
+          node tools/test_v299.cjs index.html
+          node tools/test_project299.cjs index.html
+          node tools/test_studio300.cjs index.html
+      - name: Install browser for testing
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Check and capture actual program
+        run: node tools/test_studio300_browser.cjs index.html studio-screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v300-real-screenshots
+          path: studio-screenshots/
+          if-no-files-found: warn
