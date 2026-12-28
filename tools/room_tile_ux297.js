@@ -185,6 +185,15 @@ function alignRoomSeam297(r,height){
  }
  save();render();renderSheet();if(V3.open)v3Rebuild();
 }
+// Claim the surface before the stage starts a drag or redraws its contents.
+document.addEventListener('pointerdown',e=>{
+ const hit=e.target.closest?.('[data-bath-screen-elevation297]');
+ if(!hit||e.button!==0||S.ro||S.work!=='wallfin')return;
+ const r=activeRoom(),i=r?.items?.findIndex(it=>it.id===hit.dataset.bathScreenElevation297)??-1;
+ if(i<0)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ S.sel={kind:'item',i};openSheet('item');
+},true);
 document.addEventListener('click',e=>{
  const hit=e.target.closest?.('[data-bath-screen-elevation297],[data-box-elev-item],[data-room-seam-align],[data-floor-hb-rotate]');
  if(!hit||S.ro)return;
@@ -208,9 +217,20 @@ document.addEventListener('click',e=>{
  if(hit.dataset.boxElevFace)boxOpen292(r,r.items[i],hit.dataset.boxElevFace,'isolated');
 },true);
 document.addEventListener('change',e=>{
- if(!e.target.hasAttribute('data-vanity-angle')||S.ro)return;
- const it=activeRoom()?.items?.[S.sel?.i];if(it?.type!=='wardVanity')return;
- markHistory();it.vanityAngle=Number(e.target.value)===90?90:0;
+ const key=e.target.hasAttribute('data-vanity-angle')?'vanityAngle':e.target.getAttribute('data-vanity-field');
+ if(!key||S.ro)return;
+ const r=activeRoom(),it=r?.items?.[S.sel?.i];if(it?.type!=='wardVanity')return;
+ const value=key==='vanityDoor'||key==='flip'?e.target.value==='1':key==='vanityHinge'?e.target.value:Number(e.target.value);
+ const next={...it,[key]:value};
+ if(['vanityAngle','vanityReach','vanityDepth','vanityHeight','flip'].includes(key)){
+   const check=furnitureMoveGuard246(S.project,r,it);
+   const allowed=new Map(check(it).map(hit=>[hit.key,hit.area]));
+   if(!furnitureFits246(check,next,allowed)){
+     hint('Столик пересекается со стеной или соседним предметом. Уменьшите вылет или переместите шкаф.',4500);
+     renderSheet();return;
+   }
+ }
+ markHistory();it[key]=value;
  save();render();renderSheet();if(V3.open)v3Rebuild();
 });
 const itemUIBase297=itemUI;itemUI=function(r){let h=itemUIBase297.apply(this,arguments);const it=r.items[S.sel?.i];if(it?.type==='bath')h=bathScreenCard297(r,it)+bathNicheCard297(it)+bathAccessCard297(it)+h;return h;};
@@ -247,7 +267,7 @@ const elevPanelBase297=elevPanel;elevPanel=function(r,i,x0,yF,s,P,opt){let out=e
  const graphic=pieceGraphic295(layout,px,Y,{
    dims:opt?.dims!==false,print:!!opt?.print,showWholeDims:true,pxPerMm:s
  });
- return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}"${opt?.print?"":' style="cursor:pointer"'}>${graphic}${note}
+ return `<g data-bath-screen-elevation297="${htmlEsc(it.id)}"${opt?.print?"":' style="cursor:pointer"'}>${graphic}${note}${opt?.print?"":`<rect x="${X(x)}" y="${Y(h)}" width="${X(x+w)-X(x)}" height="${Y(0)-Y(h)}" fill="transparent" pointer-events="all" aria-label="Открыть раскладку экрана ванны"/>`}
    <text x="${X(x+w/2)}" y="${Y(h)+12}" text-anchor="middle" font-size="9" fill="#176b84">ЭКРАН ВАННЫ · ${Math.round(w)} × ${Math.round(h)} мм</text></g>`;
  }).join('');
  return out+parts;

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const release=fs.readFileSync(path.join(root,'obmerka-v296.html'),'utf8');
+const release=fs.readFileSync(path.join(root,'obmerka-v297.html'),'utf8');
 const source297=fs.readFileSync(path.join(__dirname,'room_tile_ux297.js'),'utf8');
 assert.equal(index,release,'browser and standalone release copies must match');
 assert(index.includes('/* v297 — room tile direction, live takeoff, 3D tile colours and tiled bath apron. */'));

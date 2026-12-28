@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-assert.equal(html, fs.readFileSync(path.join(root, 'obmerka-v296.html'), 'utf8'));
+assert.equal(html, fs.readFileSync(path.join(root, 'obmerka-v297.html'), 'utf8'));
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 for (const [,script] of scripts) new vm.Script(script);
 const runtime = html.match(/<script[^>]+data-v296-runtime="1"[^>]*>([\s\S]*?)<\/script>/)[1];

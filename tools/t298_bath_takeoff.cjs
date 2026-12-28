@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert.equal(html,fs.readFileSync(path.join(root,'obmerka-v296.html'),'utf8'));
+assert.equal(html,fs.readFileSync(path.join(root,'obmerka-v297.html'),'utf8'));
 for(const [,script] of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))new vm.Script(script);
 const runtime=html.match(/<script[^>]+data-v296-runtime="1"[^>]*>([\s\S]*?)<\/script>/)[1];
 const ctx=vm.createContext({console,structuredClone});
