@@ -996,30 +996,19 @@ def render_elec_wall_mounting_svg(wb, W_box=940, H_box=318):
 
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_box}" height="{H_box}" viewBox="0 0 {W_box} {H_box}" font-family="DejaVu Sans, Arial, sans-serif">{"".join(out)}</svg>'
 
-def anchored_wall_columns(lo,hi,stock,gap,side,min_cut=30.0):
+def anchored_wall_columns(lo,hi,stock,gap,side):
     """Fixed factory edge at physical start, with standard joint spacing.
-    If the far-edge remainder is too narrow, balance only its adjacent
-    stock column; never alter the first full module at the start edge.
-    Return coordinates, not rounded pixel positions."""
+    Keep each complete module intact and leave the residual at the far
+    edge as a single cut. Never redistribute it automatically."""
     length=hi-lo
-    if length<=0 or stock<=0 or gap<0:return [],False
+    if length<=0 or stock<=0 or gap<0:return []
     intervals=[]; x=0.0
     while x<length-1e-6:
         intervals.append((x,min(x+stock,length)))
         x+=stock+gap
-    balanced=False
-    # Room for two cut columns and at least one preserved whole start tile.
-    if len(intervals)>=3 and intervals[-1][1]-intervals[-1][0]<min_cut:
-        a=intervals[-2][0]; b=length; w=(b-a-gap)/2
-        if min_cut<=w<=stock:
-            intervals[-2:]=[(a,a+w),(a+w+gap,b)]
-            balanced=True
-    # If the total length ends inside a joint, any residual joint is intentional.
     if side=="right":
-        intervals=[(hi-b,hi-a) for a,b in reversed(intervals)]
-    else:
-        intervals=[(lo+a,lo+b) for a,b in intervals]
-    return intervals,balanced
+        return [(hi-b,hi-a) for a,b in reversed(intervals)]
+    return [(lo+a,lo+b) for a,b in intervals]
 
 
 def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_id="", niche_rect=None, miter_allow=2.0, min_dim=10.0, anchor_side=None):
@@ -1033,9 +1022,9 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
     y0 = Z["h2"] - nr*H if z.get("startY")=="ceil" else Z["h1"]
     x0 = Z["t2"] - nc*W if z.get("startX")=="right" else ((Z["t1"]+Z["t2"])/2 - nc*W/2 if z.get("startX")=="center" else Z["t1"])
     x0 += float(z.get("off") or 0); y0 += float(z.get("offY291") or 0)
-    fixed_cols=None; balanced=False
+    fixed_cols=None
     if anchor_side in ("left","right") and not float(z.get("shift") or 0):
-        fixed_cols,balanced=anchored_wall_columns(Z["t1"],Z["t2"],zw,gap,anchor_side)
+        fixed_cols=anchored_wall_columns(Z["t1"],Z["t2"],zw,gap,anchor_side)
         x0=Z["t1"] if anchor_side=="left" else Z["t2"]-zw
     pieces, micro_slivers, miter_details, sliver_pieces = [], [], [], []
     seq = 0; miter_mm = 0.0
@@ -1097,7 +1086,7 @@ def layout_surface_clean(z, eff_region, prefix, surf_label, is_box=False, face_i
     return {
         "Z": Z, "zw": zw, "zh": zh, "gap": gap, "x0": x0, "y0": y0,
         "startX": anchor_side or z.get("startX") or "left", "startY": z.get("startY") or "floor",
-        "anchor_side":anchor_side if fixed_cols is not None else None,"balanced_edge":balanced,
+        "anchor_side":anchor_side if fixed_cols is not None else None,
         "off": float(z.get("off") or 0), "area": area, "pieces": pieces,
         "micro_slivers": micro_slivers, "sliver_pieces": sliver_pieces, "miter_m": miter_mm/1000.0, "miter_details": miter_details,
         "col": col_hex(z.get("col")), "gcol": z.get("gcol") or "lgrey",
@@ -1128,7 +1117,7 @@ def box_anchor_side(z,box_contacts):
 
 def propose_wall_phase(z,eff,prefix,name,baseline,box_contacts=()):
     """Optional universal cut optimization. A detected box start edge is
-    fixed first; balance only the opposite edge if needed. Other surfaces
+    fixed first; retain the complete modules and the actual far-edge cut. Other surfaces
     use a phase search triggered by cuts under 30 mm. Never change stock,
     wall geometry, course heights, or saved project phase."""
     before=min_cut_dimension(baseline)
@@ -1139,7 +1128,7 @@ def propose_wall_phase(z,eff,prefix,name,baseline,box_contacts=()):
     side=box_anchor_side(z,box_contacts)
     if side and not float(z.get("shift") or 0):
         lay=layout_surface_clean(z,eff,prefix,name,anchor_side=side)
-        lay["anchor_note"]={"surface":name,"side":side,"balanced":lay["balanced_edge"],
+        lay["anchor_note"]={"surface":name,"side":side,
                             "remaining_slivers":len(lay["sliver_pieces"])}
         return lay
     if not 0<before<30 or baseline["Z"]["t2"]-baseline["Z"]["t1"]<100:
@@ -2295,7 +2284,6 @@ def add_compact_room_pages(rooms,room_wall_data,room_box_nodes,room_floor_lays,n
                 for a in anchors:
                     side="справа" if a["side"]=="right" else "слева"
                     msg=f'{a["surface"].split(" · ",1)[-1]}: целый модуль от короба {side}'
-                    if a["balanced"]:msg+=", подрезки уравнены"
                     if a["remaining_slivers"]:msg+=f', осталось микро-подрезок: {a["remaining_slivers"]}'
                     atext.append(msg)
                 anchor_text='<b>Опорная грань:</b> '+esc("; ".join(atext))
@@ -3110,7 +3098,7 @@ def generate_universal_pdf(json_path, pdf_out_path, include_cutting_appendix=Fal
         sliver_warn = ""
         if all_micro_slivers:
             s0 = all_micro_slivers[0]
-            sliver_warn = f'<div class="box-warn"><b>Технологическое предупреждение по микро-подрезкам:</b> исключено {len(all_micro_slivers)} невыполнимых микро-полос (&lt; 10 мм, напр. {s0[0]}×{s0[1]} мм на {esc(s0[2])}). Рекомендуется скорректировать сдвиг раскладки на 3–10 мм в редакторе (данные JSON не изменялись).</div>'
+            sliver_warn = f'<div class="box-warn"><b>Технологическое предупреждение по микро-подрезкам:</b> исключено {len(all_micro_slivers)} невыполнимых микро-полос (&lt; 10 мм, напр. {s0[0]}×{s0[1]} мм на {esc(s0[2])}). Согласуйте решение на месте; фиксированную опорную грань не смещать без согласования (данные JSON не изменялись).</div>'
         grout_rows = "".join(f'<tr><td>Затирка ({esc(gc)})</td><td><b>{kg:.2f} кг</b></td><td>Расчёт по формату, ширине шва и толщине плитки</td></tr>' for gc, kg in sorted(grout_by_color.items()))
         art_rows = []
         for k, v in nested.items():
