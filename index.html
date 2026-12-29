@@ -24125,9 +24125,9 @@ setSheetOn=function(on){if(!studio300.active)return studioSheetOnBase300(on);doc
 const studioSheetInsetBase300=sheetInset;
 sheetInset=function(){return studio300.active?0:studioSheetInsetBase300();};
 const studioOpen3DBase300=open3D;
-open3D=function(){if(studioDesktop300()){layoutStudio300();if(S.sheet)closeSheet();}const result=studioOpen3DBase300(...arguments);scheduleStudio300();return result;};
+open3D=function(){if(studioDesktop300()){layoutStudio300();if(S.sheet)closeSheet();}const result=studioOpen3DBase300(...arguments);if(studioDesktop300()){layoutStudio300();studioToolbar300();if(V3.renderer)try{v3Size();}catch(e){}}scheduleStudio300();return result;};
 const studioClose3DBase300=close3D;
-close3D=function(){const result=studioClose3DBase300(...arguments);scheduleStudio300();return result;};
+close3D=function(){const result=studioClose3DBase300(...arguments);if(studioDesktop300()){layoutStudio300();studioToolbar300();}scheduleStudio300();return result;};
 const studioServicePanelBase300=servicePanel;
 servicePanel=function(){const result=studioServicePanelBase300(...arguments);scheduleStudio300();return result;};
 document.addEventListener('click',e=>{
