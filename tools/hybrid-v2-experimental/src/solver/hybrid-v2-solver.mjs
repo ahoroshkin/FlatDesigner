@@ -67,7 +67,19 @@ export function solveSingleVariant(scene, semanticItems, options = {}) {
       validPools.set(rid, []);
       continue;
     }
-    const rawCands = generateCandidatesForRoot(room, rootItem, rng);
+    // WC depth describes the bowl, not the complete bowl + cistern frame.
+    // Use the actual assembled footprint in local coordinates for its wall offset.
+    let envelope;
+    if (['wc','bidet'].includes(rootItem.type) &&
+        (children.get(rid)||[]).some(id=>byId.get(id).type==='inst')) {
+      const local = instantiateMacro(rid, {x:0,y:0,angleDeg:0}, children, byId)
+        .flatMap(getFootprintPoly);
+      envelope = {
+        rearExtensionMm: Math.max(0, -Math.min(...local.map(p=>p[1]))-rootItem.d/2),
+        wallSpanMm: 2*Math.max(...local.map(p=>Math.abs(p[0]))),
+      };
+    }
+    const rawCands = generateCandidatesForRoot(room, rootItem, rng, envelope);
     const pool = [];
     for (const c of rawCands) {
       const inst = instantiateMacro(rid, c, children, byId);

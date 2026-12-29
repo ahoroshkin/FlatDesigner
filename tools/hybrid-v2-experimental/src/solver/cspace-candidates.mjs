@@ -42,7 +42,7 @@ export function buildSizeOptions(item) {
   return opts.length > 0 ? opts : base;
 }
 
-export function generateCandidatesForRoot(room, item, rng) {
+export function generateCandidatesForRoot(room, item, rng, envelope = {}) {
   const walls = extractRoomWalls(room.points);
   const sizeOpts = buildSizeOptions(item);
   const mode = item.sizingPolicy?.mode ?? 'catalog_fixed';
@@ -64,13 +64,14 @@ export function generateCandidatesForRoot(room, item, rng) {
     }
 
     for (const { w, d } of sizeOpts) {
-      if (w > lengthMm + 10) continue;
-      const endMargin = w * 0.5 + 20;
+      const wallSpan = Math.max(w, envelope.wallSpanMm ?? 0);
+      if (wallSpan > lengthMm + 10) continue;
+      const endMargin = wallSpan * 0.5 + 20;
       const span = Math.max(0, lengthMm - 2 * endMargin);
       const fracs = span < 300 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1];
       const offsetN = canFloat && (item.type === 'dtable' || item.type === 'dtableR')
         ? d * 0.5 + 550
-        : d * 0.5 + backGap;
+        : d * 0.5 + backGap + (envelope.rearExtensionMm ?? 0);
       for (const f of fracs) {
         const distAlong = endMargin + f * span;
         const x = p1[0] + tangent[0] * distAlong + normal[0] * offsetN;

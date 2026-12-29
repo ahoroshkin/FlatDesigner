@@ -19,3 +19,18 @@ test('Optimization cannot trade away required inventory for an easier access sco
   const incomplete=computeLexParetoScore(validation(0),2,[{}]);
   assert(compareLexPareto(complete,incomplete)<0);
 });
+
+test('A malformed or ambiguous member cannot partially move a macro group',()=>{
+  const base=[{id:'one',room:'R1',groupId:'g',x:0,y:0,ang:0},{id:'two',room:'R1',groupId:'g',x:0,y:0,ang:0}];
+  const check=items=>({missing:[],changedProtected:[],issues:[],blocked:items[0].x===0?1:0,rooms:[],access:[]});
+  const good=base.map(i=>({...i,x:100}));
+  assert.deepEqual(applyGuardedProposals(base,[good[0],{...good[1],ang:NaN}],check).items,base);
+  assert.deepEqual(applyGuardedProposals(base,[good[0],good[1],good[1]],check).items,base);
+  assert.deepEqual(applyGuardedProposals(base,good,check).items,good);
+});
+
+test('Equal macro labels in different rooms do not join unrelated assemblies',()=>{
+  const base=[{id:'one',room:'R1',groupId:'g',x:0,y:0,ang:0},{id:'two',room:'R2',groupId:'g',x:0,y:0,ang:0,locked:true}];
+  const check=items=>({missing:[],changedProtected:[],issues:[],blocked:items[0].x===0?1:0,rooms:[],access:[]});
+  assert.equal(applyGuardedProposals(base,[{...base[0],x:100}],check).items[0].x,100);
+});
