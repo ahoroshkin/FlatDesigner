@@ -28,12 +28,9 @@ function routeObstacle(item, settings=config) {
   return item.type!=='rug' && item.mount<settings.obstacle_height_mm;
 }
 
-function roomRoute(room, items, settings=config) {
-  const {grid_mm:step, passage_mm:width, approach_extra_mm:extra}=settings;
-  const radius=width/2;
+function fixedFloorFootprints(room, settings=config) {
   const ring=room.points;
-  const relevant=items.filter(i=>routeObstacle(i,settings));
-  const fixed=(room.fixed||[]).flatMap(item=>{
+  return (room.fixed||[]).flatMap(item=>{
     if(['x','y','w','d'].every(k=>Number.isFinite(item[k]))) {
       return (item.mount||0)<settings.obstacle_height_mm?[footprint({ang:0,...item})]:[];
     }
@@ -48,6 +45,14 @@ function roomRoute(room, items, settings=config) {
     const center=centers.find(p=>inside(p,ring));
     return center?[footprint({...item,x:center[0],y:center[1],ang:Math.atan2(dy,dx)*180/Math.PI})]:[];
   });
+}
+
+function roomRoute(room, items, settings=config) {
+  const {grid_mm:step, passage_mm:width, approach_extra_mm:extra}=settings;
+  const radius=width/2;
+  const ring=room.points;
+  const relevant=items.filter(i=>routeObstacle(i,settings));
+  const fixed=fixedFloorFootprints(room,settings);
   const obstacles=[...relevant.map(footprint),...fixed];
   const touches=(distance)=>distance+1e-7<radius;
   const valid=p=>inside(p,ring)&&!touches(edgeDistance(p,ring))&&
@@ -169,4 +174,4 @@ function apartmentReport(rooms, items, settings=config) {
 function apartmentRoutes(rooms,items,settings=config) {
   return apartmentReport(rooms,items,settings).items;
 }
-module.exports={inside,edgeDistance,routeObstacle,accessPoints,roomRoute,apartmentReport,apartmentRoutes};
+module.exports={inside,edgeDistance,routeObstacle,accessPoints,fixedFloorFootprints,roomRoute,apartmentReport,apartmentRoutes};

@@ -1,11 +1,11 @@
-const {footprint, overlapArea} = require('./geometry-core.cjs');
+const {footprint, overlapArea, outsideArea} = require('./geometry-core.cjs');
 
 // Experimental rectangular operating envelopes. A hinge or product sweep
 // requires measured hardware geometry and is reported as unknown separately.
 const config=require('./ergonomics-experimental.json');
 const depths=config.operating_depths_mm;
 function operatingZones(room, items) {
-  const issues=[], unknown=[];
+  const issues=[], unknown=[], wallIssues=[];
   const obstacles=items.filter(item=>item.room===room.id);
   for(const item of obstacles) {
     const depth=depths[item.type];
@@ -13,8 +13,15 @@ function operatingZones(room, items) {
     const angle=item.ang*Math.PI/180, distance=(item.d+depth)/2;
     const zone=footprint({...item,x:item.x-Math.sin(angle)*distance,
       y:item.y+Math.cos(angle)*distance,d:depth});
+    // Keep this separate from historical opening-envelope collisions so old
+    // comparison tables remain comparable. Newly proposed poses must not
+    // create a wall-facing operating envelope.
+    if(!['bed2','sofa','dtable','dtableR'].includes(item.type)){
+      const area=outsideArea(zone,room.points);
+      if(area>1)wallIssues.push({item:item.id,code:'operating_zone_outside_room',areaMm2:Math.round(area)});
+    }
     for(const other of obstacles) {
-      const ownSeat=item.type==='dtable' && other.type==='chair' && item.groupId && item.groupId===other.groupId;
+      const ownSeat=['dtable','dtableR'].includes(item.type) && other.type==='chair' && item.groupId && item.groupId===other.groupId;
       if(other!==item && !ownSeat && other.type!=='rug' && Math.min(item.mount+item.h,other.mount+other.h)>Math.max(item.mount,other.mount)
           && overlapArea(zone,footprint(other))>1) issues.push({item:item.id,blocking:other.id,code:'operating_clearance'});
     }
@@ -37,6 +44,6 @@ function operatingZones(room, items) {
         issues.push({item:item.id,code:'door_approach_or_sweep'});
     }
   }
-  return {issues,unknown};
+  return {issues,unknown,wallIssues};
 }
 module.exports={operatingZones};

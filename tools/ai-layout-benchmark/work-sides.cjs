@@ -12,8 +12,8 @@ function approachPolicy(item, items=[]) {
   if(parent)return {kind:'linked',parent:parent.id,sides:[]};
   if(item.type==='rug')return {kind:'none',sides:[]};
   if(item.type==='bed2')return {kind:'all',sides:[1,3]};
-  if(item.type==='dtable')return {kind:'any',sides:[0,1,2,3]};
-  if(item.type==='chair'&&item.groupId&&items.some(o=>o.groupId===item.groupId&&o.type==='dtable'))
+  if(['dtable','dtableR'].includes(item.type))return {kind:'any',sides:[0,1,2,3]};
+  if(item.type==='chair'&&item.groupId&&items.some(o=>o.groupId===item.groupId&&['dtable','dtableR'].includes(o.type)))
     return {kind:'any',sides:[0,1,3]};
   return {kind:'all',sides:[2]};
 }
