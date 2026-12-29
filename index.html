@@ -31042,6 +31042,9 @@ body.studio300 #studioInspector300 .studio-3d-controls300{display:grid;gap:8px}
 body.studio300 #scrim{display:none!important}
 body.studio300 #studioCenter300>#v3d{position:absolute!important;inset:0!important;z-index:9;min-width:0;min-height:0;background:var(--studio-bg300)}
 body.studio300.studio-three300 #studioGrid300{grid-template-columns:0 minmax(0,1fr) 0}
+/* When the side panels are hidden, CSS Grid removes them from auto-placement.
+   Pin the 3D center to the wide middle track instead of the zero-width first track. */
+body.studio300.studio-three300 #studioCenter300{grid-column:2!important;grid-row:1!important;width:auto!important}
 body.studio300.studio-three300 #studioRail300,body.studio300.studio-three300 #studioInspector300{display:none!important}
 body.studio300.studio-three300 #v3d .v3bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
 body.studio300 #studioGrid300:has(> #studioCenter300 > #v3d:not([hidden])){grid-template-columns:0 minmax(0,1fr) 0}
