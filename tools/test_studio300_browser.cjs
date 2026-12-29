@@ -1,7 +1,11 @@
 /* Browser acceptance test for the actual GitHub candidate. No user project needed. */
 const {chromium}=require('playwright');const {createServer}=require('node:http');const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
 const input=path.resolve(process.argv[2]||'index.html'),out=path.resolve(process.argv[3]||'studio-screenshots');fs.mkdirSync(out,{recursive:true});
-const server=createServer((req,res)=>{if(req.url==='/favicon.ico'){res.writeHead(204);res.end();return;}if(req.url==='/sw.js'){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(fs.readFileSync(input));});
+// Expose the private functions ONLY in the in-memory browser-test document.
+const raw=fs.readFileSync(input,'utf8'),marker='function divanOverlap281(p,r,it){';
+const html=raw.includes('const CONTACT_TOL301')?raw.replace(marker,'window.__collisionTest301={divanOverlap281,collisionPairMessage301};\n'+marker):raw;
+assert(html.includes('window.__collisionTest301='),'collision test hook must be attached inside the application closure');
+const server=createServer((req,res)=>{if(req.url==='/favicon.ico'){res.writeHead(204);res.end();return;}if(req.url==='/sw.js'){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);});
 function between(x,a,b){return x>=a&&x<=b;}
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});let errors=[];const page=await browser.newPage({viewport:{width:1586,height:992},colorScheme:'light'});page.on('pageerror',e=>{errors.push(e.message);console.error('pageerror:',e.message);});
  try{
@@ -10,6 +14,7 @@ function between(x,a,b){return x>=a&&x<=b;}
   const layout=await page.evaluate(()=>{const rect=id=>{let b=document.getElementById(id).getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,right:b.right,bottom:b.bottom}};return {rail:rect('studioRail300'),center:rect('studioCenter300'),dock:rect('studioInspector300'),plan:rect('plan'),foot:rect('studioFooter300'),full:innerWidth,navParent:document.querySelector('#taskNav242').parentElement.id,propsParent:document.querySelector('#sheet').parentElement.id,view:document.querySelector('#studioViews300 [aria-pressed=true]')?.textContent};});
   console.log('actual layout',JSON.stringify(layout));assert(between(layout.rail.w,180,250));assert(between(layout.dock.w,300,390));assert(layout.rail.right<=layout.center.x+1);assert(layout.center.right<=layout.dock.x+1);assert(layout.plan.w>700&&layout.plan.h>600);assert(layout.foot.y>=layout.center.bottom-1);assert.equal(layout.navParent,'studioRail300');assert.equal(layout.propsParent,'studioInspector300');assert.equal(layout.view,'План');
   const collision=await page.evaluate(()=>{
+    const {divanOverlap281,collisionPairMessage301}=window.__collisionTest301;
     const r={id:'synthetic-collision-test',items:[],points:[[0,0],[6000,0],[6000,5000],[0,5000]]},p={rooms:[r],netReady:false};
     const base={id:'base',type:'kmod',x:2000,y:1000,w:1200,d:600,h:850,mount:0,ang:0},sink={id:'sink',type:'sink',x:2100,y:1050,w:770,d:500,h:850,mount:0,ang:0};
     r.items=[base,sink];const fittedSink=divanOverlap281(p,r,sink).length;
