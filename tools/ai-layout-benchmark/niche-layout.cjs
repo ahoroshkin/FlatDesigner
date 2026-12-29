@@ -1,10 +1,12 @@
 const {footprint,outsideArea,overlapArea}=require('./geometry-core.cjs');
-const {profiles,sizeOptions,installationFootprint}=require('./furniture-sizing.cjs');
+const {profiles,classify,sizeOptions,installationFootprint}=require('./furniture-sizing.cjs');
+const {measuredSize}=require('./measured-fit.cjs');
 
 // The caller supplies measured interior niche and mounting faces. Each face
 // is an oriented pair of wall points with an explicit inward sign.
 function fitNiche(item, room, {contour, faces, obstacles=[]}) {
-  const profile=profiles.types[item.type];
+  const profile=profiles.types[item.type],classification=classify(item);
+  if(classification.lockedPosition||!classification.resizable||['product','customer','modular'].includes(classification.category)||item.shape239?.length)return [];
   if(!profile||!profile.axes.w||!Array.isArray(contour)||contour.length<3||!Array.isArray(faces))return [];
   const variants=sizeOptions(item).filter(p=>p.furnitureSpec?.category==='custom');
   const results=[];
@@ -15,7 +17,13 @@ function fitNiche(item, room, {contour, faces, obstacles=[]}) {
     const x=dx/length,y=dy/length;
     const angle=Math.atan2(dy,dx)*180/Math.PI+(face.inward===1?0:180);
     const rail=[];
-    for(const variant of variants){
+    const width=Math.min(profile.axes.w[2],Math.floor(length-2*profile.gap+1e-8));
+    const exact=[item,...variants].map(p=>{
+      if(width<profile.axes.w[0])return null;
+      const h=Math.min(p.h,Math.floor(room.ceiling-p.mount-profile.gap));
+      return measuredSize(p,{w:width,h});
+    }).filter(p=>p?.furnitureSpec?.category==='custom');
+    for(const variant of [...exact,...variants]){
       if(variant.h+variant.mount+profile.gap>room.ceiling)continue;
       const end=length-profile.gap-variant.w/2;
       for(const offset of [profile.gap+variant.w/2,length/2,end]){

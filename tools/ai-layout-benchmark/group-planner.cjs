@@ -1,4 +1,5 @@
 const {classify,sizeOptions,installationFootprint,furnitureSummary}=require('./furniture-sizing.cjs');
+const {fitWallRuns}=require('./measured-fit.cjs');
 const {reserveRoutes,respectsReservation}=require('./reservation.cjs');
 const {apartmentReport}=require('./routing.cjs');
 const {footprint,outsideArea,collision}=require('./geometry-core.cjs');
@@ -14,6 +15,16 @@ function arrangements(group, room, inventory, reserved, config, sizing={mode:"re
   const xs=room.points.map(p=>p[0]),ys=room.points.map(p=>p[1]);
   const angles=[0,90,180,270];
   const result=[];
+  // A wall-run is explicitly ordered by the group template. Do not silently
+  // reinterpret legacy groups or alter the ready-only planner.
+  if(group.fit==='wall-run'&&sizing.mode!=='ready'){
+    if(members.some(i=>sizing.lockedIds?.includes(i.id)))return [];
+    return fitWallRuns(room,members,{...group.fitOptions,mode:sizing.mode,
+      others:[...inventory.values()].filter(i=>classify(i).lockedPosition&&!group.members.includes(i.id))})
+      .filter(c=>c.items.every(p=>respectsReservation(p,reserved)))
+      .map(c=>({poses:c.items.map(p=>({...p,groupId:group.id})),cost:0,turn:0,mirror:1,measuredFit:c.span}))
+      .slice(0,config.group_candidate_limit);
+  }
   const maxX=Math.max(...xs),maxY=Math.max(...ys);
   for(const turn of angles) for(const mirror of group.flip?[1,-1]:[1]) {
     const a=turn*Math.PI/180, cos=Math.cos(a),sin=Math.sin(a);

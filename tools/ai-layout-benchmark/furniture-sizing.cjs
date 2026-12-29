@@ -64,7 +64,7 @@ function allowedSize(item, catalogItem, products=[]) {
     if(item[k]!==spec.final[k])return false;
     const range=profile.axes[k];
     if(item[k]===spec.original[k])return item[k]===catalogItem[k]||Boolean(range&&item[k]>=range[0]&&item[k]<=range[2]);
-    return Boolean(range&&item[k]>=range[0]&&item[k]<=range[2]&&(item[k]-range[0])%range[3]===0);
+    return Boolean(range&&item[k]>=range[0]&&item[k]<=range[2]&&(spec.fitPolicy==='measured-mm'?Number.isSafeInteger(item[k]):(item[k]-range[0])%range[3]===0));
   });
 }
 
