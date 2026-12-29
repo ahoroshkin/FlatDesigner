@@ -21,6 +21,17 @@ assert.equal(result.variants[0].measured.width, 1200);
 assert.equal(calls.length, 1);
 assert.equal(calls[0].options.mode, 'mixed');
 
+const localDefault = createMeasuredGenerator({
+  rooms: [{id:'bedroom', width:3200, height:2800}],
+  catalog: [{id:'wardrobe-1200', roomId:'bedroom', semanticType:'wardrobe', w:1200,d:600,h:2200}]
+});
+const localResult = await solveLocal({
+  projectSnapshot:{items:[], openings:[]},
+  requirements:[{id:'wardrobe', roomId:'bedroom', semanticType:'wardrobe'}]
+}, {generateCandidates:localDefault});
+assert.equal(localResult.status, 'ready');
+assert.equal(localResult.variants[0].items.at(-1).id, 'wardrobe-1200');
+
 const missing = createMeasuredGenerator({rooms:[], catalog:[], fitWallRuns: async () => []});
 const blocked = await solveLocal({
   projectSnapshot:{items:[], openings:[]},
