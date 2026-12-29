@@ -74,6 +74,8 @@ function candidateForWall(room, items, source, wall, options) {
     : bounds.y + at + d / 2;
   placed.rot = horizontal ? 0 : 90;
   placed.rotation = placed.rot;
+  const placedBox = {x: placed.x - w / 2, y: placed.y - d / 2, w, d};
+  if (fixed.some(f => overlaps(placedBox, f, gap))) return null;
   return {item: placed, wall, slot: [slot[0], slot[1]], filler: Math.max(0, slot[1] - slot[0] - length)};
 }
 
