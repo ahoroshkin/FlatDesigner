@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "units": "mm",
+  "profiles": {
+    "bedroom": {
+      "hard": [
+        {"id":"bed-door-route","kind":"route-clear","width":700,"between":["door","bed"]},
+        {"id":"wardrobe-open-zone","kind":"opening-clear","depthFromFront":600,"for":["wardrobe","dresser"]}
+      ],
+      "soft": [
+        {"id":"bed-access-side","kind":"clearance","value":600,"around":"bed","priority":8},
+        {"id":"bed-foot-clearance","kind":"clearance","value":600,"at":"bed-foot","priority":7},
+        {"id":"wardrobe-comfort-zone","kind":"opening-clear","depthFromFront":900,"for":["wardrobe"],"priority":6}
+      ]
+    },
+    "kitchen": {
+      "hard": [
+        {"id":"work-aisle-single","kind":"aisle-clear","value":1000,"priority":10},
+        {"id":"appliance-opening","kind":"opening-clear","for":["refrigerator","oven","dishwasher"],"priority":10}
+      ],
+      "soft": [
+        {"id":"work-aisle-two-cooks","kind":"aisle-clear","value":1200,"priority":8},
+        {"id":"work-centers-order","kind":"sequence","value":["refrigerator","sink","prep","cooktop"],"priority":7},
+        {"id":"counter-landing","kind":"counter-adjacency","value":300,"priority":5}
+      ]
+    },
+    "bathroom": {
+      "hard": [
+        {"id":"fixture-front-clear","kind":"clearance","value":550,"around":["toilet","sink","bath","shower"],"priority":10},
+        {"id":"door-swing-clear","kind":"opening-clear","for":["door"],"priority":10},
+        {"id":"riser-access","kind":"service-access","priority":10}
+      ],
+      "soft": [
+        {"id":"fixture-front-comfort","kind":"clearance","value":750,"around":["toilet","sink"],"priority":7},
+        {"id":"wet-zone-grouping","kind":"grouping","value":["bath","shower","sink"],"priority":4}
+      ]
+    },
+    "hallway": {
+      "hard": [
+        {"id":"main-passage","kind":"route-clear","width":900,"priority":10},
+        {"id":"entry-door-swing","kind":"opening-clear","for":["door"],"priority":10}
+      ],
+      "soft": [
+        {"id":"storage-depth","kind":"depth","value":600,"for":["wardrobe","shoe-cabinet"],"priority":4}
+      ]
+    },
+    "living-room": {
+      "hard": [
+        {"id":"main-passage","kind":"route-clear","width":800,"priority":9},
+        {"id":"door-window-route","kind":"route-clear","width":700,"between":["door","window"],"priority":8}
+      ],
+      "soft": [
+        {"id":"sofa-view","kind":"relationship","value":["sofa","tv"],"priority":6},
+        {"id":"coffee-table-clearance","kind":"clearance","value":450,"between":["sofa","coffee-table"],"priority":5}
+      ]
+    }
+  },
+  "scenarios": {
+    "rental": {"maxFurnitureDensity": 0.72, "priorities":["route","storage","durability"]},
+    "two-students": {"maxFurnitureDensity": 0.68, "priorities":["two-workplaces","storage","route"]},
+    "family": {"maxFurnitureDensity": 0.70, "priorities":["storage","child-safety","route"]},
+    "owner-occupied": {"maxFurnitureDensity": 0.80, "priorities":["comfort","storage","route"]}
+  }
+}
