@@ -1,0 +1,1143 @@
+{
+  "items": [
+    {
+      "id": "i0",
+      "type": "bath",
+      "room": "R1",
+      "groupId": "bathing",
+      "x": 920,
+      "y": 2190,
+      "w": 1700,
+      "d": 700,
+      "h": 600,
+      "ang": 180,
+      "mount": 0
+    },
+    {
+      "id": "i1",
+      "type": "bmix",
+      "room": "R1",
+      "groupId": "bathing",
+      "x": 920,
+      "y": 1880,
+      "w": 300,
+      "d": 200,
+      "h": 1250,
+      "ang": 180,
+      "mount": 750
+    },
+    {
+      "id": "i2",
+      "type": "bathscr",
+      "room": "R1",
+      "groupId": "bathing",
+      "x": 1320,
+      "y": 2190,
+      "w": 800,
+      "d": 8,
+      "h": 1400,
+      "ang": 180,
+      "mount": 600
+    },
+    {
+      "id": "i7",
+      "type": "washcol",
+      "room": "R1",
+      "groupId": "laundry",
+      "x": 1518.9533023891531,
+      "y": 345.8692131601357,
+      "w": 600,
+      "d": 600,
+      "h": 1700,
+      "ang": 359.84413591355144,
+      "mount": 0
+    },
+    {
+      "id": "i8",
+      "type": "towel",
+      "room": "R1",
+      "groupId": "laundry",
+      "x": 1520.1774545516748,
+      "y": 795.8675481031474,
+      "w": 500,
+      "d": 100,
+      "h": 800,
+      "ang": 359.84413591355144,
+      "mount": 1000
+    },
+    {
+      "id": "i3",
+      "type": "inst",
+      "room": "R1",
+      "groupId": "toilet",
+      "x": 735.2747548970907,
+      "y": 100.00017405496371,
+      "w": 500,
+      "d": 200,
+      "h": 1130,
+      "ang": 359.84413591355144,
+      "mount": 0
+    },
+    {
+      "id": "i4",
+      "type": "wc",
+      "room": "R1",
+      "groupId": "toilet",
+      "x": 736.4989070596125,
+      "y": 549.9985089979755,
+      "w": 380,
+      "d": 700,
+      "h": 800,
+      "ang": 359.84413591355144,
+      "mount": 0
+    },
+    {
+      "id": "i5",
+      "type": "basin",
+      "room": "R1",
+      "groupId": "washbasin",
+      "x": 300,
+      "y": 1400,
+      "w": 600,
+      "d": 450,
+      "h": 850,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "i6",
+      "type": "mirrcab",
+      "room": "R1",
+      "groupId": "washbasin",
+      "x": 74.77942987242726,
+      "y": 1410.1226608923537,
+      "w": 600,
+      "d": 150,
+      "h": 700,
+      "ang": 270.09022949944654,
+      "mount": 1100
+    },
+    {
+      "id": "i20",
+      "type": "dtable",
+      "room": "R2",
+      "groupId": "dining",
+      "x": 3785,
+      "y": 3101,
+      "w": 1200,
+      "d": 800,
+      "h": 750,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i21",
+      "type": "chair",
+      "room": "R2",
+      "groupId": "dining",
+      "x": 4260,
+      "y": 2801,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i22",
+      "type": "chair",
+      "room": "R2",
+      "groupId": "dining",
+      "x": 4260,
+      "y": 3401,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i23",
+      "type": "chair",
+      "room": "R2",
+      "groupId": "dining",
+      "x": 3310,
+      "y": 2801,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "i24",
+      "type": "chair",
+      "room": "R2",
+      "groupId": "dining",
+      "x": 3310,
+      "y": 3401,
+      "w": 450,
+      "d": 450,
+      "h": 900,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "i15",
+      "type": "sink",
+      "room": "R2",
+      "groupId": "cooking",
+      "x": 5285,
+      "y": 1601,
+      "w": 600,
+      "d": 600,
+      "h": 850,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i16",
+      "type": "dish",
+      "room": "R2",
+      "groupId": "cooking",
+      "x": 5285,
+      "y": 2126,
+      "w": 450,
+      "d": 600,
+      "h": 850,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i17",
+      "type": "hob",
+      "room": "R2",
+      "groupId": "cooking",
+      "x": 5285,
+      "y": 2651,
+      "w": 600,
+      "d": 520,
+      "h": 850,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i18",
+      "type": "hoodtel",
+      "room": "R2",
+      "groupId": "cooking",
+      "x": 5285,
+      "y": 2651,
+      "w": 600,
+      "d": 300,
+      "h": 250,
+      "ang": 90,
+      "mount": 1550
+    },
+    {
+      "id": "i19",
+      "type": "kmodw",
+      "room": "R2",
+      "groupId": "cooking",
+      "x": 5410,
+      "y": 1601,
+      "w": 600,
+      "d": 350,
+      "h": 720,
+      "ang": 90,
+      "mount": 1400
+    },
+    {
+      "id": "i30",
+      "type": "rug",
+      "room": "R2",
+      "groupId": "living-floor",
+      "x": 4100,
+      "y": 4600,
+      "w": 2000,
+      "d": 3000,
+      "h": 10,
+      "ang": 180,
+      "mount": 0
+    },
+    {
+      "id": "i9",
+      "type": "hall",
+      "room": "R2",
+      "groupId": "entry-storage",
+      "x": 5499.838165386321,
+      "y": 793.2358813193653,
+      "w": 1000,
+      "d": 450,
+      "h": 2200,
+      "ang": 89.9403524224121,
+      "mount": 0
+    },
+    {
+      "id": "i12",
+      "type": "mirrfull",
+      "room": "R2",
+      "groupId": "entry-storage",
+      "x": 3355.982440482031,
+      "y": 1118.7243227110916,
+      "w": 600,
+      "d": 50,
+      "h": 1800,
+      "ang": 1.8296596575951298,
+      "mount": 100
+    },
+    {
+      "id": "i10",
+      "type": "shoes",
+      "room": "R2",
+      "groupId": "entry-seating",
+      "x": 3488.710530768026,
+      "y": 529.2247733806291,
+      "w": 800,
+      "d": 350,
+      "h": 600,
+      "ang": 89.59933674420785,
+      "mount": 0
+    },
+    {
+      "id": "i11",
+      "type": "banq",
+      "room": "R2",
+      "groupId": "entry-seating",
+      "x": 3260,
+      "y": 1526,
+      "w": 800,
+      "d": 400,
+      "h": 450,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "i13",
+      "type": "kpenfr",
+      "room": "R2",
+      "groupId": "tall-appliances",
+      "x": 4670.375785171522,
+      "y": 294.8454902373175,
+      "w": 600,
+      "d": 600,
+      "h": 2100,
+      "ang": 359.7371771667635,
+      "mount": 0
+    },
+    {
+      "id": "i14",
+      "type": "kpenov",
+      "room": "R2",
+      "groupId": "tall-appliances",
+      "x": 4070.3820976718507,
+      "y": 297.5977548588758,
+      "w": 600,
+      "d": 600,
+      "h": 2100,
+      "ang": 359.7371771667635,
+      "mount": 0
+    },
+    {
+      "id": "i25",
+      "type": "sofa",
+      "room": "R2",
+      "groupId": "sofa-and-coffee",
+      "x": 5000,
+      "y": 4400,
+      "w": 2000,
+      "d": 900,
+      "h": 850,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "i28",
+      "type": "coffee",
+      "room": "R2",
+      "groupId": "sofa-and-coffee",
+      "x": 4300,
+      "y": 4400,
+      "w": 900,
+      "d": 500,
+      "h": 450,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i26",
+      "type": "tvst",
+      "room": "R2",
+      "groupId": "media",
+      "x": 3170,
+      "y": 4500,
+      "w": 1400,
+      "d": 400,
+      "h": 450,
+      "ang": 90,
+      "mount": 0
+    },
+    {
+      "id": "i27",
+      "type": "tv",
+      "room": "R2",
+      "groupId": "media",
+      "x": 3000,
+      "y": 4500,
+      "w": 1200,
+      "d": 80,
+      "h": 700,
+      "ang": 90,
+      "mount": 900
+    },
+    {
+      "id": "i29",
+      "type": "armchair",
+      "room": "R2",
+      "groupId": "reading",
+      "x": 3935,
+      "y": 5951,
+      "w": 800,
+      "d": 850,
+      "h": 850,
+      "ang": 225,
+      "mount": 0
+    },
+    {
+      "id": "i31",
+      "type": "floorlamp",
+      "room": "R2",
+      "groupId": "reading",
+      "x": 4735,
+      "y": 6051,
+      "w": 400,
+      "d": 400,
+      "h": 1700,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "i36",
+      "type": "vanity",
+      "room": "R3",
+      "groupId": "vanity",
+      "x": 2546,
+      "y": 4166,
+      "w": 1000,
+      "d": 450,
+      "h": 750,
+      "ang": 270,
+      "mount": 0
+    },
+    {
+      "id": "i37",
+      "type": "pouf",
+      "room": "R3",
+      "groupId": "vanity",
+      "x": 1946,
+      "y": 4166,
+      "w": 500,
+      "d": 500,
+      "h": 400,
+      "ang": 0,
+      "mount": 0
+    },
+    {
+      "id": "i32",
+      "type": "bed2",
+      "room": "R3",
+      "groupId": "sleeping",
+      "x": 1446,
+      "y": 5466,
+      "w": 1600,
+      "d": 2000,
+      "h": 500,
+      "ang": 360,
+      "mount": 0
+    },
+    {
+      "id": "i33",
+      "type": "nstand",
+      "room": "R3",
+      "groupId": "sleeping",
+      "x": 346.0000000000002,
+      "y": 6241,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 360,
+      "mount": 0
+    },
+    {
+      "id": "i34",
+      "type": "nstand",
+      "room": "R3",
+      "groupId": "sleeping",
+      "x": 2546,
+      "y": 6241,
+      "w": 450,
+      "d": 400,
+      "h": 500,
+      "ang": 360,
+      "mount": 0
+    },
+    {
+      "id": "i35",
+      "type": "sliding",
+      "room": "R3",
+      "groupId": "bedroom-storage",
+      "x": 1046,
+      "y": 3566,
+      "w": 2000,
+      "d": 650,
+      "h": 2400,
+      "ang": 180,
+      "mount": 0
+    }
+  ],
+  "grids": [
+    {
+      "grid_mm": 150,
+      "before": {
+        "supportIssues": [
+          {
+            "item": "i8",
+            "code": "wall_support_unverified"
+          },
+          {
+            "item": "i6",
+            "code": "wall_support_unverified"
+          },
+          {
+            "item": "i12",
+            "code": "wall_support_unverified"
+          }
+        ],
+        "blocked": 30,
+        "passed": [
+          "i0",
+          "i1",
+          "i2",
+          "i8",
+          "i5",
+          "i6",
+          "i9"
+        ],
+        "unknown": [],
+        "rooms": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "wallIssues": [
+          {
+            "item": "i4",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 182016
+          },
+          {
+            "item": "i13",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 305142
+          },
+          {
+            "item": "i14",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 214767
+          }
+        ]
+      },
+      "after": {
+        "supportIssues": [
+          {
+            "item": "i8",
+            "code": "wall_support_unverified"
+          }
+        ],
+        "blocked": 19,
+        "passed": [
+          "i0",
+          "i1",
+          "i2",
+          "i8",
+          "i3",
+          "i4",
+          "i5",
+          "i6",
+          "i20",
+          "i21",
+          "i23",
+          "i15",
+          "i16",
+          "i9",
+          "i10",
+          "i11",
+          "i13",
+          "i14"
+        ],
+        "unknown": [],
+        "rooms": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "wallIssues": []
+      }
+    },
+    {
+      "grid_mm": 75,
+      "before": {
+        "supportIssues": [
+          {
+            "item": "i8",
+            "code": "wall_support_unverified"
+          },
+          {
+            "item": "i6",
+            "code": "wall_support_unverified"
+          },
+          {
+            "item": "i12",
+            "code": "wall_support_unverified"
+          }
+        ],
+        "blocked": 30,
+        "passed": [
+          "i0",
+          "i1",
+          "i2",
+          "i8",
+          "i5",
+          "i6",
+          "i9"
+        ],
+        "unknown": [],
+        "rooms": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "wallIssues": [
+          {
+            "item": "i4",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 182016
+          },
+          {
+            "item": "i13",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 305142
+          },
+          {
+            "item": "i14",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 214767
+          }
+        ]
+      },
+      "after": {
+        "supportIssues": [
+          {
+            "item": "i8",
+            "code": "wall_support_unverified"
+          }
+        ],
+        "blocked": 19,
+        "passed": [
+          "i0",
+          "i1",
+          "i2",
+          "i8",
+          "i3",
+          "i4",
+          "i5",
+          "i6",
+          "i20",
+          "i21",
+          "i23",
+          "i15",
+          "i16",
+          "i9",
+          "i10",
+          "i11",
+          "i13",
+          "i14"
+        ],
+        "unknown": [],
+        "rooms": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "wallIssues": []
+      }
+    },
+    {
+      "grid_mm": 50,
+      "before": {
+        "supportIssues": [
+          {
+            "item": "i8",
+            "code": "wall_support_unverified"
+          },
+          {
+            "item": "i6",
+            "code": "wall_support_unverified"
+          },
+          {
+            "item": "i12",
+            "code": "wall_support_unverified"
+          }
+        ],
+        "blocked": 30,
+        "passed": [
+          "i0",
+          "i1",
+          "i2",
+          "i8",
+          "i5",
+          "i6",
+          "i9"
+        ],
+        "unknown": [],
+        "rooms": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "wallIssues": [
+          {
+            "item": "i4",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 182016
+          },
+          {
+            "item": "i13",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 305142
+          },
+          {
+            "item": "i14",
+            "code": "operating_zone_outside_room",
+            "areaMm2": 214767
+          }
+        ]
+      },
+      "after": {
+        "supportIssues": [
+          {
+            "item": "i8",
+            "code": "wall_support_unverified"
+          }
+        ],
+        "blocked": 19,
+        "passed": [
+          "i0",
+          "i1",
+          "i2",
+          "i8",
+          "i3",
+          "i4",
+          "i5",
+          "i6",
+          "i20",
+          "i21",
+          "i23",
+          "i15",
+          "i16",
+          "i9",
+          "i10",
+          "i11",
+          "i13",
+          "i14"
+        ],
+        "unknown": [],
+        "rooms": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "wallIssues": []
+      }
+    }
+  ],
+  "bottlenecks": {
+    "baseline": 52,
+    "diagnosticOnly": true,
+    "tests": [
+      {
+        "groups": [
+          "entry-storage",
+          "entry-seating"
+        ],
+        "reachableCells": 179
+      },
+      {
+        "groups": [
+          "dining",
+          "entry-storage"
+        ],
+        "reachableCells": 171
+      },
+      {
+        "groups": [
+          "cooking",
+          "entry-storage"
+        ],
+        "reachableCells": 71
+      },
+      {
+        "groups": [
+          "living-floor",
+          "entry-storage"
+        ],
+        "reachableCells": 71
+      },
+      {
+        "groups": [
+          "entry-storage"
+        ],
+        "reachableCells": 71
+      },
+      {
+        "groups": [
+          "entry-storage",
+          "tall-appliances"
+        ],
+        "reachableCells": 71
+      },
+      {
+        "groups": [
+          "entry-storage",
+          "sofa-and-coffee"
+        ],
+        "reachableCells": 71
+      },
+      {
+        "groups": [
+          "entry-storage",
+          "media"
+        ],
+        "reachableCells": 71
+      },
+      {
+        "groups": [
+          "entry-storage",
+          "reading"
+        ],
+        "reachableCells": 71
+      },
+      {
+        "groups": [
+          "dining"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "dining",
+          "cooking"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "dining",
+          "living-floor"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "dining",
+          "entry-seating"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "dining",
+          "tall-appliances"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "dining",
+          "sofa-and-coffee"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "dining",
+          "media"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "dining",
+          "reading"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "cooking"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "cooking",
+          "living-floor"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "cooking",
+          "entry-seating"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "cooking",
+          "tall-appliances"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "cooking",
+          "sofa-and-coffee"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "cooking",
+          "media"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "cooking",
+          "reading"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "living-floor"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "living-floor",
+          "entry-seating"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "living-floor",
+          "tall-appliances"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "living-floor",
+          "sofa-and-coffee"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "living-floor",
+          "media"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "living-floor",
+          "reading"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "entry-seating"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "entry-seating",
+          "tall-appliances"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "entry-seating",
+          "sofa-and-coffee"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "entry-seating",
+          "media"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "entry-seating",
+          "reading"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "tall-appliances"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "tall-appliances",
+          "sofa-and-coffee"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "tall-appliances",
+          "media"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "tall-appliances",
+          "reading"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "sofa-and-coffee"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "sofa-and-coffee",
+          "media"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "sofa-and-coffee",
+          "reading"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "media"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "media",
+          "reading"
+        ],
+        "reachableCells": 52
+      },
+      {
+        "groups": [
+          "reading"
+        ],
+        "reachableCells": 52
+      }
+    ]
+  },
+  "entry": {
+    "accepted": true,
+    "stats": {
+      "pools": {
+        "hall": {
+          "generated": 146,
+          "valid": 127,
+          "kept": 63
+        },
+        "seats": {
+          "generated": 578,
+          "valid": 328,
+          "kept": 49
+        },
+        "tall": {
+          "generated": 61,
+          "valid": 17,
+          "kept": 13
+        },
+        "dining": {
+          "generated": 3013,
+          "valid": 120,
+          "kept": 49
+        }
+      },
+      "beam": {
+        "tall": {
+          "valid": 13,
+          "kept": 13
+        },
+        "seats": {
+          "valid": 581,
+          "kept": 40
+        },
+        "dining": {
+          "valid": 566,
+          "kept": 40
+        },
+        "hall": {
+          "valid": 114,
+          "kept": 40
+        }
+      },
+      "fullTrials": 40,
+      "beamEvaluations": 5130,
+      "budgetExhausted": false
+    }
+  },
+  "bath": {
+    "accepted": [
+      [
+        "i6"
+      ],
+      [
+        "i3",
+        "i4"
+      ]
+    ],
+    "stats": {
+      "trials": 95
+    }
+  },
+  "certifiedImprovement": true,
+  "acceptedForProject": false,
+  "engineering": "unknown",
+  "elapsedMs": 57381,
+  "explanation": "Diagnostic joint access candidate; no project application, engineering unknown"
+}
