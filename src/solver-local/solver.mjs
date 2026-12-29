@@ -25,7 +25,7 @@ export async function solveLocal(input, {catalog = [], generateCandidates = fall
   for (const candidate of Array.isArray(candidates) ? candidates : []) {
     const validation = validateCandidate(candidate, request.projectSnapshot, request.options);
     if (validation.valid) variants.push({...candidate, validation, source:'local'});
-    else unresolved.push(...validation.issues.map(issue => ({...issue, variant:candidate.id ?? null})));
+    else unresolved.push(...[...validation.issues, ...validation.unresolved].map(issue => ({...issue, variant:candidate.id ?? null})));
   }
   return createPlannerResult({request, status:variants.length ? 'ready' : 'infeasible',
     variants:variants.slice(0, request.options.maxVariants), unresolved,
