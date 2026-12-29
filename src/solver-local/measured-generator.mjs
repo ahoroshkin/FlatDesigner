@@ -1,3 +1,4 @@
+import {fitWallRunSequence} from './fit-wall-runs.mjs';
 /* Adapter for measured-fit engines. The engine is injected so the browser build
  * can use a Worker module and Node benchmarks can use the same contract. */
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -15,7 +16,12 @@ function matchingCatalog(catalog, requirement) {
 }
 
 export function createMeasuredGenerator({fitWallRuns, rooms = [], catalog = [], options = {}} = {}) {
-  if (typeof fitWallRuns !== 'function') throw new TypeError('measured_fit_engine_required');
+  const engine = typeof fitWallRuns === 'function'
+    ? fitWallRuns
+    : async (room, items, fitOptions) => {
+        const fitted = fitWallRunSequence(room, fitOptions.others ?? [], items, fitOptions);
+        return fitted.acceptedForProject ? [fitted] : [];
+      };
   const roomsById = roomMap(rooms);
   return async request => {
     const current = arr(request.projectSnapshot?.items);
@@ -37,7 +43,7 @@ export function createMeasuredGenerator({fitWallRuns, rooms = [], catalog = [], 
     }
 
     for (const group of groups.values()) {
-      const fitted = await fitWallRuns(group.room, group.items, {
+      const fitted = await engine(group.room, group.items, {
         others: current,
         mode: options.mode ?? 'mixed',
         step: options.step ?? 25,
