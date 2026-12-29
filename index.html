@@ -7253,6 +7253,9 @@ function elevPanel(r,i,x0,yF,s,P,opt){
   o.push(tx(X(L/2), Y(Hc)-9*ZF, wide&&opt.dims!==false?`СТЕНА ${r.wlab?r.wlab[i]:i+1} · ${mm(L)} × ${mm(Hc)}`:`СТЕНА ${r.wlab?r.wlab[i]:i+1}`, P.ink3, wide?11.5:10.5, "middle"));
 
   // облицовка — под всем остальным: проёмы и знаки лягут поверх
+  // На стыке стен заливка плиточной зоны перекрывает контур стены. Запомним
+  // края зон, чтобы после раскладки вернуть видимый вертикальный шов в углу.
+  const tileCornerSeams=[];
   if((S.show.tile!==false||opt.print) && opt.noTile!==true) tilesOf(r).filter(z=>(+z.wall||0)===i).forEach((z,zi)=>{
     const C=tileCalc(r,z), Z=C.zone;
     const sel=S.sel&&S.sel.kind==="tile"&&S.sel.id===z.id;
@@ -7267,6 +7270,15 @@ function elevPanel(r,i,x0,yF,s,P,opt){
       });
     }
     hCuts.push(Z.t1, Z.t2); vCuts.push(Z.h1, Z.h2);
+    if(Math.abs(Z.t1)<1) tileCornerSeams.push([0,Z.h1,Z.h2]);
+    if(Math.abs(Z.t2-L)<1) tileCornerSeams.push([L,Z.h1,Z.h2]);
+  });
+  // Шов в углу должен быть поверх плитки и одинаково виден на печати и экране.
+  const cornerSeen=new Set();
+  tileCornerSeams.forEach(([x,h1,h2])=>{
+    const key=[Math.round(x),Math.round(h1),Math.round(h2)].join(':');
+    if(cornerSeen.has(key))return; cornerSeen.add(key);
+    o.push(ln(X(x),Y(h1),X(x),Y(h2),P.ink2,1.8));
   });
   if(opt.noPlast!==true) o.push(plElevSVG(r,i,X,Y,P));
   const list=wallItems(r,i);
