@@ -4,7 +4,7 @@ export class PlannerProvider {
     this.generateRequirements = typeof generateRequirements === 'function' ? generateRequirements : null;
     this.proposePlacements = typeof proposePlacements === 'function' ? proposePlacements : null;
   }
-  describe() { return {id: this.id, network: true, storesApiKey: false}; }
+  describe() { return {id: this.id, network: this.id !== 'local', storesApiKey: false}; }
   async translateIntent(...args) {
     if (!this.generateRequirements) throw new Error('provider_intent_method_missing');
     return this.generateRequirements(...args);
