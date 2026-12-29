@@ -1,0 +1,41 @@
+name: v301 collision and browser acceptance
+on:
+  push:
+    branches: [fix/v301-constructive-collisions]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collision-and-studio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test release and geometry
+        run: |
+          node tools/test_collision301.cjs index.html
+          node tools/test_v299.cjs index.html
+          node tools/test_project299.cjs index.html
+          node tools/test_studio300.cjs index.html
+      - name: Verify the build is reproducible
+        run: |
+          git show ca629256319dcc34fbc15190cef0f05b2f6ca5c0:index.html > /tmp/obmerka-v300.html
+          node tools/build_v301.cjs /tmp/obmerka-v300.html /tmp/rebuilt.html
+          cmp /tmp/rebuilt.html index.html
+      - name: Install browser
+        run: |
+          npm install --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Browser acceptance
+        run: node tools/test_studio300_browser.cjs index.html studio-screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v301-browser
+          path: studio-screenshots/
+          if-no-files-found: warn
