@@ -20,7 +20,7 @@ function fixture(){
     room.items.push(box);
     const bg=new THREE.Group();boxMesh288(bg,room,box);
     const grout=g=>g.children.filter(m=>m.isMesh&&!m.material.map&&m.material.opacity===1);
-    const materialOK=[...groups.flatMap(g=>g.children),...bg.children].filter(m=>m.material.opacity===1).every(m=>m.material.depthTest&&m.material.depthWrite&&m.renderOrder===0&&!m.material.transparent);
+    const materialOK=[...groups.flatMap(g=>g.children),...bg.children].filter(m=>m.material.opacity===1).every(m=>m.material.depthTest&&m.material.depthWrite&&m.renderOrder===0&&!m.material.transparent&&!m.material.polygonOffset&&m.material.side===THREE.FrontSide);
     const faces=grout(bg).map(m=>m.userData.pick.boxFace291).sort();
     // Render a real surface with a real opaque wall in front of it. Sample
     // at a known grout edge: it must be dark without the wall and bright
@@ -28,13 +28,34 @@ function fixture(){
     const scene=new THREE.Scene();scene.background=new THREE.Color('#ffffff');
     scene.add(new THREE.AmbientLight(0xffffff,2));
     const surface=new THREE.Group();scene.add(surface);
-    v3TileFace309(surface,{F,zw:1000,zh:1000},[rect(0,0,1000,1000)],(t,h)=>[t,h,0],{},null,false);
+    v3TileFace309(surface,{F,zw:1000,zh:1000},[rect(0,0,1000,1000)],(t,h)=>[t,h,1],{},null,false,[0,0,1]);
     const base=new THREE.Mesh(new THREE.BoxGeometry(1000,1000,20),new THREE.MeshBasicMaterial({color:0xffffff}));base.position.set(500,500,-10);scene.add(base);
     const camera=new THREE.OrthographicCamera(0,1000,1000,0,1,10000);camera.position.set(0,0,1000);camera.lookAt(0,0,0);camera.updateMatrixWorld();
     const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});renderer.setSize(1000,1000);renderer.setClearColor(0xffffff);
     const sample=()=>{renderer.render(scene,camera);const gl=renderer.getContext(),p=new Uint8Array(4);gl.readPixels(1,500,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);return p[0];};
     const visible=sample();const blocker=new THREE.Mesh(new THREE.BoxGeometry(1000,1000,50),new THREE.MeshBasicMaterial({color:0xffffff}));blocker.position.set(500,500,100);scene.add(blocker);
     const occluded=sample();renderer.dispose();
+    // Regression: compare complete frames, not a single frontal pixel.
+    // The thin tile plane is enclosed behind an opaque shared wall/cabinet.
+    // Check near-parallel and normal views using the app's camera depth range.
+    const sc2=new THREE.Scene();sc2.background=new THREE.Color('#ffffff');
+    sc2.add(new THREE.AmbientLight(0xffffff,2));
+    sc2.add(surface);
+    const wall=new THREE.Mesh(new THREE.BoxGeometry(1300,1300,100),new THREE.MeshBasicMaterial({color:0xffffff}));wall.position.set(500,500,-60);sc2.add(wall);
+    const cabinet=new THREE.Mesh(new THREE.BoxGeometry(1300,1300,80),new THREE.MeshBasicMaterial({color:0xffffff}));cabinet.position.set(500,500,50);sc2.add(cabinet);
+    const rr2=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});rr2.setSize(640,640);
+    const cam2=new THREE.PerspectiveCamera(40,1,20,200000);
+    const pixels=()=>{rr2.render(sc2,cam2);const gl=rr2.getContext(),p=new Uint8Array(640*640*4);gl.readPixels(0,0,640,640,gl.RGBA,gl.UNSIGNED_BYTE,p);return p;};
+    const diff=()=>{surface.visible=false;const a=pixels();surface.visible=true;const b=pixels();let count=0;for(let i=0;i<a.length;i+=4)if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2])count++;return count;};
+    const occlusionFrames=[];
+    for(const eye of [[500,500,3500],[500,500,-3500],[6500,1700,180],[6500,1700,-180],[-6500,3000,350],[-6500,3000,-350]]){
+      cam2.position.set(...eye);cam2.lookAt(500,500,0);cam2.updateMatrixWorld();occlusionFrames.push(diff());
+    }
+    // With no obstruction, a tile face is still not drawn from its back.
+    wall.visible=cabinet.visible=false;cam2.position.set(500,500,-3500);cam2.lookAt(500,500,0);cam2.updateMatrixWorld();
+    const backFace=diff();cam2.position.set(500,500,3500);cam2.lookAt(500,500,0);cam2.updateMatrixWorld();const frontFace=diff();
+    rr2.dispose();
+
     if(location.hostname==='127.0.0.1'&&location.hash==='#visual'){
       const sc=new THREE.Scene();sc.background=new THREE.Color('#fafafa');
       sc.add(new THREE.AmbientLight(0xffffff,1.3));
@@ -47,13 +68,13 @@ function fixture(){
       const rr=new THREE.WebGLRenderer({antialias:true});rr.setSize(1120,700);rr.render(sc,cam);
       rr.domElement.style='position:fixed;inset:30px;z-index:1000000;max-width:95vw;max-height:90vh';document.body.append(rr.domElement);
     }
-    return {sharedEdge: covers(bands,499.5,500)||covers(bands,500.5,500),outer: covers(bands,1,500)&&covers(bands,999,500),notch: covers(notch,299,550)&&covers(notch,701,550),notchEmpty: !covers(notch,500,550),walls:groups.map(g=>grout(g).length),faces,materialOK,visible,occluded};
+    return {sharedEdge: covers(bands,499.5,500)||covers(bands,500.5,500),outer: covers(bands,1,500)&&covers(bands,999,500),notch: covers(notch,299,550)&&covers(notch,701,550),notchEmpty: !covers(notch,500,550),walls:groups.map(g=>grout(g).length),faces,materialOK,visible,occluded,occlusionFrames,backFace,frontFace};
 }
 function verify(result){
   console.log(result);
   assert.equal(result.sharedEdge,false);assert.equal(result.outer,true);assert.equal(result.notch,true);assert.equal(result.notchEmpty,true);
   assert.deepEqual(result.walls,[1,1,1,1]);for(const f of ['front','left','right','nback','nleft','nright','ntop','nbottom'])assert(result.faces.includes(f),f);
-  assert(result.materialOK);assert(result.visible<200,'grout visible');assert(result.occluded>240,'opaque wall hides grout');
+  assert(result.materialOK);assert(result.visible<200,'grout visible');assert(result.occluded>240,'opaque wall hides grout');assert.deepEqual(result.occlusionFrames,[0,0,0,0,0,0]);assert.equal(result.backFace,0);assert(result.frontFace>0);
   console.log('PASS seam geometry, box/niche, material and actual WebGL occlusion');
 }
 const testHTML=html.replace('})();\n})();\n</script>','})();\nwindow.__testTile309='+fixture.toString()+';\n})();\n</script>');
