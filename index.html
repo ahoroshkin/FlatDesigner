@@ -329,7 +329,7 @@ table.list tr.sel td{background:var(--accent-soft)}
   html,body{height:auto !important;overflow:visible !important}
   #app,.sheet,.scrim{display:none !important}
   #print{display:block;background:#fff;color:#111}
-  @page{size:A4 portrait;margin:12mm}
+  @page{size:A4 landscape;margin:10mm}
   body{background:#fff}
 }
 #print .sheetpg{page-break-after:always;font-family:"Golos Text",sans-serif;color:#111}
@@ -23357,7 +23357,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
  .sheetpg[data-tile-paper="A3"]{page:tileA3}
  .sheetpg[data-tile-paper="A4"]{page:tileA4}
  .sheetpg[data-tile-paper]{break-inside:avoid;page-break-inside:avoid;box-sizing:border-box;min-height:0!important;height:auto!important}
- .sheetpg[data-tile-paper] .tile-print-art{width:var(--tile-art-width);max-width:100%;height:auto;break-inside:avoid}
+ .sheetpg[data-tile-paper] .tile-print-art{display:block;width:100%!important;max-width:100%;height:auto!important;break-inside:avoid}
  .sheetpg[data-tile-paper] .tile-print-refs td,.sheetpg[data-tile-paper] .tile-print-refs th,
  .sheetpg[data-tile-paper] p{font-size:9pt!important}
 }
