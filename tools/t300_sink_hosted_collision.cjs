@@ -1,16 +1,2 @@
-const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const source=html.match(/function sinkOnKitchenModule242\([^\n]+/);
-assert(source,'sink/module exception helper is present');
-const check=vm.runInNewContext(source[0]+';sinkOnKitchenModule242',{});
-const room={id:'kitchen'},cab={type:'kmod',x:1000,y:1000,w:600,d:600,h:850,mount:0,ang:0};
-const sink={type:'sink',x:1000,y:1000,w:600,d:600,h:850,mount:0,ang:0};
-assert.equal(check(sink,cab,room,room),true,'matching kitchen sink may occupy its own base module');
-assert.equal(check(cab,sink,room,room),true,'the constructive overlap is symmetric');
-assert.equal(check(sink,{...cab,x:1400},room,room),false,'a sink cannot mostly miss its supporting module');
-assert.equal(check(sink,{...cab,w:900},room,room),false,'a sink cannot overlap a differently sized module');
-assert.equal(check(sink,{...cab,h:720},room,room),false,'a sink cannot overlap a differently elevated module');
-assert.equal(check(sink,cab,room,{id:'other'}),false,'the exception never crosses rooms');
-assert.equal(check({...sink,type:'dish'},cab,room,room),false,'the exception is restricted to sink and kitchen base');
-assert.match(html,/seatUnder242\(it,other\)\|\|sinkOnKitchenModule242\(it,other,roomOwner,r\)/,'the geometry validator uses the constructive exception');
-console.log('PASS kitchen sink constructive overlap is allowed only on a matching base module; unrelated collision checks remain active');
+/* v301 generalizes the previous sink-only test. */
+require('./test_collision301.cjs');
