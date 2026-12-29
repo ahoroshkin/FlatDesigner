@@ -1,7 +1,7 @@
 import {createPlannerResult, normalizePlannerRequest} from './contracts.mjs';
 import {validateCandidate} from './validator.mjs';
 const clone = x => JSON.parse(JSON.stringify(x));
-function fallbackCandidates(request, catalog) {
+function fallbackCandidates(request, {catalog = []} = {}) {
   const current = Array.isArray(request.projectSnapshot?.items) ? request.projectSnapshot.items : [];
   const selected = [];
   for (const r of request.requirements) {
