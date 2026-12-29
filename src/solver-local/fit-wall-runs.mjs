@@ -44,10 +44,14 @@ function candidateForWall(room, items, source, wall, options) {
   }
   const span = [];
   for (const b of fixed) {
-    if (horizontal && b.y + b.d > bounds.y + bounds.h - depth - gap && b.y < bounds.y + bounds.h + gap) {
+    const onNorth = b.y < bounds.y + depth + gap && b.y + b.d > bounds.y - gap;
+    const onSouth = b.y + b.d > bounds.y + bounds.h - depth - gap && b.y < bounds.y + bounds.h + gap;
+    const onWest = b.x < bounds.x + depth + gap && b.x + b.w > bounds.x - gap;
+    const onEast = b.x + b.w > bounds.x + bounds.w - depth - gap && b.x < bounds.x + bounds.w + gap;
+    if (horizontal && ((wall === 'north' && onNorth) || (wall === 'south' && onSouth))) {
       span.push([Math.max(0, b.x - gap), Math.min(run, b.x + b.w + gap)]);
     }
-    if (!horizontal && b.x + b.w > bounds.x + bounds.w - depth - gap && b.x < bounds.x + bounds.w + gap) {
+    if (!horizontal && ((wall === 'west' && onWest) || (wall === 'east' && onEast))) {
       span.push([Math.max(0, b.y - gap), Math.min(run, b.y + b.d + gap)]);
     }
   }
