@@ -20,3 +20,18 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq '{status,commit,created_at,updated_at,error}' || true
           echo 'Latest Pages deployments:'
           gh api "repos/$GITHUB_REPOSITORY/deployments?environment=github-pages&per_page=3" --jq '[.[] | {ref,sha,created_at,environment}]' || true
+
+      - name: Verify the publicly served revision
+        run: |
+          curl -fLsS --retry 3 --max-time 40 'https://ahoroshkin.github.io/FlatDesigner/?v=300' -o /tmp/published.html
+          python3 - <<'PY'
+          import re, pathlib, hashlib
+          data = pathlib.Path('/tmp/published.html').read_bytes()
+          m = re.search(rb"\bAPP_VER\s*=\s*['\"]([^'\"]+)['\"]", data)
+          v = m.group(1).decode() if m else 'missing'
+          blob = hashlib.sha1(f'blob {len(data)}\0'.encode() + data).hexdigest()
+          print('Public Pages version:', v)
+          print('Public HTML Git blob:', blob)
+          assert v == 'v300', 'Pages is not yet serving v300'
+          assert blob == 'c30598f4c1725b9f9e800ca166634a69803ee39b', 'Published HTML differs from tested file'
+          PY
