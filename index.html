@@ -31044,6 +31044,8 @@ body.studio300 #studioCenter300>#v3d{position:absolute!important;inset:0!importa
 body.studio300.studio-three300 #studioGrid300{grid-template-columns:0 minmax(0,1fr) 0}
 body.studio300.studio-three300 #studioRail300,body.studio300.studio-three300 #studioInspector300{display:none!important}
 body.studio300.studio-three300 #v3d .v3bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+body.studio300 #studioGrid300:has(> #studioCenter300 > #v3d:not([hidden])){grid-template-columns:0 minmax(0,1fr) 0}
+body.studio300 #studioGrid300:has(> #studioCenter300 > #v3d:not([hidden])) #studioRail300,body.studio300 #studioGrid300:has(> #studioCenter300 > #v3d:not([hidden])) #studioInspector300{display:none!important}
 body.studio300.studio-three300 #v3d .v3bar>*{flex:0 0 auto}
 body.studio300 #studioCenter300>#v3d[hidden]{display:none!important}
 body.studio300 #v3d .v3bar{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px 8px;border-bottom:1px solid var(--rule);font-size:12px;background:var(--panel)}
