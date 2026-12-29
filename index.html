@@ -329,7 +329,7 @@ table.list tr.sel td{background:var(--accent-soft)}
   html,body{height:auto !important;overflow:visible !important}
   #app,.sheet,.scrim{display:none !important}
   #print{display:block;background:#fff;color:#111}
-  @page{size:A4 portrait;margin:12mm}
+  @page{size:A4 landscape;margin:10mm}
   body{background:#fff}
 }
 #print .sheetpg{page-break-after:always;font-family:"Golos Text",sans-serif;color:#111}
@@ -23357,7 +23357,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
  .sheetpg[data-tile-paper="A3"]{page:tileA3}
  .sheetpg[data-tile-paper="A4"]{page:tileA4}
  .sheetpg[data-tile-paper]{break-inside:avoid;page-break-inside:avoid;box-sizing:border-box;min-height:0!important;height:auto!important}
- .sheetpg[data-tile-paper] .tile-print-art{width:var(--tile-art-width);max-width:100%;height:auto;break-inside:avoid}
+ .sheetpg[data-tile-paper] .tile-print-art{display:block;width:100%!important;max-width:100%;height:auto!important;break-inside:avoid}
  .sheetpg[data-tile-paper] .tile-print-refs td,.sheetpg[data-tile-paper] .tile-print-refs th,
  .sheetpg[data-tile-paper] p{font-size:9pt!important}
 }
@@ -23494,19 +23494,18 @@ function tileCutSummary298(r,W,walls){
  for(const w of walls){
    const zones=tilesOf(W).filter(z=>(+z.wall||0)===w.wallIndex);
    for(const z of zones){
-     const C=tileCalc(W,z),Z=C.zone;
+     const C=tileCalc(W,z);
      const list=new Map();
      for(const c of C.cells||[])for(const p of c.pieces295||[]){
        if(c.whole)continue;
        const key=Math.round(p.widthMm)+'×'+Math.round(p.heightMm)+(p.rectangular===false?' (фиг.)':'');
        list.set(key,(list.get(key)||0)+1);
      }
-     const micros=(C.excludedMicroSlivers||[]).map(p=>Math.round(p.w)+'×'+Math.round(p.h)+' при x='+Math.round(p.b?.t1||0)+', h='+Math.round(p.b?.h1||0));
      const side=C.anchorSide==='right'?' · старт от короба справа':C.anchorSide==='left'?' · старт от короба слева':'';
-     rows.push('<tr><td>'+esc(w.startAxis+'–'+w.endAxis)+'</td><td>'+esc(C.F.name)+' · '+Math.round(C.zw)+'×'+Math.round(C.zh)+' · шов '+C.F.gap+side+'</td><td>'+esc([...list].map(([q,n])=>q+' ('+n+' шт.)').join('; ')||'—')+'</td><td style="color:#b91c1c">'+esc(micros.join('; ')||'—')+'</td></tr>');
+     rows.push('<tr><td>'+esc(w.startAxis+'–'+w.endAxis)+'</td><td>'+esc(C.F.name)+' · '+Math.round(C.zw)+'×'+Math.round(C.zh)+' · шов '+C.F.gap+side+'</td><td>'+esc([...list].map(([q,n])=>q+' ('+n+' шт.)').join('; ')||'—')+'</td></tr>');
    }
  }
- return rows.length?'<table class="t" style="font-size:8pt"><thead><tr><th>Стена</th><th>Материал / начало</th><th>Подрезки (мм)</th><th>Микроподрезки · от левого угла и пола</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'';
+ return rows.length?'<table class="t" style="font-size:8pt"><thead><tr><th>Стена</th><th>Материал / начало</th><th>Подрезки (мм)</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'';
 }
 function tileDiafilmSheets(r,W,stamp,P,mode='tile'){
  const V=window.__v296,paper=tilePrintPaper(),plan=V?.planRoomDiafilmSheets(r,{paperFormat:paper.format});
@@ -23563,8 +23562,7 @@ function compactTileNodes298(p,takeoff,stamp){
        const sizes=new Map();
        for(const c of C.cells||[])for(const q of c.pieces295||[]){if(c.whole)continue;const k=Math.round(q.widthMm)+'×'+Math.round(q.heightMm);sizes.set(k,(sizes.get(k)||0)+1);}
        const bath=r.items?.find(it=>it.id===e.bathId),n=bath&&V.bathToeNiche(bath),front=e.label.endsWith('фронт');
-       const warning=(C.excludedMicroSlivers||[]).map(m=>Math.round(m.w)+'×'+Math.round(m.h)).join(', ');
-       return `<article style="border-top:1px solid #cbd5de;padding:2mm;break-inside:avoid"><b>${esc(e.label)} · ${Math.round(w)}×${Math.round(h)} мм</b><svg xmlns="http://www.w3.org/2000/svg" width="300" height="${h*scale+34}" viewBox="0 0 300 ${h*scale+34}">${pieceGraphic295(C,X,Y,{print:true,compact:true,showWholeDims:false})}</svg><p style="font-size:8pt">${esc(C.F.name)} · ${C.zw}×${C.zh}, шов ${C.F.gap} мм. Подрезки: ${esc([...sizes].map(([a,b])=>a+' ('+b+' шт.)').join('; ')||'—')}${warning?' · проверить: '+esc(warning):''}</p>${front&&n?`<p>Ниша для ног: ${n.width}×${n.height} мм, глубина ${n.depth}, от края ${n.x} мм.</p>`:''}</article>`;
+       return `<article style="border-top:1px solid #cbd5de;padding:2mm;break-inside:avoid"><b>${esc(e.label)} · ${Math.round(w)}×${Math.round(h)} мм</b><svg xmlns="http://www.w3.org/2000/svg" width="300" height="${h*scale+34}" viewBox="0 0 300 ${h*scale+34}">${pieceGraphic295(C,X,Y,{print:true,compact:true,showWholeDims:false})}</svg><p style="font-size:8pt">${esc(C.F.name)} · ${C.zw}×${C.zh}, шов ${C.F.gap} мм. Подрезки: ${esc([...sizes].map(([a,b])=>a+' ('+b+' шт.)').join('; ')||'—')}</p>${front&&n?`<p>Ниша для ног: ${n.width}×${n.height} мм, глубина ${n.depth}, от края ${n.x} мм.</p>`:''}</article>`;
      }).join('');
      pages.push(`<section class="sheetpg draft214" data-tile-paper="${paper.format}" data-report-key273="tile"><h1>Раскладка плитки · узлы · ${esc(r.name)}</h1>${stamp}<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">${cards}</div></section>`);
    }
@@ -24125,9 +24123,9 @@ setSheetOn=function(on){if(!studio300.active)return studioSheetOnBase300(on);doc
 const studioSheetInsetBase300=sheetInset;
 sheetInset=function(){return studio300.active?0:studioSheetInsetBase300();};
 const studioOpen3DBase300=open3D;
-open3D=function(){if(studioDesktop300()){layoutStudio300();if(S.sheet)closeSheet();}const result=studioOpen3DBase300(...arguments);scheduleStudio300();return result;};
+open3D=function(){if(studioDesktop300()){layoutStudio300();if(S.sheet)closeSheet();}const result=studioOpen3DBase300(...arguments);if(studioDesktop300()){layoutStudio300();studioToolbar300();if(V3.renderer)try{v3Size();}catch(e){}}scheduleStudio300();return result;};
 const studioClose3DBase300=close3D;
-close3D=function(){const result=studioClose3DBase300(...arguments);scheduleStudio300();return result;};
+close3D=function(){const result=studioClose3DBase300(...arguments);if(studioDesktop300()){layoutStudio300();studioToolbar300();}scheduleStudio300();return result;};
 const studioServicePanelBase300=servicePanel;
 servicePanel=function(){const result=studioServicePanelBase300(...arguments);scheduleStudio300();return result;};
 document.addEventListener('click',e=>{
@@ -27754,10 +27752,9 @@ function renderTilePiecesSvgV296(C, X, Y, opts = {}) {
     out.push(rectSvg(q, groutFill));
   }
 
-  for (const micro of C.excludedMicroSlivers || []) {
-    const q=micro.b;
-    if(q) out.push(`<g data-micro-cut298=""><title>${micro.w}×${micro.h} мм · проверить</title>${(micro.parts||[q]).map(v=>rectSvg(v,'#dc2626')).join('')}</g>`);
-  }
+  // Полосы уже микроподрезки (<10 мм) не являются монтажной деталью.
+  // Их не рисуем красными пятнами на рабочем листе; проверка остаётся в валидаторе.
+
   const dimensionSeen298 = new Set();
   const topLeaders = [];
   const bottomLeaders = [];
@@ -31041,6 +31038,12 @@ body.studio300 #studioInspector300 #studioEmpty300 p{font-size:13px;line-height:
 body.studio300 #studioInspector300 .studio-3d-controls300{display:grid;gap:8px}
 body.studio300 #scrim{display:none!important}
 body.studio300 #studioCenter300>#v3d{position:absolute!important;inset:0!important;z-index:9;min-width:0;min-height:0;background:var(--studio-bg300)}
+body.studio300.studio-three300 #studioGrid300{grid-template-columns:0 minmax(0,1fr) 0}
+body.studio300.studio-three300 #studioRail300,body.studio300.studio-three300 #studioInspector300{display:none!important}
+body.studio300.studio-three300 #v3d .v3bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+body.studio300 #studioGrid300:has(> #studioCenter300 > #v3d:not([hidden])){grid-template-columns:0 minmax(0,1fr) 0}
+body.studio300 #studioGrid300:has(> #studioCenter300 > #v3d:not([hidden])) #studioRail300,body.studio300 #studioGrid300:has(> #studioCenter300 > #v3d:not([hidden])) #studioInspector300{display:none!important}
+body.studio300.studio-three300 #v3d .v3bar>*{flex:0 0 auto}
 body.studio300 #studioCenter300>#v3d[hidden]{display:none!important}
 body.studio300 #v3d .v3bar{flex:0 0 auto;display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:7px 8px;border-bottom:1px solid var(--rule);font-size:12px;background:var(--panel)}
 body.studio300 #v3d .v3bar button,body.studio300 #v3d .v3bar select{font-size:11px;min-height:27px;padding:4px 7px}
