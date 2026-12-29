@@ -18,14 +18,20 @@ function fallbackCandidates(request, {catalog = []} = {}) {
   }
   return [{id:'local-fallback-1', items, unresolved:[], warnings:['fallback_sequential_placement']}];
 }
-export async function solveLocal(input, {catalog = [], generateCandidates = fallbackCandidates} = {}) {
+export async function solveLocal(input, {catalog = [], generateCandidates = fallbackCandidates, evaluateRules = null} = {}) {
   const request = normalizePlannerRequest(input);
   const candidates = await generateCandidates(request, {catalog});
   const variants = [], unresolved = [];
   for (const candidate of Array.isArray(candidates) ? candidates : []) {
     const validation = validateCandidate(candidate, request.projectSnapshot, request.options);
-    if (validation.valid) variants.push({...candidate, validation, source:'local'});
-    else unresolved.push(...[...validation.issues, ...validation.unresolved].map(issue => ({...issue, variant:candidate.id ?? null})));
+    const ruleCheck = typeof evaluateRules === 'function' ? await evaluateRules(candidate, request) : null;
+    const rulesValid = !ruleCheck || ruleCheck.valid !== false;
+    if (validation.valid && rulesValid) variants.push({...candidate, validation, ruleCheck, source:'local'});
+    else {
+      const ruleIssues = rulesValid ? [] : [{code:'room_rule_violation', details:ruleCheck}];
+      unresolved.push(...[...validation.issues, ...validation.unresolved, ...ruleIssues]
+        .map(issue => ({...issue, variant:candidate.id ?? null})));
+    }
   }
   return createPlannerResult({request, status:variants.length ? 'ready' : 'infeasible',
     variants:variants.slice(0, request.options.maxVariants), unresolved,
