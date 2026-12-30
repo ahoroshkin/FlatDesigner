@@ -8,6 +8,10 @@ export const compactDoubleBed=Object.freeze({
  id:'template-bed-140x200',type:'bed2',semanticType:'bed',n:'Кровать под матрас 140×200 (эскиз)',
  w:1500,d:2100,h:1050,mattressWidthMm:1400,mattressLengthMm:2000,planningTemplate:true,editorWidthMm:1460,bSide:30,bHeadT:90,bHead:1050
 });
+export const compactStudyDesk=Object.freeze({
+ id:'template-desk-1100x600',type:'desk',semanticType:'desk',n:'Компактный письменный стол 110×60 (эскиз)',
+ w:1100,d:600,h:750,planningTemplate:true
+});
 function matches(req,i,room){
  const c=req.constraints??{};
  if(!(type(i)===req.semanticType||i.tags?.includes(req.semanticType))||i.roomId!=null&&String(i.roomId)!==String(room.id)||![i.w,i.d,i.h].every(n=>number(n)&&n>0))return false;
@@ -22,6 +26,7 @@ export function candidateInventory(catalog,req,room){
  // A separate editor-compatible schematic bed, never a resized real product.
  // The scenario must explicitly permit it; known 1400 mm models are preferred.
  if(req.semanticType==='bed'&&c.allowCompactBed140===true&&raw.some(i=>i.type==='bed2')&&!raw.some(i=>i.id===compactDoubleBed.id))raw.push(compactDoubleBed);
+ if(req.semanticType==='desk'&&c.allowCompactDesk===true&&raw.some(i=>i.type==='desk')&&!raw.some(i=>i.id===compactStudyDesk.id))raw.push(compactStudyDesk);
  return raw.filter(i=>matches(req,i,room));
 }
 export function inventoryPenalty(item,req,room){

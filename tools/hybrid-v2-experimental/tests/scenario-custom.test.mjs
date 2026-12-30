@@ -49,4 +49,12 @@ if(process.env.GALERNY_JSON&&process.env.GALERNY_CATALOG){
  if(sr.status==='ready')assert(sr.variants.every(v=>v.items.filter(i=>i.semanticType==='bed'&&!i.plannerFixed).length===2&&v.items.filter(i=>i.semanticType==='desk'&&!i.plannerFixed).length===2));
  else assert(sr.unresolved.length);
  console.log('Galerny two-students preset:',sr.status,sr.status==='ready'?sr.variants.length:sr.unresolved.map(i=>i.code+':'+(i.requirementId??i.targetId??'')));
+ // Explicit alternate zoning: one student sleeps in the kitchen-living room.
+ // This is a geometric trial, never an automatically accepted living arrangement.
+ const splitRoles={...studentRoles,[p.rooms[1].id]:['kitchen','student-bedroom']};
+ const split=buildScenarioRequest(p,{scenario:'two-students',roomRoles:splitRoles,kitchenConstraints:{[p.rooms[1].id]:{allowedWallIndices:[11],wallRangeMm:{wallIndex:11,start:0,end:4000}}},options:{maxVariants:3}});
+ const separated=await solveLocal(split,{generateCandidates:createApartmentGenerator({catalog})});
+ assert.equal(separated.status,'ready',JSON.stringify(separated.unresolved));
+ assert(separated.variants.every(v=>v.validation.valid&&v.access.valid&&v.requiresReview&&v.warnings.some(w=>w.code==='shared_kitchen_sleeping_review')&&v.items.filter(i=>i.semanticType==='bed'&&!i.plannerFixed).length===2&&v.items.filter(i=>i.semanticType==='desk'&&!i.plannerFixed).length===2));
+ assert(!separated.acceptedForProject);assert.equal(JSON.stringify(p),before);console.log('PASS Galerny split student zoning:',separated.variants.map(v=>v.items.filter(i=>!i.plannerFixed).length),'items; review required');
 }

@@ -23,6 +23,6 @@ const bed=tpl.items.find(i=>i.semanticType==='bed');assert.equal(bed.catalogId,n
 assert.throws(()=>applyPlannerVariant(project,tpl),/requires_review/);
 const applied=applyPlannerVariant(project,tpl,{allowUnverified:true});assert.equal(applied.rooms[0].items[0].w,1460);assert.equal(projectToPlannerScene(applied).items[0].w,1500);assert.equal(JSON.stringify(project),before);
 const html=renderPlannerPreview(request.projectSnapshot,res,{title:'Test <unsafe>'});
-assert(html.includes('1400×2000')&&html.includes('1500×2100'));assert(html.includes('data-variant="0"'));assert(html.includes('Test &lt;unsafe&gt;'));assert(!html.includes('<script>x</script>'));assert(html.includes('Эскизная кровать'));
+assert(html.includes('1400×2000')&&html.includes('1500×2100'));assert(html.includes('data-variant="0"'));assert(html.includes('Test &lt;unsafe&gt;'));assert(!html.includes('<script>x</script>'));assert(html.includes('Эскизная мебель'));
 const moved=renderPlanSvg({rooms:[{...room,pos:{x:5000,y:1000,rot:90}}]},tpl);assert(moved.includes('viewBox="2000 800 3200 2670"')); // transformed actual room
 console.log('PASS 1400 mattress vs external envelope, distinct template, compact catalog size diversity, no automatic application, editor headboard round trip, read-only escaped preview, room transformation');

@@ -38,17 +38,17 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
    add(id,'dishwasher',1,scenario==='family'?'required':'optional',fixed);
  }
  for(const id of get('living')){add(id,'sofa',1,scenario==='two-students'?'optional':'required');add(id,'table',1,'optional');}
- for(const id of get('adult-bedroom')){add(id,'bed',1,'required',{minWidthMm:1400,minMattressWidthMm:1400,allowCompactBed140:true});cupboard(id);if(scenario!=='rental')add(id,'desk',1,'optional');}
+ for(const id of get('adult-bedroom')){add(id,'bed',1,'required',{minWidthMm:1400,minMattressWidthMm:1400,allowCompactBed140:true});cupboard(id);if(scenario!=='rental')add(id,'desk',1,'optional',{allowCompactDesk:true});}
  if(scenario==='two-students'){
    const bedrooms=get('student-bedroom');
-   for(const id of bedrooms){const count=bedrooms.length===1?2:1;add(id,'bed',count,'required',{maxWidthMm:1200});add(id,'desk',count);cupboard(id);}
+   for(const id of bedrooms){const count=bedrooms.length===1?2:1;add(id,'bed',count,'required',{maxWidthMm:1200,...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});add(id,'desk',count,'required',{allowCompactDesk:true});cupboard(id);}
  }
  if(scenario==='family'&&children){
    const bedrooms=get('child-bedroom');
-   for(const [index,id] of bedrooms.entries()){const count=Math.floor(children/bedrooms.length)+Number(index<children%bedrooms.length);add(id,'bed',count,'required',{maxWidthMm:1200});add(id,'desk',count);cupboard(id);}
+   for(const [index,id] of bedrooms.entries()){const count=Math.floor(children/bedrooms.length)+Number(index<children%bedrooms.length);add(id,'bed',count,'required',{maxWidthMm:1200});add(id,'desk',count,'required',{allowCompactDesk:true});cupboard(id);}
  }
  for(const id of get('hallway'))if(!requirements.some(r=>r.roomId===id&&r.semanticType==='wardrobe'))cupboard(id,1,'optional');
- for(const id of get('study'))if(!requirements.some(r=>r.roomId===id&&r.semanticType==='desk'))add(id,'desk');
+ for(const id of get('study'))if(!requirements.some(r=>r.roomId===id&&r.semanticType==='desk'))add(id,'desk',1,'required',{allowCompactDesk:true});
  for(const id of Object.keys(overrides))if(!requirements.some(r=>r.id===id))throw new Error('unknown_requirement_override:'+id);
  const edited=requirements.flatMap(r=>{
    const o=overrides[r.id];if(o===false)return [];
