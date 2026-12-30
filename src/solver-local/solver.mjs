@@ -23,7 +23,7 @@ export async function solveLocal(input, {catalog = [], generateCandidates = fall
   const candidates = await generateCandidates(request, {catalog});
   const variants = [], unresolved = [];
   for (const candidate of Array.isArray(candidates) ? candidates : []) {
-    const validation = validateCandidate(candidate, request.projectSnapshot, request.options);
+    const validation = validateCandidate(candidate, request.projectSnapshot, {...request.options,requirements:request.requirements});
     const ruleCheck = typeof evaluateRules === 'function' ? await evaluateRules(candidate, request) : null;
     const rulesValid = !ruleCheck || ruleCheck.valid !== false;
     if (validation.valid && rulesValid) variants.push({...candidate, validation, ruleCheck, source:'local'});
@@ -34,6 +34,6 @@ export async function solveLocal(input, {catalog = [], generateCandidates = fall
     }
   }
   return createPlannerResult({request, status:variants.length ? 'ready' : 'infeasible',
-    variants:variants.slice(0, request.options.maxVariants), unresolved,
+    variants:variants.slice(0, request.options.maxVariants), unresolved:variants.length?[]:unresolved,
     warnings:variants.flatMap(v => v.warnings ?? [])});
 }
