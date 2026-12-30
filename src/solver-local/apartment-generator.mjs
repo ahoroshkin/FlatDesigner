@@ -2,7 +2,7 @@
  * Catalog dimensions stay fixed. A later custom-fit policy can supply measured
  * alternatives explicitly; the search itself never silently resizes a SKU. */
 import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,validBox} from './geometry.mjs';
-import {generateKitchenRows,kitchenRole} from './kitchen-row.mjs';
+import {generateKitchenLayouts,kitchenRole} from './kitchen-row.mjs';
 import {checkApartmentAccess} from './access-routes.mjs';
 import {fitCabinetSpans,wallInterval} from './custom-fit.mjs';
 const same=(i,r)=>String(i.roomId)===String(r);
@@ -47,8 +47,8 @@ export function createApartmentGenerator({catalog=[],beamWidth=32,step=100,route
   let beam=[{items:[...fixed],score:0,warnings:optionalMissing}];
   for(const group of kitchenTasks){const room=group[0].room,next=[],required=group.filter(t=>t.req.priority!=='optional'),optional=group.filter(t=>t.req.priority==='optional');
     for(const state of beam){const occupied=state.items.filter(i=>same(i,room.id)),reserved=zones.filter(z=>same(z,room.id)),anchors=(scene.serviceAnchors||[]).filter(a=>same(a,room.id));
-      const all=generateKitchenRows(room,group,occupied,reserved,anchors,{step,allowCustom:request.options.allowCustomFurniture});
-      const rows=all.length?all:required.length&&optional.length?generateKitchenRows(room,required,occupied,reserved,anchors,{step,allowCustom:request.options.allowCustomFurniture}):[];
+      const all=generateKitchenLayouts(room,group,occupied,reserved,anchors,{step,allowCustom:request.options.allowCustomFurniture,cornerCatalog:catalog.filter(i=>i.roomId==null||same(i,room.id))});
+      const rows=all.length?all:required.length&&optional.length?generateKitchenLayouts(room,required,occupied,reserved,anchors,{step,allowCustom:request.options.allowCustomFurniture,cornerCatalog:catalog.filter(i=>i.roomId==null||same(i,room.id))}):[];
       for(const row of rows){const skipped=group.filter(t=>!row.items.some(i=>i.id===`local-${t.req.id}-${t.j+1}`));next.push({items:[...state.items,...row.items],score:state.score+row.score+skipped.length*25,warnings:[...state.warnings,...row.warnings,...skipped.map(t=>({code:'optional_not_placed',requirementId:t.req.id}))]});}
       if(!required.length)next.push({...state,score:state.score+25,warnings:[...state.warnings,...optional.map(t=>({code:'optional_not_placed',requirementId:t.req.id}))]});
     }
@@ -71,7 +71,7 @@ export function createApartmentGenerator({catalog=[],beamWidth=32,step=100,route
   while([...kitchens.values()].some(b=>b.length))for(const b of kitchens.values())if(b.length)ordered.push(b.shift());
   const accepted=[],rejected=[];for(const state of ordered){
     const access=checkApartmentAccess(scene,state.items,{width:routeWidth,bathroomWidth:bathroomRouteWidth});
-    if(access.valid){const customWarnings=state.items.filter(i=>i.customFurniture).map(i=>({code:'custom_furniture_measurement_required',itemId:i.id,widthMm:i.w}));const requiresReview=customWarnings.length>0||state.warnings.some(w=>w.code?.startsWith('kitchen_service'))||access.warnings.length>0;accepted.push({...state,access,warnings:[...state.warnings,...access.warnings,...customWarnings],requiresReview,acceptedForProject:!requiresReview,id:`apartment-local-${accepted.length+1}`,unresolved:[]});if(accepted.length>=request.options.maxVariants)break;}
+    if(access.valid){const customWarnings=state.items.filter(i=>i.customFurniture).map(i=>({code:'custom_furniture_measurement_required',itemId:i.id,widthMm:i.w}));const requiresReview=customWarnings.length>0||state.warnings.some(w=>w.code?.startsWith('kitchen_service')||w.code==='kitchen_corner_measurement_required')||access.warnings.length>0;accepted.push({...state,access,warnings:[...state.warnings,...access.warnings,...customWarnings],requiresReview,acceptedForProject:!requiresReview,id:`apartment-local-${accepted.length+1}`,unresolved:[]});if(accepted.length>=request.options.maxVariants)break;}
     else rejected.push({...state,access,unresolved:access.issues});
   }
   return accepted.length?accepted:[{...rejected[0],id:'apartment-access-infeasible'}];

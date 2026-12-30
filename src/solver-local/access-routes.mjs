@@ -10,6 +10,8 @@ const type=i=>String(i.semanticType??i.type??'');
 export function approachPoints(item,radius){const t=type(item);if(!validBox(item)||Number(item.mount)>=1800)return [];
  const side=['bed','bed1','bed2'].includes(t),front=['wardrobe','dresser','base-cabinet','prep','cooktop','hob','refrigerator','fridge','oven','dishwasher','washing-machine','wash','toilet','wc','sink','kitchen-sink','basin','bath','shower','sofa','desk','table','dtable','tall-cabinet','kitchen-oven-tall'].includes(t)||!!item.kitchenRole;
  if(!side&&!front)return [];
+ // Diagonal corner fronts face the open interior, not either wall.
+ if(item.kitchenCorner)return [5,55,105].map(shift=>local(item,item.w/2+(radius+shift)/Math.sqrt(2),item.d/2+(radius+shift)/Math.sqrt(2)));
  const points=[];for(const shift of [5,55,105]){const r=radius+shift;for(const frac of [0,-.25,.25]){if(side){points.push(local(item,item.w/2+r,item.d*frac),local(item,-item.w/2-r,item.d*frac));}else if(['table','dtable'].includes(t)){points.push(local(item,item.w/2+r,item.d*frac),local(item,-item.w/2-r,item.d*frac),local(item,item.w*frac,item.d/2+r),local(item,item.w*frac,-item.d/2-r));}else points.push(local(item,item.w*frac,item.d/2+r));}}
  return points;
 }
