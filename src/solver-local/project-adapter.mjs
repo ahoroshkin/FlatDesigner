@@ -38,7 +38,7 @@ export function projectToPlannerScene(project = {}) {
         ...clone(item),
         roomId: String(room.id),
         semanticType: item.semanticType ?? item.type,
-        w: n(item.w), d: n(item.d), h: n(item.h)>0?n(item.h):shape.ceiling,
+        w: n(item.w)+(item.planningTemplateId==='template-bed-140x200'&&item.type==='bed2'?40:0), d: n(item.d), h: n(item.h)>0?n(item.h):shape.ceiling,
         x: item.x == null ? null : n(item.x),
         y: item.y == null ? null : n(item.y), plannerFixed:true
       };
@@ -79,6 +79,9 @@ export function applyPlannerVariant(project, variant, {replaceGenerated = false,
     const copy = clone(item);
     // A proposed variant must never overwrite existing engineering or fixed furniture.
     if(copy.plannerFixed&&variant.source==='local')continue;
+    // The editor's generic 3D bed adds 20 mm of headboard overhang per
+    // side. Its stored body width is separate from the solver envelope.
+    if(copy.planningTemplateId==='template-bed-140x200'&&copy.type==='bed2'&&copy.w===1500&&copy.editorWidthMm===1460)copy.w=copy.editorWidthMm;
     copy.generatedBy = 'local-planner';
     delete copy.roomId;
     const index = room.items.findIndex(existing => String(existing.id) === String(copy.id));

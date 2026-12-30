@@ -38,7 +38,7 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
    add(id,'dishwasher',1,scenario==='family'?'required':'optional',fixed);
  }
  for(const id of get('living')){add(id,'sofa',1,scenario==='two-students'?'optional':'required');add(id,'table',1,'optional');}
- for(const id of get('adult-bedroom')){add(id,'bed',1,'required',{minWidthMm:1400});cupboard(id);if(scenario!=='rental')add(id,'desk',1,'optional');}
+ for(const id of get('adult-bedroom')){add(id,'bed',1,'required',{minWidthMm:1400,minMattressWidthMm:1400,allowCompactBed140:true});cupboard(id);if(scenario!=='rental')add(id,'desk',1,'optional');}
  if(scenario==='two-students'){
    const bedrooms=get('student-bedroom');
    for(const id of bedrooms){const count=bedrooms.length===1?2:1;add(id,'bed',count,'required',{maxWidthMm:1200});add(id,'desk',count);cupboard(id);}

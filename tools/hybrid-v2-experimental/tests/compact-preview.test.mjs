@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {candidateInventory,diverseInventory,inventoryPenalty,compactDoubleBed} from '../../../src/solver-local/catalog-fit.mjs';
+import {renderPlannerPreview,renderPlanSvg} from '../../../src/solver-local/preview.mjs';
+import {plannerRequestFromProject,projectToPlannerScene,applyPlannerVariant} from '../../../src/solver-local/project-adapter.mjs';
+import {solveLocal} from '../../../src/solver-local/solver.mjs';
+import {createApartmentGenerator} from '../../../src/solver-local/apartment-generator.mjs';
+const room={id:'b',name:'Спальня <script>x</script>',points:[[0,0],[2270,0],[2270,2800],[0,2800]],ceiling:2700,items:[]};
+const req={id:'bed',roomId:'b',semanticType:'bed',constraints:{minWidthMm:1400,minMattressWidthMm:1400,allowCompactBed140:true,allowedWallIndices:[0]}};
+const catalog=[{id:'large',type:'bed2',semanticType:'bed',w:1600,d:2000,h:500}];
+assert.equal(candidateInventory(catalog,req,room).length,2);
+assert.equal(candidateInventory(catalog,{...req,constraints:{...req.constraints,allowCompactBed140:false}},room).length,1);
+assert(inventoryPenalty(compactDoubleBed,req,room)<inventoryPenalty(catalog[0],req,room));
+const measured={id:'real140',type:'bed2',semanticType:'bed',w:1490,d:2090,h:950,mattressWidthMm:1400,mattressLengthMm:2000};
+assert(inventoryPenalty(measured,req,room)<inventoryPenalty(compactDoubleBed,req,room));
+assert(!candidateInventory([...catalog,{...measured,id:'bad',w:1300}],req,room).some(i=>i.id==='bad'));
+const desks=Array.from({length:12},(_,i)=>({id:'desk'+i,semanticType:'desk',w:1400+i*25,d:700,h:750}));const small={id:'compact',semanticType:'desk',w:850,d:450,h:750};
+assert(diverseInventory([...desks,small],{semanticType:'desk'},room).includes(small));
+const project={rooms:[room]},before=JSON.stringify(project),request=plannerRequestFromProject(project,{requirements:[req],options:{maxVariants:3}});
+const res=await solveLocal(request,{generateCandidates:createApartmentGenerator({catalog})});
+assert.equal(res.status,'ready',JSON.stringify(res.unresolved));
+const tpl=res.variants.find(v=>v.items.some(i=>i.planningTemplate));assert(tpl,'compact bed should be considered');
+const bed=tpl.items.find(i=>i.semanticType==='bed');assert.equal(bed.catalogId,null);assert.equal(bed.w,1500);assert.equal(bed.d,2100);assert.equal(bed.mattressWidthMm,1400);assert(tpl.requiresReview);assert(tpl.warnings.some(w=>w.code==='furniture_envelope_confirmation_required'));
+assert.throws(()=>applyPlannerVariant(project,tpl),/requires_review/);
+const applied=applyPlannerVariant(project,tpl,{allowUnverified:true});assert.equal(applied.rooms[0].items[0].w,1460);assert.equal(projectToPlannerScene(applied).items[0].w,1500);assert.equal(JSON.stringify(project),before);
+const html=renderPlannerPreview(request.projectSnapshot,res,{title:'Test <unsafe>'});
+assert(html.includes('1400×2000')&&html.includes('1500×2100'));assert(html.includes('data-variant="0"'));assert(html.includes('Test &lt;unsafe&gt;'));assert(!html.includes('<script>x</script>'));assert(html.includes('Эскизная кровать'));
+const moved=renderPlanSvg({rooms:[{...room,pos:{x:5000,y:1000,rot:90}}]},tpl);assert(moved.includes('viewBox="2000 800 3200 2670"')); // transformed actual room
+console.log('PASS 1400 mattress vs external envelope, distinct template, compact catalog size diversity, no automatic application, editor headboard round trip, read-only escaped preview, room transformation');
