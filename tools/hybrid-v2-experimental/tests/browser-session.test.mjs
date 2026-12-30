@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
+import {projectToPlannerScene} from '../../../src/solver-local/project-adapter.mjs';
+import {renderPlannerPreview} from '../../../src/solver-local/preview.mjs';
 import {plannerCatalog,calculatePlannerDraft,exportPlannerDraft} from '../../../src/solver-local/browser-session.mjs';
 const catalog=[{t:'bath',w:1600,d:700,h:600},{t:'wc',w:400,d:700,h:500},{t:'basin',w:600,d:450,h:850},{t:'fridge',w:600,d:600,h:2000},{t:'kmod',w:600,d:600,h:850},{t:'sink',w:600,d:600,h:850},{t:'hob',w:600,d:600,h:850},{t:'bed2',w:1600,d:2000,h:500},{t:'wardrobe',w:1200,d:600,h:2200},{t:'socket',h:300}];
 assert.equal(plannerCatalog(catalog).length,9);assert.equal(plannerCatalog(catalog).find(i=>i.type==='bed2').semanticType,'bed');
@@ -8,3 +11,23 @@ const project={id:'original',name:'Test',rooms:[room('bath'),room('kitchen'),roo
 const before=JSON.stringify(project),{result,snapshot}=await calculatePlannerDraft(project,catalog,settings);assert.equal(result.status,'ready',JSON.stringify(result.unresolved));assert(result.variants.every(v=>v.validation.valid&&v.access.valid&&v.requiresReview));assert.equal(JSON.stringify(project),before);assert.throws(()=>exportPlannerDraft(snapshot,result,0),/review_required/);const draft=exportPlannerDraft(snapshot,result,0,{acknowledge:true});assert.notEqual(draft.id,project.id);assert(draft.name.includes('эскиз'));assert(draft.plannerDraft.requiresReview);assert.equal(JSON.stringify(project),before);assert(draft.rooms.every(r=>r.items.length>0));assert.throws(()=>exportPlannerDraft(snapshot,result,99),/not_valid/);assert.throws(()=>exportPlannerDraft(snapshot,{...result,status:'infeasible'},0,{acknowledge:true}),/not_valid/);
 const html=fs.readFileSync(new URL('../../../index.html',import.meta.url),'utf8');assert(html.includes("import('./src/solver-local/browser-panel.mjs')"));assert(html.includes("if(ai){e.preventDefault();openLocalPlannerExperimental();return;}"));assert(html.includes('Автопланировщик (бета)'));
 console.log('PASS browser catalogue translation, local scenario, immutable original, unique draft ID, review gate, actual editor entry and F1');
+
+const collision=JSON.parse(JSON.stringify(snapshot));const item=result.variants[0].items.find(i=>!i.plannerFixed);collision.rooms[0].items.push({id:item.id,type:'socket'});assert.throws(()=>exportPlannerDraft(collision,result,0,{acknowledge:true}),/item_id_conflict/);
+const second=renderPlannerPreview(result.request.projectSnapshot,{...result,variants:[result.variants[1]]},{title:'Вариант 2',showTabs:false});assert(second.includes('<h1>Вариант 2</h1>'));assert(!second.includes('data-variant="0"'));assert(!second.includes('id="variant-1"'));assert(html.includes('onOpenDraft:async draft=>'));
+// Test an actual current measurement file without committing private project data.
+if(process.env.GALERNY_LATEST_JSON){
+ const p=JSON.parse(fs.readFileSync(process.env.GALERNY_LATEST_JSON,'utf8')),raw=vm.runInNewContext(html.match(/const CAT = (\[[\s\S]*?\n\]);/)[1]);
+ const roles=Object.fromEntries(p.rooms.map((r,i)=>[r.id,[['bathroom'],['kitchen','living'],['adult-bedroom']][i]]));const original=JSON.stringify(p);
+ for(const mode of ['auto','straight','L']){
+   const settings={scenario:'rental',roomRoles:roles,kitchenConstraints:{[p.rooms[1].id]:{kitchenLayout:mode}},overrides:{['scenario-'+p.rooms[2].id+'-bed']:{preferred:{mattressWidthMm:1400}}},options:{maxVariants:3}};
+   const {result,snapshot}=await calculatePlannerDraft(p,raw,settings);assert.equal(result.status,'ready',JSON.stringify(result.unresolved));assert.equal(result.variants.length,3);
+   for(let n=0;n<result.variants.length;n++){
+     const v=result.variants[n];assert(v.validation.valid&&v.access.valid&&v.requiresReview);assert.throws(()=>exportPlannerDraft(snapshot,result,n),/review_required/);
+     const copy=JSON.parse(JSON.stringify(exportPlannerDraft(snapshot,result,n,{acknowledge:true})));assert.notEqual(copy.id,p.id);assert.deepEqual(copy.net,p.net);assert.deepEqual(copy.rooms.map(r=>r.points),p.rooms.map(r=>r.points));
+     for(let i=0;i<p.rooms.length;i++)assert.deepEqual(copy.rooms[i].items.slice(0,p.rooms[i].items.length),p.rooms[i].items);
+     const generated=projectToPlannerScene(copy).items.filter(i=>i.generatedBy==='local-planner');assert.equal(generated.length,v.items.filter(i=>!i.plannerFixed).length);assert(generated.some(i=>i.semanticType==='bed'&&i.mattressWidthMm===1400));
+     if(mode!=='auto')assert(generated.filter(i=>i.kitchenGroup).every(i=>i.kitchenLayout===mode));
+   }
+   assert.equal(JSON.stringify(p),original);console.log('PASS latest Galerny',mode,': 3 alternatives, original rooms/net/engineering preserved, JSON round-trip, 140 cm bed, review gate');
+ }
+}

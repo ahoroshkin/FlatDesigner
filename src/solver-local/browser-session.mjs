@@ -16,6 +16,9 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
  const variant=result?.variants?.[index];
  if(result?.status!=='ready'||!variant?.validation?.valid||!variant.access?.valid||variant.unresolved?.length)throw new Error('planner_draft_not_valid');
  if(variant.requiresReview&&!acknowledge)throw new Error('planner_draft_review_required');
+ // Reject a stale/conflicting candidate rather than replacing an existing object.
+ const existing=new Set(snapshot.rooms.flatMap(r=>(r.items??[]).map(i=>String(i.id))));
+ if(variant.items.some(i=>!i.plannerFixed&&existing.has(String(i.id))))throw new Error('planner_draft_item_id_conflict');
  const next=applyPlannerVariant(snapshot,variant,{allowUnverified:acknowledge});
  // A distinct ID prevents an imported draft replacing the original project.
  next.id=globalThis.crypto?.randomUUID?.()??('planner-draft-'+Date.now()+'-'+Math.random().toString(36).slice(2));

@@ -23850,7 +23850,7 @@ sumGroup299.n='Чертежи и смета';
 finishGroup299.items=[['screed','Пол · стяжка'],['hf','Пол · тёплый пол'],['cover','Пол · покрытия'],['baseboard','Пол · плинтус'],['plast','Стены · штукатурка'],['wallfin','Стены · плитка и ГКЛ'],['obj','Стены · обои и площади'],['moulding299','Стены · молдинги'],['ceilw','Потолки']];
 furnGroup299.n='Мебель и оснащение';furnGroup299.items=[['furn','Каталог по помещениям'],['furnAI299','Автопланировщик (локальный эксперимент)']];
 WORK239.moulding299='moulding299';SECTION_ACTION240.moulding299='Молдинги на развёртке';
-async function openLocalPlannerExperimental(){if(!S.project){hint('Сначала откройте проект.',4000);return;}try{const m=await import('./src/solver-local/browser-panel.mjs');m.openLocalPlanner({project:S.project,catalog:CAT});}catch(e){hint('Автопланировщик: '+(e?.message||'ошибка загрузки'),5000);}}
+async function openLocalPlannerExperimental(){if(!S.project){hint('Сначала откройте проект.',4000);return;}try{const m=await import('./src/solver-local/browser-panel.mjs');m.openLocalPlanner({project:S.project,catalog:CAT,onOpenDraft:async draft=>{if(window.OBM_RO||S.ro||projectBusy299)return false;projectBusy299=true;try{if(!await saveCurrent299())return false;draft.updated=Date.now();await putProject(draft);await activateProject299(draft);hint('Открыт отдельный эскиз. Исходный проект сохранён.',4000);return true;}finally{projectBusy299=false;}}});}catch(e){hint('Автопланировщик: '+(e?.message||'ошибка загрузки'),5000);}}
 const workBefore299=workPick;
 workPick=function(id){
  if(!S.project)return;
