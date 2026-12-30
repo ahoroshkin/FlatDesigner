@@ -15,7 +15,12 @@ export function customWidth(item,width,policy){
    customFit:{originalWidthMm:item.w,widthMm:width,requiresShopMeasurement:true},customFurniture:true};
 }
 export function wallInterval(wall,req){
- const c=req.constraints??{},r=c.wallRangeMm;
+ const c=req.constraints??{};
+ let r=c.wallRangeMm;
+ if(c.wallRangesMm!=null){
+   if(r||!Array.isArray(c.wallRangesMm)||c.wallRangesMm.length!==2||new Set(c.wallRangesMm.map(q=>q?.wallIndex)).size!==2||c.wallRangesMm.some(q=>!Number.isInteger(q?.wallIndex)||!Number.isFinite(q.start)||!Number.isFinite(q.end)||q.start<0||q.end<=q.start))return null;
+   r=c.wallRangesMm.find(q=>q.wallIndex===wall.i);if(!r)return null;
+ }
  if(Array.isArray(c.allowedWallIndices)&&!c.allowedWallIndices.includes(wall.i))return null;
  if(r&&(r.wallIndex!=null&&r.wallIndex!==wall.i||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start||r.end>wall.len+1e-5))return null;
  return [Math.max(6,(r?.start??0)+6),Math.min(wall.len-6,(r?.end??wall.len)-6)];

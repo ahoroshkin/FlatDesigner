@@ -29,7 +29,7 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
  };
  for(const id of get('bathroom')){add(id,'toilet');add(id,'sink');add(id,'bath');add(id,'washing-machine',1,'optional');}
  for(const id of get('kitchen')){
-   const c=kitchenConstraints[id]??{},fit=c.fitWidth&&c.wallRangeMm;
+   const c=kitchenConstraints[id]??{},fit=c.fitWidth&&(c.wallRangeMm||c.wallRangesMm);
    // Only the prep units may be resized. Common span/utility restrictions
    // apply to every appliance, but never mark appliances as custom.
    const {fitWidth,fillSpan,...fixed}=c;

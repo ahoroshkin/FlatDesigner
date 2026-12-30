@@ -30,6 +30,7 @@ function validWorkOrder(base){
  return !(base.some(i=>i.kitchenRole==='dish')&&wet<0)&&!(wet>=0&&cook>=0&&base.slice(Math.min(wet,cook)+1,Math.max(wet,cook)).filter(i=>i.kitchenRole==='prep').reduce((s,i)=>s+i.w,0)<300);
 }
 export function generateKitchenRows(room,tasks,occupied,reserved,anchors,{step=100,maxCandidates=24,allowCustom=false}={}){
+ if(tasks.some(t=>t.req.constraints?.wallRangesMm!=null))return [];
  const allowed=tasks.map(t=>t.req.constraints?.allowedWallIndices).filter(Array.isArray),wetAnchors=anchors.filter(a=>['water','sewer','wet'].includes(a.kind)&&Number.isFinite(a.x)&&Number.isFinite(a.y));
  const ranges=tasks.map(t=>t.req.constraints?.wallRangeMm).filter(r=>r&&Number.isFinite(r.start)&&Number.isFinite(r.end));
  const out=[];for(const choice of combos(tasks)){
@@ -105,9 +106,24 @@ function legPose(wall,fromEnd,items,offset,room,tasks,back){
  }
  return out;
 }
-export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cornerCatalog=[],maxCandidates=24}={}){
- // Custom exact span math currently applies only to a straight section.
- if(tasks.some(t=>t.req.constraints?.fillSpan===true))return [];
+// Exact per-leg fit. Each task must carry the same two explicit measured
+// ranges; the shared corner model and appliances are never resized.
+function measuredCornerRanges(tasks){
+ const ranges=tasks[0]?.req.constraints?.wallRangesMm;
+ if(!Array.isArray(ranges)||ranges.length!==2||new Set(ranges.map(r=>r?.wallIndex)).size!==2||ranges.some(r=>!Number.isInteger(r?.wallIndex)||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start))return null;
+ const key=rs=>JSON.stringify([...rs].sort((a,b)=>a.wallIndex-b.wallIndex).map(r=>[r.wallIndex,r.start,r.end]));
+ return tasks.every(t=>!t.req.constraints?.wallRangeMm&&Array.isArray(t.req.constraints?.wallRangesMm)&&t.req.constraints.wallRangesMm.length===2&&t.req.constraints.wallRangesMm.every(r=>r&&Number.isInteger(r.wallIndex))&&key(t.req.constraints.wallRangesMm)===key(ranges))?ranges:null;
+}
+function fitLeg(items,tasks,target,allowCustom){
+ if(target<=0)return null;
+ const total=items.reduce((sum,i)=>sum+i.w,0);
+ if(Math.abs(total-Math.floor(target))<1e-6)return items;
+ return fitKitchenWidth(items,tasks,target,allowCustom);
+}
+export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cornerCatalog=[],maxCandidates=24,allowCustom=false}={}){
+ const fill=tasks.some(t=>t.req.constraints?.fillSpan===true),multi=tasks.some(t=>t.req.constraints?.wallRangesMm!=null);
+ const measured=multi?measuredCornerRanges(tasks):null;
+ if((multi&&!measured)||(fill&&(!measured||!allowCustom)))return [];
  const models=cornerCatalog.filter(i=>i.id!=null&&i.type==='kcorn'&&i.w===i.d&&i.w>=600&&i.h>0&&!(Number(i.mount)>0)).sort((a,b)=>a.w-b.w).slice(0,3);
  if(!models.length)return [];
  const corners=internalCorners(room),out=[];
@@ -119,6 +135,11 @@ export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cor
     const size=model.w,back=c.skew?8:6,joint=c.skew?4:0,offset=back+size+joint;
     // Keep this model's real square dimensions and diagonal façade orientation.
     if(c.a.len<offset+6||c.b.len<offset+6||choice.some(i=>i.d>size))continue;
+    const ar=measured?.find(r=>r.wallIndex===c.a.i),br=measured?.find(r=>r.wallIndex===c.b.i);
+    if(measured&&(!ar||!br||ar.end>c.a.len+1e-5||br.end>c.b.len+1e-5))continue;
+    // Both ranges must include the complete corner footprint and join zone.
+    if(measured&&(ar.end<c.a.len-back-1e-5||ar.start>c.a.len-offset+1e-5||br.start>back+1e-5||br.end<offset-1e-5))continue;
+    const targetA=ar?c.a.len-offset-Math.max(6,ar.start+6):null,targetB=br?Math.min(c.b.len-6,br.end-6)-offset:null;
     // When explicit per-wall placement ranges are supplied, reserve the
     // corner itself within a stated range too. Never silently extend a zone.
     const cornerWithinRanges=(wall,fromEnd)=>{
@@ -140,8 +161,12 @@ export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cor
       // the corner when its full frontal clearance is available.
       if(!['wet','prep','cold','tall'].includes(left.kitchenRole)||!['wet','prep','cold','tall'].includes(right.kitchenRole))continue;
       if(left.kitchenRole!=='prep'&&right.kitchenRole!=='prep')continue;
-      const a=legPose(c.a,true,order.slice(0,split).reverse(),offset,room,tasks,back);
-      const b=legPose(c.b,false,order.slice(split),offset,room,tasks,back);
+      const leftItems=order.slice(0,split),rightItems=order.slice(split);
+      const fittedA=fill?fitLeg(leftItems,tasks,targetA,allowCustom):leftItems;
+      const fittedB=fill?fitLeg(rightItems,tasks,targetB,allowCustom):rightItems;
+      if(!fittedA||!fittedB||!validWorkOrder([...fittedA,...fittedB]))continue;
+      const a=legPose(c.a,true,[...fittedA].reverse(),offset,room,tasks,back);
+      const b=legPose(c.b,false,fittedB,offset,room,tasks,back);
       if(!a||!b)continue;
       const row=[...a,corner,...b];
       if(row.some(p=>!usable(p,room,occupied,reserved)))continue;
@@ -150,8 +175,8 @@ export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cor
       const wet=serviceCheck(row,anchors,tasks,room);if(!wet)continue;
       // Do not infer the corner cabinet's exact hinges/worktop details.
       const warnings=[...wet.warnings,{code:'kitchen_corner_measurement_required',roomId:room.id,wallIndices:[c.a.i,c.b.i],jointMm:joint}];
-      const width=choice.reduce((s,i)=>s+i.w,0)+2*size;
-      out.push({items:row,score:(wet.distance??0)/500+.2,wall:c.a.i,wallIndices:[c.a.i,c.b.i],layout:'L',width,warnings,serviceDistanceMm:wet.distance===null?null:Math.round(wet.distance)});
+      const width=[...a,...b].reduce((s,i)=>s+i.w,0)+2*size;
+      out.push({items:row,score:(wet.distance??0)/500+.2,wall:c.a.i,wallIndices:[c.a.i,c.b.i],layout:'L',width,...(fill?{measuredLegs:[{wallIndex:c.a.i,targetMm:Math.floor(targetA),widthMm:a.reduce((s,i)=>s+i.w,0)},{wallIndex:c.b.i,targetMm:Math.floor(targetB),widthMm:b.reduce((s,i)=>s+i.w,0)}]}:{}),warnings,serviceDistanceMm:wet.distance===null?null:Math.round(wet.distance)});
     }
    }
  }
