@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {projectToPlannerScene} from '../../../src/solver-local/project-adapter.mjs';
+import {electricalObstructions,electricalPenalty} from '../../../src/solver-local/electrical-access.mjs';
+import {createApartmentGenerator} from '../../../src/solver-local/apartment-generator.mjs';
+import {solveLocal} from '../../../src/solver-local/solver.mjs';
+const room={id:'r',points:[[0,0],[4000,0],[4000,3500],[0,3500]],ceiling:2700,items:[{id:'s',type:'switch',wall:0,t:1000,h:1000,mark:'В1'},{id:'p',type:'socket',wall:0,t:1000,h:300,mark:'Р1'},{id:'p2',type:'socket',wall:0,t:1000,h:2500},{id:'c',type:'cable',wall:0,t:1000,h:500}]};
+const scene=projectToPlannerScene({rooms:[room]});assert.equal(scene.electricalPoints.length,3);assert.equal(scene.items.length,0);
+const base={id:'w',roomId:'r',semanticType:'wardrobe',w:1000,d:600,h:2200,x:1000,y:303,ang:0};
+const blocked=electricalObstructions([base],scene.electricalPoints);assert.deepEqual(blocked.map(w=>w.pointId),['s','p']);assert.equal(electricalPenalty(blocked),120);
+assert.equal(electricalObstructions([{...base,h:700}],scene.electricalPoints).length,1);assert.equal(electricalObstructions([{...base,y:1000}],scene.electricalPoints).length,0);assert.equal(electricalObstructions([{...base,plannerFixed:true}],scene.electricalPoints).length,0);
+const result=await solveLocal({projectSnapshot:scene,requirements:[{id:'ward',roomId:'r',semanticType:'wardrobe'}],options:{maxVariants:3}},{generateCandidates:createApartmentGenerator({catalog:[{...base,id:'sku'}]})});assert.equal(result.status,'ready');assert.equal(electricalObstructions(result.variants[0].items,scene.electricalPoints).length,0);
+console.log('PASS height-aware point access, fixed-item preservation, and planner avoidance preference');

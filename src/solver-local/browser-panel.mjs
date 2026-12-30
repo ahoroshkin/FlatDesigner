@@ -47,6 +47,7 @@ export function openLocalPlanner({project,catalog,onOpenDraft}){
    open.onclick=async()=>{if(opening)return;try{opening=true;updateButtons();const accepted=await onOpenDraft(draft());if(accepted===false)throw new Error('Не удалось открыть копию. Скачайте JSON.');dialog.close();}catch(e){status.textContent=textFor(e.message);opening=false;updateButtons();}};
    open.hidden=typeof onOpenDraft!=='function';
    output.append(el('div',{class:'lp-row'},field('Вариант',variant),download,open),ack.label,frame);
+   status.scrollIntoView({block:'start'});
  };
  run.onclick=()=>{try{const requested=settings();output.replaceChildren();busy(true);status.textContent='Расчёт в локальном режиме…';worker=new Worker(new URL('./browser-worker.mjs',import.meta.url),{type:'module'});worker.onmessage=({data})=>{cancel();if(data.ok)showResult(data);else status.textContent=textFor(data.error);};worker.onerror=()=>{cancel();status.textContent='Не удалось запустить локальный расчёт. Проверьте запуск приложения через HTTP(S).';};worker.postMessage({project:snapshot,catalog:stock,settings:requested});}catch(e){cancel();status.textContent=textFor(e.message);}};
  stop.onclick=()=>{cancel();status.textContent='Расчёт отменён.';};close.onclick=()=>dialog.close();dialog.addEventListener('cancel',e=>{if(close.disabled)e.preventDefault();});dialog.addEventListener('close',()=>{cancel();dialog.remove();});

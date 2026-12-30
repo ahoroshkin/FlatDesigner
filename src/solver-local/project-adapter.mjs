@@ -1,3 +1,4 @@
+import {electricalPoint} from './electrical-access.mjs';
 import {wallsOf, wallBox, validBox} from './geometry.mjs';
 const arr = value => Array.isArray(value) ? value : [];
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -12,7 +13,7 @@ export function projectToPlannerScene(project = {}) {
     width: n(room.width),
     height: n(room.height), wids:arr(room.wids), wopen:arr(room.wopen), pos:room.pos
   }));
-  const items = [], openings = arr(project.openings).map(clone), sourcePortals=[],serviceAnchors=arr(project.serviceAnchors).map(clone);
+  const items = [], openings = arr(project.openings).map(clone), sourcePortals=[],electricalPoints=[],serviceAnchors=arr(project.serviceAnchors).map(clone);
   const doorTypes=new Set(['door','entry','arch','balcony','glassgr','elevator']);
   const nonPhysical=new Set(['socket','switch','cable','weak','water','sewer','spot','lamp','chandelier','sconce','vent','inlet','panel','thermostat285']);
   for (const room of arr(project.rooms)) {
@@ -33,6 +34,7 @@ export function projectToPlannerScene(project = {}) {
         const t=Number(item.t),p=wall&&Number.isFinite(t)?[wall.a[0]+wall.u[0]*t,wall.a[1]+wall.u[1]*t]:[item.x,item.y];
         if(p.every(Number.isFinite))serviceAnchors.push({id:item.id,roomId:shape.id,kind:item.type,x:p[0],y:p[1],wallIndex:wall?.i,wallId:wall?.wid});
       }
+      const point=electricalPoint(shape.id,item,wall);if(point)electricalPoints.push(point);
       if(nonPhysical.has(item.type)||doorTypes.has(item.type)||item.type==='window')continue;
       const fixed={
         ...clone(item),
@@ -53,7 +55,7 @@ export function projectToPlannerScene(project = {}) {
     const start=Math.max(0,Math.min(proj(a),proj(b))),end=Math.min(wall.len,Math.max(proj(a),proj(b)));
     if(end-start>50){const pose=wallBox(wall,start,end-start,700),existing=openings.find(o=>o.roomId===r.id&&o.kind==='portal'&&Math.hypot(o.x-pose.x,o.y-pose.y)<100);if(existing){const key=[String(p.id),String(existing.portalKey??existing.id)].sort()[0];existing.portalKey=key;const source=openings.find(o=>o.id===p.id);if(source)source.portalKey=key;}else openings.push({...pose,id:`shared-${p.id}-${r.id}`,roomId:r.id,kind:'portal',portalKey:openings.find(o=>o.id===p.id)?.portalKey??String(p.id),external:false});}
   }}
-  return {rooms, items, openings,serviceAnchors};
+  return {rooms, items, openings,serviceAnchors,electricalPoints};
 }
 
 export function plannerRequestFromProject(project, {scenario = 'owner-occupied', requirements = [], options = {}} = {}) {
