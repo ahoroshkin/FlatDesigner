@@ -12,21 +12,26 @@ export function projectToPlannerScene(project = {}) {
     width: n(room.width),
     height: n(room.height), wids:arr(room.wids), wopen:arr(room.wopen), pos:room.pos
   }));
-  const items = [], openings = arr(project.openings).map(clone), sourcePortals=[];
+  const items = [], openings = arr(project.openings).map(clone), sourcePortals=[],serviceAnchors=arr(project.serviceAnchors).map(clone);
   const doorTypes=new Set(['door','entry','arch','balcony','glassgr','elevator']);
   const nonPhysical=new Set(['socket','switch','cable','weak','water','sewer','spot','lamp','chandelier','sconce','vent','inlet','panel','thermostat285']);
   for (const room of arr(project.rooms)) {
     const shape=rooms.find(r=>r.id===String(room.id)),walls=wallsOf(shape);
-    for(const wall of walls.filter(w=>w.open))openings.push({...wallBox(wall,0,wall.len,700),id:`open-${room.id}-${wall.i}`,roomId:shape.id,kind:'portal'});
+    for(const wall of walls.filter(w=>w.open))openings.push({...wallBox(wall,0,wall.len,700),id:`open-${room.id}-${wall.i}`,roomId:shape.id,kind:'portal',portalKey:wall.wid?`open-${wall.wid}`:null});
     for (const item of arr(room.items)) {
       const wall=walls.find(w=>w.i===item.wall)||walls.find(w=>w.wid&&w.wid===item.wid);
       if(wall&&(doorTypes.has(item.type)||['window','radiator','radv'].includes(item.type))){
         const start=Math.max(0,n(item.t)),width=Math.min(n(item.w),wall.len-start);
         if(width<=0)continue;
         const depth=doorTypes.has(item.type)?Math.max(700,item.type==='arch'||item.swingDir==='out'?700:width):item.type==='window'?300:n(item.d,150)+n(item.wallGap,50)+100;
-        openings.push({...wallBox(wall,start,width,depth),id:item.id,roomId:shape.id,kind:doorTypes.has(item.type)?'portal':item.type});
+        openings.push({...wallBox(wall,start,width,depth),id:item.id,roomId:shape.id,kind:doorTypes.has(item.type)?'portal':item.type,portalKey:doorTypes.has(item.type)?String(item.id):null,external:item.type==='entry'});
         if(doorTypes.has(item.type)&&wall.wid)sourcePortals.push({roomId:shape.id,wid:wall.wid,wall,start,width,id:item.id});
         continue;
+      }
+      if(['water','sewer'].includes(item.type)){
+        // Only actual saved connection points, not nearby sockets or guessed wet zones.
+        const t=Number(item.t),p=wall&&Number.isFinite(t)?[wall.a[0]+wall.u[0]*t,wall.a[1]+wall.u[1]*t]:[item.x,item.y];
+        if(p.every(Number.isFinite))serviceAnchors.push({id:item.id,roomId:shape.id,kind:item.type,x:p[0],y:p[1],wallIndex:wall?.i,wallId:wall?.wid});
       }
       if(nonPhysical.has(item.type)||doorTypes.has(item.type)||item.type==='window')continue;
       const fixed={
@@ -46,9 +51,9 @@ export function projectToPlannerScene(project = {}) {
     const a=[p.wall.a[0]+p.wall.u[0]*p.start,p.wall.a[1]+p.wall.u[1]*p.start],b=[a[0]+p.wall.u[0]*p.width,a[1]+p.wall.u[1]*p.width];
     const proj=q=>(q[0]-wall.a[0])*wall.u[0]+(q[1]-wall.a[1])*wall.u[1];
     const start=Math.max(0,Math.min(proj(a),proj(b))),end=Math.min(wall.len,Math.max(proj(a),proj(b)));
-    if(end-start>50&&!openings.some(o=>o.roomId===r.id&&o.kind==='portal'&&Math.hypot(o.x-wallBox(wall,start,end-start,700).x,o.y-wallBox(wall,start,end-start,700).y)<100))openings.push({...wallBox(wall,start,end-start,700),id:`shared-${p.id}-${r.id}`,roomId:r.id,kind:'portal'});
+    if(end-start>50){const pose=wallBox(wall,start,end-start,700),existing=openings.find(o=>o.roomId===r.id&&o.kind==='portal'&&Math.hypot(o.x-pose.x,o.y-pose.y)<100);if(existing){const key=[String(p.id),String(existing.portalKey??existing.id)].sort()[0];existing.portalKey=key;const source=openings.find(o=>o.id===p.id);if(source)source.portalKey=key;}else openings.push({...pose,id:`shared-${p.id}-${r.id}`,roomId:r.id,kind:'portal',portalKey:openings.find(o=>o.id===p.id)?.portalKey??String(p.id),external:false});}
   }}
-  return {rooms, items, openings};
+  return {rooms, items, openings,serviceAnchors};
 }
 
 export function plannerRequestFromProject(project, {scenario = 'owner-occupied', requirements = [], options = {}} = {}) {
@@ -60,8 +65,9 @@ export function plannerRequestFromProject(project, {scenario = 'owner-occupied',
   };
 }
 
-export function applyPlannerVariant(project, variant, {replaceGenerated = false} = {}) {
+export function applyPlannerVariant(project, variant, {replaceGenerated = false,allowUnverified = false} = {}) {
   if (!variant || !Array.isArray(variant.items)) throw new TypeError('planner_variant_required');
+  if(variant.requiresReview&&!allowUnverified)throw new Error('planner_variant_requires_review');
   const next = clone(project);
   const byRoom = new Map(arr(next.rooms).map(room => [String(room.id), room]));
   if (replaceGenerated) {

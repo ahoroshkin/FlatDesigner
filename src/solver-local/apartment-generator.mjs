@@ -2,11 +2,15 @@
  * Catalog dimensions stay fixed. A later custom-fit policy can supply measured
  * alternatives explicitly; the search itself never silently resizes a SKU. */
 import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,validBox} from './geometry.mjs';
+import {generateKitchenRows,kitchenRole} from './kitchen-row.mjs';
+import {checkApartmentAccess} from './access-routes.mjs';
 const same=(i,r)=>String(i.roomId)===String(r);
 const type=i=>String(i.semanticType??i.type??'');
 const overlap=(a,b)=>boxesOverlap(a,b)&&heightOverlap(a,b);
+const layoutKey=state=>state.items.filter(i=>!i.plannerFixed).map(i=>`${i.id}:${i.roomId}:${i.wallIndex}`).join('|');
+const kitchenKey=state=>state.items.filter(i=>i.kitchenGroup).map(i=>`${i.roomId}:${i.wallIndex}:${i.kitchenRole}`).join('|');
 const frontDepth=i=>Number(i.frontClearance??({wardrobe:600,dresser:600,'base-cabinet':1000,refrigerator:800,oven:800,dishwasher:900,toilet:550,sink:550}[type(i)]??0));
-function front(i){const depth=frontDepth(i);if(!(depth>0))return null;const a=i.ang*Math.PI/180,z=(i.d+depth)/2;return {...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:depth};}
+function front(i){const depth=frontDepth(i);if(!(depth>0))return null;const a=Number(i.ang??i.rot??i.rotation??0)*Math.PI/180,z=(i.d+depth)/2;return {...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:depth};}
 function candidatePoses(room,item,occupied,zones,step){
  const out=[];for(const wall of wallsOf(room)){
   if(wall.open||wall.len<item.w+12)continue;
@@ -25,7 +29,7 @@ function candidatePoses(room,item,occupied,zones,step){
  const buckets=new Map();for(const p of out.sort((a,b)=>a.score-b.score)){if(!buckets.has(p.wall))buckets.set(p.wall,[]);buckets.get(p.wall).push(p);}
  const diverse=[];while([...buckets.values()].some(b=>b.length)&&diverse.length<24)for(const b of buckets.values())if(b.length)diverse.push(b.shift());return diverse;
 }
-export function createApartmentGenerator({catalog=[],beamWidth=18,step=100}={}){
+export function createApartmentGenerator({catalog=[],beamWidth=32,step=100,routeWidth=700,bathroomRouteWidth=550}={}){
  beamWidth=Math.max(3,Math.min(64,beamWidth));step=Math.max(50,step);
  return async request=>{
   const scene=request.projectSnapshot,rooms=new Map((scene.rooms||[]).map(r=>[String(r.id),r])),fixed=scene.items||[],zones=scene.openings||[];
@@ -34,19 +38,41 @@ export function createApartmentGenerator({catalog=[],beamWidth=18,step=100}={}){
    for(let j=0;j<req.quantity;j++)tasks.push({req,room,matches,j});
   }
   if(missing.length)return [{id:'apartment-missing',items:fixed,unresolved:missing}];
+  const kitchenGroups=new Map();for(const t of tasks.filter(t=>kitchenRole(t.req))){if(!kitchenGroups.has(t.room.id))kitchenGroups.set(t.room.id,[]);kitchenGroups.get(t.room.id).push(t);}
+  const kitchenTasks=[...kitchenGroups.values()].filter(g=>g.length>1||g.some(t=>['wet','dish','cook'].includes(kitchenRole(t.req))));
+  const grouped=new Set(kitchenTasks.flat());
   // Larger required objects first; optional objects cannot displace them.
   tasks.sort((a,b)=>Number(a.req.priority==='optional')-Number(b.req.priority==='optional')||Math.max(...b.matches.map(i=>i.w*i.d))-Math.max(...a.matches.map(i=>i.w*i.d)));
   let beam=[{items:[...fixed],score:0,warnings:[]}];
-  for(const task of tasks){const {req,room,matches,j}=task,next=[];for(const state of beam){const occupied=state.items.filter(i=>same(i,room.id)),reserved=zones.filter(z=>same(z,room.id));
+  for(const group of kitchenTasks){const room=group[0].room,next=[],required=group.filter(t=>t.req.priority!=='optional'),optional=group.filter(t=>t.req.priority==='optional');
+    for(const state of beam){const occupied=state.items.filter(i=>same(i,room.id)),reserved=zones.filter(z=>same(z,room.id)),anchors=(scene.serviceAnchors||[]).filter(a=>same(a,room.id));
+      const all=generateKitchenRows(room,group,occupied,reserved,anchors,{step});
+      const rows=all.length?all:required.length&&optional.length?generateKitchenRows(room,required,occupied,reserved,anchors,{step}):[];
+      for(const row of rows){const skipped=group.filter(t=>!row.items.some(i=>i.id===`local-${t.req.id}-${t.j+1}`));next.push({items:[...state.items,...row.items],score:state.score+row.score+skipped.length*25,warnings:[...state.warnings,...row.warnings,...skipped.map(t=>({code:'optional_not_placed',requirementId:t.req.id}))]});}
+      if(!required.length)next.push({...state,score:state.score+25,warnings:[...state.warnings,...optional.map(t=>({code:'optional_not_placed',requirementId:t.req.id}))]});
+    }
+    if(!next.length)return [{id:'apartment-kitchen-infeasible',items:beam[0].items,unresolved:required.map(t=>({code:'no_connected_kitchen_run',roomId:room.id,requirementId:t.req.id}))}];
+    beam=next.sort((a,b)=>a.score-b.score).slice(0,beamWidth);
+  }
+  for(const task of tasks.filter(t=>!grouped.has(t))){const {req,room,matches,j}=task,next=[];for(const state of beam){const occupied=state.items.filter(i=>same(i,room.id)),reserved=zones.filter(z=>same(z,room.id));
     for(const src of matches.slice(0,5)){const item={...src,id:`local-${req.id}-${j+1}`,catalogId:src.id,roomId:room.id,semanticType:req.semanticType,requirementId:req.id,generatedBy:'local-planner'};if((Number(item.mount)||0)+item.h>room.ceiling&&room.ceiling>0)continue;
       for(const {pose,score} of candidatePoses(room,item,occupied,reserved,step))next.push({items:[...state.items,pose],score:state.score+score,warnings:state.warnings});}
     if(req.priority==='optional')next.push({...state,score:state.score+25,warnings:[...state.warnings,{code:'optional_not_placed',requirementId:req.id}]});
    }
    if(!next.length)return [{id:'apartment-infeasible',items:beam[0].items,unresolved:[{code:'no_polygon_fit',requirementId:req.id,roomId:room.id}]}];
    // Keep distinct wall combinations ahead of variations on the same segment.
-   next.sort((a,b)=>a.score-b.score);const groups=new Map();for(const n of next){const key=n.items.filter(i=>!i.plannerFixed).map(i=>`${i.roomId}:${i.wallIndex}`).join('|');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(n);}
+   next.sort((a,b)=>a.score-b.score);const groups=new Map();for(const n of next){const key=layoutKey(n);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(n);}
    beam=[];while(beam.length<beamWidth&&[...groups.values()].some(g=>g.length))for(const g of groups.values())if(g.length&&beam.length<beamWidth)beam.push(g.shift());
   }
-  return beam.sort((a,b)=>a.score-b.score).slice(0,request.options.maxVariants).map((s,i)=>({...s,id:`apartment-local-${i+1}`,unresolved:[]}));
+  // First show different kitchen directions/walls rather than three minor
+  // shifts of the same kitchen. Still screen every selected plan for access.
+  const ordered=[],kitchens=new Map();for(const state of beam.sort((a,b)=>a.score-b.score)){const key=kitchenKey(state);if(!kitchens.has(key))kitchens.set(key,[]);kitchens.get(key).push(state);}
+  while([...kitchens.values()].some(b=>b.length))for(const b of kitchens.values())if(b.length)ordered.push(b.shift());
+  const accepted=[],rejected=[];for(const state of ordered){
+    const access=checkApartmentAccess(scene,state.items,{width:routeWidth,bathroomWidth:bathroomRouteWidth});
+    if(access.valid){const requiresReview=state.warnings.some(w=>w.code?.startsWith('kitchen_service'))||access.warnings.length>0;accepted.push({...state,access,warnings:[...state.warnings,...access.warnings],requiresReview,acceptedForProject:!requiresReview,id:`apartment-local-${accepted.length+1}`,unresolved:[]});if(accepted.length>=request.options.maxVariants)break;}
+    else rejected.push({...state,access,unresolved:access.issues});
+  }
+  return accepted.length?accepted:[{...rejected[0],id:'apartment-access-infeasible'}];
  };
 }

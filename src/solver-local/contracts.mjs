@@ -23,6 +23,6 @@ export function normalizePlannerRequest(input = {}) {
 export function createPlannerResult({request, status = 'infeasible', variants = [], warnings = [], unresolved = []} = {}) {
   return {schema: LOCAL_PLANNER_SCHEMA, status, provenance: {source: 'local', provider: null, apiKeyUsed: false},
     request: request ? normalizePlannerRequest(request) : null, variants: arr(variants), warnings: arr(warnings),
-    unresolved: arr(unresolved), acceptedForProject: status === 'ready' && unresolved.length === 0,
+    unresolved: arr(unresolved), acceptedForProject: status === 'ready' && unresolved.length === 0 && arr(variants).some(v=>v.requiresReview!==true&&v.acceptedForProject!==false),
     generatedAt: new Date().toISOString()};
 }
