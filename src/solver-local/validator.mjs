@@ -1,3 +1,4 @@
+import {diningPullout} from './dining-group.mjs';
 import {validBox,boxInRoom,boxesOverlap,heightOverlap,roomPolygon} from './geometry.mjs';
 const finite = n => Number.isFinite(n);
 const sameRoom=(a,b)=>a.roomId==null||b.roomId==null||String(a.roomId)===String(b.roomId);
@@ -19,6 +20,23 @@ export function validateCandidate(candidate = {}, snapshot = {}, {strict = true,
     if (!(items[a]?.plannerFixed&&items[b]?.plannerFixed)&&sameRoom(items[a],items[b])&&boxesOverlap(items[a],items[b])&&heightOverlap(items[a],items[b])) issues.push({code:'physical_collision', items:[items[a].id,items[b].id]});
   for (const i of items) for (const o of Array.isArray(snapshot.openings) ? snapshot.openings : [])
     if (!i.plannerFixed&&sameRoom(i,o)&&boxesOverlap(i,o)) issues.push({code:'opening_overlap', items:[i.id,o.id ?? null]});
+  // Independently verify the dining group, including the reserved chair pull-out.
+  const proposed=items.filter(i=>i&&!i.plannerFixed);
+  for(const table of proposed.filter(i=>i.diningRole==='table'||requirements.some(r=>r.id===i.requirementId&&r.constraints?.diningSeats))){
+    const expected=requirements.find(r=>r.id===table.requirementId)?.constraints?.diningSeats??table.diningSeatCount;
+    const seats=proposed.filter(i=>i.diningRole==='chair'&&i.diningGroup===table.id&&sameRoom(i,table));
+    if(table.diningRole!=='table'||table.diningGroup!==table.id||!Number.isInteger(expected)||expected<1||seats.length!==expected||table.diningSeatCount!==expected)issues.push({code:'incomplete_dining_group',item:table.id,expected,actual:seats.length});
+    for(const seat of seats){
+      const a=Number(seat.ang??seat.rot??seat.rotation??0)*Math.PI/180;
+      if((table.x-seat.x)*-Math.sin(a)+(table.y-seat.y)*Math.cos(a)<=0)issues.push({code:'dining_chair_orientation',item:seat.id});
+    }
+  }
+  for(const seat of proposed.filter(i=>i.diningRole==='chair')){
+    const table=proposed.find(i=>i.id===seat.diningGroup&&i.diningRole==='table'&&sameRoom(i,seat));
+    if(!table)issues.push({code:'orphan_dining_chair',item:seat.id});
+    const reserve=diningPullout(seat),room=rooms.get(String(seat.roomId));
+    if(!reserve||!room||!boxInRoom(reserve,room)||items.some(o=>o&&o!==seat&&sameRoom(o,seat)&&heightOverlap(o,reserve)&&boxesOverlap(o,reserve))||(snapshot.openings??[]).some(o=>sameRoom(o,seat)&&boxesOverlap(o,reserve))||proposed.some(o=>o!==seat&&sameRoom(o,seat)&&diningPullout(o)&&heightOverlap(o,reserve)&&boxesOverlap(diningPullout(o),reserve)))issues.push({code:'dining_pullout_obstructed',item:seat.id});
+  }
   const unresolved = [...(Array.isArray(candidate.unresolved) ? candidate.unresolved : [])];
   const counted=new Set();for(const r of requirements.filter(r=>r.priority!=='optional')){const found=items.filter(i=>!counted.has(i.id)&&(i.requirementId?i.requirementId===r.id:String(i.semanticType??i.type)===r.semanticType)&&(r.roomId==null||String(i.roomId)===r.roomId));for(const i of found.slice(0,r.quantity))counted.add(i.id);if(found.length<r.quantity&&!unresolved.some(u=>u.requirementId===r.id))unresolved.push({code:'required_inventory_missing',requirementId:r.id,expected:r.quantity,actual:found.length});}
   return {valid: issues.length === 0 && (!strict || unresolved.length === 0), issues,

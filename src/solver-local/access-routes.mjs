@@ -8,6 +8,8 @@ const boxDistance=(p,i)=>{const a=Number(i.ang??i.rot??i.rotation??0)*Math.PI/18
 const same=(i,r)=>String(i.roomId)===String(r);
 const type=i=>String(i.semanticType??i.type??'');
 export function approachPoints(item,radius){const t=type(item);if(!validBox(item)||Number(item.mount)>=1800)return [];
+ if(item.diningRole==='table')return [];
+ if(item.diningRole==='chair'){const points=[];for(const shift of [5,55,105])for(const frac of [0,-.25,.25])points.push(local(item,item.w*frac,-item.d/2-radius-shift));return points;}
  const side=['bed','bed1','bed2'].includes(t),front=['wardrobe','dresser','base-cabinet','prep','cooktop','hob','refrigerator','fridge','oven','dishwasher','washing-machine','wash','toilet','wc','sink','kitchen-sink','basin','bath','shower','sofa','desk','table','dtable','tall-cabinet','kitchen-oven-tall'].includes(t)||!!item.kitchenRole;
  if(!side&&!front)return [];
  // Diagonal corner fronts face the open interior, not either wall.
