@@ -4,7 +4,7 @@ import {buildScenarioRequest} from './scenario-plan.mjs';
 import {createApartmentGenerator} from './apartment-generator.mjs';
 import {solveLocal} from './solver.mjs';
 import {applyPlannerVariant} from './project-adapter.mjs';
-const mapping={bath:'bath',wc:'toilet',basin:'sink',sofa:'sofa',fridge:'refrigerator',kmod:'base-cabinet',sink:'kitchen-sink',hob:'cooktop',dish:'dishwasher',bed2:'bed',bed1:'bed',wardrobe:'wardrobe',desk:'desk',table:'table',dtable:'table',chair:'chair',wash:'washing-machine',kcorn:'corner-cabinet'};
+const mapping={bath:'bath',wc:'toilet',basin:'sink',sofa:'sofa',fridge:'refrigerator',kmod:'base-cabinet',sink:'kitchen-sink',hob:'cooktop',dish:'dishwasher',bed2:'bed',bed1:'bed',wardrobe:'wardrobe',desk:'desk',table:'table',dtable:'table',chair:'chair',tv:'tv',wash:'washing-machine',kcorn:'corner-cabinet'};
 const clone=x=>JSON.parse(JSON.stringify(x));
 export function plannerCatalog(raw){return (Array.isArray(raw)?raw:[]).filter(i=>i&&[i.w,i.d,i.h].every(n=>Number.isFinite(n)&&n>0)&&(i.semanticType||mapping[i.t??i.type])).map(i=>({...i,id:i.id??i.t??i.type,type:i.type??i.t,semanticType:i.semanticType??mapping[i.t??i.type]}));}
 export async function calculatePlannerDraft(project,raw,settings){

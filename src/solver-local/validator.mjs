@@ -1,3 +1,4 @@
+import {validateViewingGroups} from './viewing-group.mjs';
 import {diningPullout} from './dining-group.mjs';
 import {validBox,boxInRoom,boxesOverlap,heightOverlap,roomPolygon} from './geometry.mjs';
 const finite = n => Number.isFinite(n);
@@ -37,6 +38,7 @@ export function validateCandidate(candidate = {}, snapshot = {}, {strict = true,
     const reserve=diningPullout(seat),room=rooms.get(String(seat.roomId));
     if(!reserve||!room||!boxInRoom(reserve,room)||items.some(o=>o&&o!==seat&&sameRoom(o,seat)&&heightOverlap(o,reserve)&&boxesOverlap(o,reserve))||(snapshot.openings??[]).some(o=>sameRoom(o,seat)&&boxesOverlap(o,reserve))||proposed.some(o=>o!==seat&&sameRoom(o,seat)&&diningPullout(o)&&heightOverlap(o,reserve)&&boxesOverlap(diningPullout(o),reserve)))issues.push({code:'dining_pullout_obstructed',item:seat.id});
   }
+  issues.push(...validateViewingGroups(snapshot,items).issues);
   const unresolved = [...(Array.isArray(candidate.unresolved) ? candidate.unresolved : [])];
   const counted=new Set();for(const r of requirements.filter(r=>r.priority!=='optional')){const found=items.filter(i=>!counted.has(i.id)&&(i.requirementId?i.requirementId===r.id:String(i.semanticType??i.type)===r.semanticType)&&(r.roomId==null||String(i.roomId)===r.roomId));for(const i of found.slice(0,r.quantity))counted.add(i.id);if(found.length<r.quantity&&!unresolved.some(u=>u.requirementId===r.id))unresolved.push({code:'required_inventory_missing',requirementId:r.id,expected:r.quantity,actual:found.length});}
   return {valid: issues.length === 0 && (!strict || unresolved.length === 0), issues,

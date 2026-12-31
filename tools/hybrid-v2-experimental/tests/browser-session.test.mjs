@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {inspectViewingPair} from '../../../src/solver-local/viewing-group.mjs';
 import {projectToPlannerScene} from '../../../src/solver-local/project-adapter.mjs';
 import {renderPlannerPreview} from '../../../src/solver-local/preview.mjs';
 import {plannerCatalog,calculatePlannerDraft,exportPlannerDraft} from '../../../src/solver-local/browser-session.mjs';
@@ -20,13 +21,13 @@ if(process.env.GALERNY_LATEST_JSON){
  const roles=Object.fromEntries(p.rooms.map((r,i)=>[r.id,[['bathroom'],['kitchen','living'],['adult-bedroom']][i]]));const original=JSON.stringify(p);
  for(const mode of ['auto','straight','L']){
    const settings={scenario:'rental',roomRoles:roles,kitchenConstraints:{[p.rooms[1].id]:{kitchenLayout:mode}},overrides:{['scenario-'+p.rooms[2].id+'-bed']:{preferred:{mattressWidthMm:1400}}},options:{maxVariants:3}};
-   const {result,snapshot}=await calculatePlannerDraft(p,raw,settings);assert.equal(result.status,'ready',JSON.stringify(result.unresolved));assert.equal(result.variants.length,3);console.log('Dining seats',mode,result.variants.map(v=>v.items.filter(i=>i.diningRole==='chair').length));assert.equal(result.variants[0].items.filter(i=>i.diningRole==='chair').length,2);assert.equal(result.request.projectSnapshot.electricalPoints.length,p.rooms.flatMap(r=>r.items).filter(i=>['socket','switch','weak'].includes(i.type)).length);
+   const {result,snapshot}=await calculatePlannerDraft(p,raw,settings);assert.equal(result.status,'ready',JSON.stringify(result.unresolved));assert.equal(result.variants.length,3);assert(result.variants.every(v=>v.items.filter(i=>i.viewingRole==='tv').length===1&&v.items.filter(i=>i.diningRole==='chair').length===2));console.log('Dining seats',mode,result.variants.map(v=>v.items.filter(i=>i.diningRole==='chair').length),'TV',result.variants.map(v=>v.items.filter(i=>i.viewingRole==='tv').map(i=>i.viewingDistanceMm))); assert.equal(result.variants[0].items.filter(i=>i.diningRole==='chair').length,2);assert.equal(result.request.projectSnapshot.electricalPoints.length,p.rooms.flatMap(r=>r.items).filter(i=>['socket','switch','weak'].includes(i.type)).length);
    for(let n=0;n<result.variants.length;n++){
      const v=result.variants[n];assert(v.validation.valid&&v.access.valid&&v.requiresReview);if(mode==='L')assert(!v.warnings.some(w=>w.code==='electrical_point_obstructed')); assert.throws(()=>exportPlannerDraft(snapshot,result,n),/review_required/);
      const copy=JSON.parse(JSON.stringify(exportPlannerDraft(snapshot,result,n,{acknowledge:true})));assert.notEqual(copy.id,p.id);assert.deepEqual(copy.net,p.net);assert.deepEqual(copy.rooms.map(r=>r.points),p.rooms.map(r=>r.points));
      for(let i=0;i<p.rooms.length;i++)assert.deepEqual(copy.rooms[i].items.slice(0,p.rooms[i].items.length),p.rooms[i].items);
      const generated=projectToPlannerScene(copy).items.filter(i=>i.generatedBy==='local-planner');assert.equal(generated.length,v.items.filter(i=>!i.plannerFixed).length);assert(generated.some(i=>i.semanticType==='bed'&&i.mattressWidthMm===1400));
-     assert.equal(generated.filter(i=>i.diningRole==='chair').length,v.items.filter(i=>i.diningRole==='chair').length);if(mode!=='auto')assert(generated.filter(i=>i.kitchenGroup).every(i=>i.kitchenLayout===mode));
+     assert.equal(generated.filter(i=>i.diningRole==='chair').length,v.items.filter(i=>i.diningRole==='chair').length);const tv=generated.find(i=>i.viewingRole==='tv');const sofa=generated.find(i=>i.viewingRole==='sofa');if(tv){assert(sofa);assert.equal(tv.mount,900);assert.equal(tv.type,'tv');assert.equal(tv.viewingGroup,sofa.id);const sc=projectToPlannerScene(copy);const r=sc.rooms.find(r=>r.id===tv.roomId);assert(inspectViewingPair(r,sofa,tv,sc.items,sc.openings).valid);assert(renderPlannerPreview(result.request.projectSnapshot,{...result,variants:[v]}).includes('Дистанция до ТВ'));}else assert(v.warnings.some(w=>w.code==='viewing_group_not_placed')); if(mode!=='auto')assert(generated.filter(i=>i.kitchenGroup).every(i=>i.kitchenLayout===mode));
    }
    assert.equal(JSON.stringify(p),original);console.log('PASS latest Galerny',mode,': 3 alternatives, original rooms/net/engineering preserved, JSON round-trip, 140 cm bed, review gate');
  }

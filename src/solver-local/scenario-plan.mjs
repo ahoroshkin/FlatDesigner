@@ -37,7 +37,7 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
    add(id,'base-cabinet',2,'required',fit?{...fixed,fitWidth,fillSpan:true}:fixed,fit?'custom_allowed':'catalog_fixed');
    add(id,'dishwasher',1,scenario==='family'?'required':'optional',fixed);
  }
- for(const id of get('living'))add(id,'sofa',1,scenario==='two-students'?'optional':'required');
+ for(const id of get('living'))add(id,'sofa',1,scenario==='two-students'?'optional':'required',{viewingTV:true});
  // A complete dining group, including seats; prefer the living/dining zone.
  const diningRoom=get('living')[0]??get('kitchen')[0];
  add(diningRoom,'table',1,'optional',{diningSeats:scenario==='family'?Math.max(4,children+2):2});
