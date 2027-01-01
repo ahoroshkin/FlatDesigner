@@ -15,6 +15,7 @@ export const compactStudyDesk=Object.freeze({
 // Small-room schematic alternatives. Deliberately separate from stock SKUs.
 export const narrowStudyDesk=Object.freeze({id:'template-desk-900x500',type:'desk',semanticType:'desk',n:'Компактный письменный стол 90×50 (эскиз)',w:900,d:500,h:750,planningTemplate:true});
 export const compactStudentWardrobe=Object.freeze({id:'template-wardrobe-1000x500',type:'wardrobe',semanticType:'wardrobe',n:'Компактный шкаф 100×50 (эскиз)',w:1000,d:500,h:2200,planningTemplate:true});
+export const compactHallWardrobe=Object.freeze({id:'template-hall-wardrobe-800x400',type:'wardrobe',semanticType:'wardrobe',n:'Неглубокий шкаф для прихожей 80×40 (эскиз)',w:800,d:400,h:2200,planningTemplate:true});
 function matches(req,i,room){
  const c=req.constraints??{};
  if(i.type==='hall'&&!c.hallway)return false;
@@ -32,7 +33,8 @@ export function candidateInventory(catalog,req,room){
  if(req.semanticType==='bed'&&c.allowCompactBed140===true&&raw.some(i=>i.type==='bed2')&&!raw.some(i=>i.id===compactDoubleBed.id))raw.push(compactDoubleBed);
  if(req.semanticType==='desk'&&c.allowCompactDesk===true&&raw.some(i=>i.type==='desk')&&!raw.some(i=>i.id===compactStudyDesk.id))raw.push(compactStudyDesk);
  if(req.semanticType==='desk'&&c.allowNarrowStudyDesk===true&&raw.some(i=>i.type==='desk')&&!raw.some(i=>i.id===narrowStudyDesk.id))raw.push(narrowStudyDesk);
- if(req.semanticType==='wardrobe'&&c.allowCompactStudentWardrobe===true&&!c.fitWidth&&raw.some(i=>i.type==='wardrobe')&&!raw.some(i=>i.id===compactStudentWardrobe.id))raw.push(compactStudentWardrobe);
+ if(req.semanticType==='wardrobe'&&c.allowCompactStudentWardrobe===true&&(!c.fitWidth||c.autoFitStorage===true)&&raw.some(i=>i.type==='wardrobe')&&!raw.some(i=>i.id===compactStudentWardrobe.id))raw.push(compactStudentWardrobe);
+ if(req.semanticType==='wardrobe'&&c.allowCompactHallWardrobe===true&&raw.some(i=>i.type==='wardrobe')&&!raw.some(i=>i.id===compactHallWardrobe.id))raw.push(compactHallWardrobe);
  return raw.filter(i=>matches(req,i,room));
 }
 export function inventoryPenalty(item,req,room){

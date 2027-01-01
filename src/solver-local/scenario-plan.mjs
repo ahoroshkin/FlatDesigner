@@ -31,7 +31,8 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
    requirements.push({id:key,roomId:id,semanticType:type,quantity,priority,constraints,sizePolicy});
  };
  const cupboard=(id,quantity=1,priority='required',compact=false)=>{
-   const c={...(compact?{allowCompactStudentWardrobe:true}:{}),...(wardrobeConstraints[id]??{})};
+   const explicit=wardrobeConstraints[id]??{},auto=options.allowCustomFurniture===true&&!explicit.fitWidth?{autoFitStorage:true,fitWidth:{minMm:700,maxMm:2400}}:{};
+   const c={...(compact?{allowCompactStudentWardrobe:true}:{}),...auto,...explicit};
    add(id,'wardrobe',quantity,priority,c,c.fitWidth?'custom_allowed':'catalog_fixed');
  };
  for(const id of get('bathroom')){const services={bathroomService:true};add(id,'toilet',1,'required',services);add(id,'sink',1,'required',services);add(id,'bath',1,'required',services);add(id,'washing-machine',1,'optional',services);}
@@ -59,7 +60,7 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
  }
  for(const id of get('hallway')){
    const hc={hallway:true,hallwayShared:(roomRoles[id]??[]).some(r=>r!=='hallway')};
-   if(!requirements.some(r=>r.roomId===id&&r.semanticType==='wardrobe')){const c=wardrobeConstraints[id]??{};add(id,'wardrobe',1,'optional',{...c,...hc},c.fitWidth?'custom_allowed':'catalog_fixed');}
+   if(!requirements.some(r=>r.roomId===id&&r.semanticType==='wardrobe')){const c=wardrobeConstraints[id]??{},auto=options.allowCustomFurniture===true&&!c.fitWidth?{autoFitStorage:true,fitWidth:{minMm:450,maxMm:1800}}:{};add(id,'wardrobe',1,'optional',{allowCompactHallWardrobe:true,...auto,...c,...hc},c.fitWidth||auto.fitWidth?'custom_allowed':'catalog_fixed');}
    for(const t of ['shoe-cabinet','hallway-mirror','coat-hook','bench'])add(id,t,1,'optional',hc);
  }
  for(const id of get('study'))if(!requirements.some(r=>r.roomId===id&&r.semanticType==='desk'))add(id,'desk',1,'required',{allowCompactDesk:true});

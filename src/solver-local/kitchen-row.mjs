@@ -1,7 +1,7 @@
 /* A contiguous, straight floor-level kitchen run. Never silently resize stock
  * modules or fabricate a utility point. Dimensions are mm, not building norms. */
 import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,roomPolygon} from './geometry.mjs';
-import {fitKitchenWidth,wallInterval} from './custom-fit.mjs';
+import {fitKitchenWidth,wallInterval,freeWallSpans} from './custom-fit.mjs';
 const roles={'refrigerator':'cold','fridge':'cold','kitchen-sink':'wet','dishwasher':'dish','base-cabinet':'prep','prep':'prep','cooktop':'cook','hob':'cook','tall-cabinet':'tall','kitchen-oven-tall':'tall'};
 export const kitchenRole=req=>roles[req.semanticType]??(req.semanticType==='sink'&&req.constraints?.kitchen===true?'wet':null);
 const overlap=(a,b)=>boxesOverlap(a,b)&&heightOverlap(a,b);
@@ -55,6 +55,10 @@ export function generateKitchenRows(room,tasks,occupied,reserved,anchors,{step=1
     const width=base.reduce((s,i)=>s+i.w,0),end=limit-width;
     if(end<begin)continue;
     const starts=[begin,end,(begin+end)/2];for(let x=begin;x<=end;x+=Math.max(50,step))starts.push(x);
+    // Exact starts at obstruction boundaries supplement the sampling grid.
+    // The full row is still individually checked for collisions and front access.
+    if(!fill){const envelope={d:Math.max(...base.map(i=>i.d)),h:Math.max(...base.map(i=>i.h)),mount:0};for(const [a,b] of freeWallSpans(wall,envelope,occupied,reserved,[begin,limit]))if(b-a>=width)starts.push(a,b-width,(a+b-width)/2);}
+
     // Include exact anchor-aligned poses in addition to the grid.
     for(const order of [base,[...base].reverse()]){
       const wetIndex=order.findIndex(i=>i.kitchenRole==='wet'||i.kitchenRole==='dish');const before=wetIndex>=0?order.slice(0,wetIndex).reduce((s,i)=>s+i.w,0)+order[wetIndex].w/2:0;

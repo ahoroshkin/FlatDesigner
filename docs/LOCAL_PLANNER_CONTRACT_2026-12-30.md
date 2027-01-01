@@ -214,3 +214,33 @@
   acknowledgment, and rendered its 3D view.
 - Not a production release: continue whole-apartment storage optimization and
   alternative zoning before publishing to Pages.
+
+## Stage 25 — storage and exact wall starts (v322, 2027-01-01)
+
+- Add exact free-span boundary and centre candidates for hallway furniture and
+  straight kitchen rows; keep individual collision and clearance checks.
+- Retry deferred hallway items on an already connected layout, one item at a
+  time, retaining the positions of all existing and already accepted items.
+  Each insertion passes the independent complete layout and route validator.
+- Add an 800×400 mm shallow hallway wardrobe sketch. The 400/450 mm depth
+  is not a claim that standard transverse clothes hangers will fit.
+- With explicit custom-furniture permission, discover bounded automatic
+  cabinet widths in unoccupied wall spans, also checking smaller alternatives.
+  Hallway width policy 450–1800 mm; bedroom 700–2400 mm. Selected exact
+  wall ranges preserve the earlier strict fit policy. No actual SKU is
+  resized or attached to modified dimensions; shop measurement is mandatory.
+- On the measured reference: couple 21 → 24 items (shallow wardrobe,
+  shoe cabinet and mirror); with custom permission 25 items (704×450 mm
+  custom storage, shoe cabinet, hooks, mirror). All three keep four dining
+  places and pass the geometry/route validator. Split students 15 → 17.
+  Rental stays at 21, parent/child shared kitchen/sleeping layout stays at 19.
+- Straight kitchen exact-start regression exercises an off-grid 1800 mm free
+  run. Appliances and modular dimensions remain unchanged unless earlier
+  explicit custom prep-only range fitting is used.
+- Full regression: 27/27 test files passed, including actual worker protocol,
+  private measured and furnished references, custom opt-in, geometry, access,
+  and non-destructive export. No private project data committed.
+- Remaining: improved kitchen composition (tall and upper storage), same-room
+  two students, alternative zoning, physical installation and storage
+  verification. Electricity/plumbing review remains. Local integration only;
+  no GitHub Pages deployment or live browser verification of v322 yet.

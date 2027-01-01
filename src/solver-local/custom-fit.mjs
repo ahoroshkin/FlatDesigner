@@ -62,3 +62,21 @@ export function fitKitchenWidth(items,tasks,target,enabled){
  if(Math.abs(delta)>1e-6)return null;
  return items.map((i,index)=>{const entry=flexible.find(f=>f.index===index);return entry?customWidth(i,widths[index],entry.policy):i;});
 }
+
+// Automatic sizing is explicitly opt-in. Unlike a selected exact range,
+// a long free wall may be partly occupied by a cabinet of bounded width.
+export function fitAutomaticStorage(room,wall,item,req,occupied,zones,enabled){
+ if(!enabled||req.constraints?.autoFitStorage!==true||req.constraints?.fillSpan||req.semanticType!=='wardrobe')return [];
+ const policy=widthPolicy(req,enabled),interval=wallInterval(wall,req);
+ if(!policy||!interval)return [];
+ return freeWallSpans(wall,item,occupied,zones,interval).flatMap(([a,b])=>{
+  const max=Math.min(policy.max,Math.floor(b-a+1e-6));
+  // Try the complete free span and compact alternatives: filling every
+  // millimetre can otherwise block the entry or a perpendicular approach.
+  const widths=[...new Set([max,Math.min(max,item.w),Math.min(max,800),Math.min(max,600),policy.min])].filter(w=>w<=max&&w>=policy.min);
+  return widths.flatMap(w=>{
+   const fitted=customWidth(item,w,policy);if(!fitted||!fitted.customFurniture)return [];
+   return [...new Set([a,b-w,(a+b-w)/2])].map(start=>({pose:{...fitted,...wallBox(wall,start,w,item.d,3),wallIndex:wall.i},score:.5+(max-w)/900,wall:wall.i})).filter(c=>boxInRoom(c.pose,room));
+  });
+ });
+}

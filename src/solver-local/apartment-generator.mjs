@@ -12,7 +12,8 @@ import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,validBox} from './g
 import {generateKitchenExtensions} from './kitchen-extension.mjs';
 import {generateKitchenLayouts,kitchenRole} from './kitchen-row.mjs';
 import {checkApartmentAccess,hasLocalApproaches,roomRouteWidth} from './access-routes.mjs';
-import {fitCabinetSpans,wallInterval} from './custom-fit.mjs';
+import {fitCabinetSpans,wallInterval,freeWallSpans,fitAutomaticStorage} from './custom-fit.mjs';
+import {validateCandidate} from './validator.mjs';
 import {candidateInventory,diverseInventory,inventoryPenalty} from './catalog-fit.mjs';
 const same=(i,r)=>String(i.roomId)===String(r);
 const type=i=>String(i.semanticType??i.type??'');
@@ -36,9 +37,12 @@ function candidatePoses(room,item,occupied,zones,step,req,customEnabled,clearWid
   for(let t=begin;t<=max;t+=step)starts.add(t);
   if(req.constraints?.bathroomService)for(const p of anchors.filter(p=>['water','sewer','wet'].includes(p.kind)&&Number.isFinite(p.x)&&Number.isFinite(p.y))){const start=(p.x-wall.a[0])*wall.u[0]+(p.y-wall.a[1])*wall.u[1]-item.w/2;if(start>=begin&&start<=max)starts.add(start);}
   const fitting=req.constraints?.fillSpan===true;
+  // Exact obstacle-bounded positions can be missed by a 100 mm search grid.
+  if(req.constraints?.hallway)for(const [a,b] of freeWallSpans(wall,item,occupied,zones,interval))if(b-a>=item.w){starts.add(a);starts.add(b-item.w);starts.add((a+b-item.w)/2);}
   const candidates=fitting?fitCabinetSpans(room,wall,item,req,occupied,zones,customEnabled):max<begin?[]:[...starts].map(start=>({pose:{...item,...wallBox(wall,start,item.w,item.d,3),wallIndex:wall.i},score:Math.min(200,Math.min(start-begin,max-start))/100,wall:wall.i}));
+  if(!fitting&&req.constraints?.autoFitStorage===true)candidates.push(...fitAutomaticStorage(room,wall,item,req,occupied,zones,customEnabled));
   for(const candidate of candidates){const {pose}=candidate;pose.rot=pose.rotation=pose.ang;
-   if(req.constraints?.hallway){const zone=hallwayPlacement(room,pose,zones,req.constraints);if(!zone)continue;Object.assign(pose,zone.meta);candidate.score+=zone.score;}
+   if(req.constraints?.hallway){const zone=hallwayPlacement(room,pose,zones,req.constraints);if(!zone)continue;Object.assign(pose,zone.meta);candidate.score+=zone.score;if(pose.customFurniture)candidate.score-=Math.min(3,pose.w/600);}
    if(!boxInRoom(pose,room)||occupied.some(o=>overlap(pose,o))||zones.some(z=>boxesOverlap(pose,z)))continue;
    const access=front(pose);if(access&&(!boxInRoom(access,room)||occupied.some(o=>overlap(access,o))))continue;
    if(occupied.some(o=>{const f=front(o);return f&&validBox(f)&&overlap(pose,f);}))continue;
@@ -143,6 +147,43 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
 // constraints. Search each room before combining alternatives so a large
 // kitchen cannot consume the entire beam budget of a small bedroom.
 // Apartment connectivity is still checked on the combined, original scene.
+// Recover deferred entry storage on a valid plan without moving any already
+// placed furniture. Full access and independent geometry are checked for every
+// accepted insertion, not just endpoint reachability.
+async function recoverHallway(request,variant,config){
+ const scene=request.projectSnapshot,items=[...variant.items],warnings=[...variant.warnings];
+ let recovered=0,score=variant.score,access=variant.access;
+ const wanted=request.requirements.filter(r=>r.priority==='optional'&&r.constraints?.hallway);
+ const order={wardrobe:0,'shoe-cabinet':1,'coat-hook':2,'hallway-mirror':3,bench:4};
+ for(const req of wanted.sort((a,b)=>(order[a.semanticType]??5)-(order[b.semanticType]??5))){
+  const room=scene.rooms.find(r=>same(req,r.id));if(!room)continue;
+  const occupied=items.filter(i=>same(i,room.id)),zones=(scene.openings??[]).filter(z=>same(z,room.id));
+  const missing=req.quantity-items.filter(i=>i.requirementId===req.id).length;if(missing!==1)continue;
+  const width=roomRouteWidth(room,config.routeWidth??DEFAULT_ROUTE_WIDTH,config.bathroomRouteWidth??DEFAULT_BATHROOM_ROUTE_WIDTH);
+  const candidates=[];
+  for(const src of diverseInventory(candidateInventory(config.catalog??[],req,room),req,room)){
+   let n=1;while(items.some(i=>i.id===`local-${req.id}-${n}`))n++;
+   const item={...src,id:`local-${req.id}-${n}`,catalogId:src.planningTemplate?null:src.id,...(src.planningTemplate?{planningTemplateId:src.id}:{}),roomId:room.id,semanticType:req.semanticType,requirementId:req.id,generatedBy:'local-planner'};
+   if(room.ceiling>0&&(Number(item.mount)||0)+item.h>room.ceiling)continue;
+   for(const c of candidatePoses(room,item,occupied,zones,Math.max(50,config.step??100),req,request.options.allowCustomFurniture,width)){
+    const blocked=electricalObstructions([c.pose],scene.electricalPoints??[]);
+    candidates.push({...c,blocked,score:c.score+inventoryPenalty(src,req,room)+electricalPenalty(blocked)});
+   }
+  }
+  for(const c of candidates.sort((a,b)=>a.score-b.score).slice(0,20)){
+   const trial=[...items,c.pose];const nextAccess=checkApartmentAccess(scene,trial,{width:config.routeWidth??DEFAULT_ROUTE_WIDTH,bathroomWidth:config.bathroomRouteWidth??DEFAULT_BATHROOM_ROUTE_WIDTH});
+   if(!nextAccess.valid||!validateCandidate({items:trial},scene,{requirements:request.requirements}).valid)continue;
+   items.push(c.pose);access=nextAccess;recovered++;score+=c.score-25;
+   for(let j=warnings.length-1;j>=0;j--)if(warnings[j].requirementId===req.id&&['optional_inventory_deferred','hallway_item_not_placed','optional_not_placed'].includes(warnings[j].code))warnings.splice(j,1);
+   warnings.push(...c.blocked);
+   if(c.pose.customFurniture)warnings.push({code:'custom_furniture_measurement_required',itemId:c.pose.id,widthMm:c.pose.w});
+   if(c.pose.planningTemplate)warnings.push({code:'furniture_envelope_confirmation_required',itemId:c.pose.id,widthMm:c.pose.w,depthMm:c.pose.d});
+   break;
+  }
+ }
+ return recovered?{...variant,items,access,score,warnings,requiresReview:true,acceptedForProject:false}:variant;
+}
+
 export function createApartmentGenerator(config={}){
  const rawSearch=createRoomSearch(config),width=config.routeWidth??DEFAULT_ROUTE_WIDTH,bathroomWidth=config.bathroomRouteWidth??DEFAULT_BATHROOM_ROUTE_WIDTH;
  // A high-scoring optional group can monopolise the bounded beam and leave
@@ -150,7 +191,7 @@ export function createApartmentGenerator(config={}){
  // relax clearances or omit required furniture. Explicitly surface omissions.
  const search=async request=>{
   const first=await rawSearch(request);
-  if(first.some(c=>c.access?.valid&&!c.unresolved?.length))return first;
+  if(first.some(c=>c.access?.valid&&!c.unresolved?.length))return Promise.all(first.map(c=>recoverHallway(request,c,config)));
   const optional=request.requirements.filter(r=>r.priority==='optional');
   if(!optional.length)return first;
   const required=request.requirements.filter(r=>r.priority!=='optional');
@@ -160,7 +201,7 @@ export function createApartmentGenerator(config={}){
    const omitted=optional.filter(r=>!requirements.includes(r));
    const recovered=await rawSearch({...request,requirements});
    const valid=recovered.filter(c=>c.access?.valid&&!c.unresolved?.length);
-   if(valid.length)return valid.map(c=>({...c,requiresReview:true,acceptedForProject:false,score:c.score+omitted.reduce((n,r)=>n+30*r.quantity,0),warnings:[...c.warnings,...omitted.map(r=>({code:'optional_inventory_deferred',roomId:r.roomId,requirementId:r.id,semanticType:r.semanticType,quantity:r.quantity,seats:r.constraints?.diningSeats}))]}));
+   if(valid.length)return Promise.all(valid.map(c=>recoverHallway(request,{...c,requiresReview:true,acceptedForProject:false,score:c.score+omitted.reduce((n,r)=>n+30*r.quantity,0),warnings:[...c.warnings,...omitted.map(r=>({code:'optional_inventory_deferred',roomId:r.roomId,requirementId:r.id,semanticType:r.semanticType,quantity:r.quantity,seats:r.constraints?.diningSeats}))]},config)));
   }
   return first;
  };
