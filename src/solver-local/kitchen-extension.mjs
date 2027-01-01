@@ -1,3 +1,4 @@
+import {kitchenLegLimit} from './kitchen-row.mjs';
 /* Extend a measured, unambiguous straight run without editing its saved units.
  * These are conservative planning tolerances, not construction standards. */
 import {wallsOf,wallBox,validBox,boxInRoom,boxesOverlap,heightOverlap} from './geometry.mjs';
@@ -53,7 +54,7 @@ function serviceReview(room,row,anchors,tasks){
 }
 function verify(room,anchor,items,occupied,reserved,anchors,tasks){
  const row=[...anchor.row,...items.map(i=>range(anchor.wall,i))].sort((a,b)=>a.lo-b.lo);
- if(!connected(row)||!workOrder(row))return null;
+ if(!connected(row)||!workOrder(row)||Math.max(...row.map(r=>r.hi))-Math.min(...row.map(r=>r.lo))>kitchenLegLimit(tasks.map(t=>t.req))+1e-5)return null;
  for(const i of items){
   const t=tasks.find(t=>t.req.id===i.requirementId),span=t&&wallInterval(anchor.wall,t.req),r=range(anchor.wall,i);
   if(!t||!span||!canExtendKitchen(t.req)||!validBox(i)||!Number.isFinite(i.h)||i.h<=0||i.semanticType!==t.req.semanticType||furnitureType({...i,semanticType:undefined})!==t.req.semanticType||i.wallIndex!==anchor.wall.i||delta(angle(i),anchor.wall.ang)>.001||Math.abs(r.back-anchor.back)>eps||r.lo<span[0]-eps||r.hi>span[1]+eps||!boxInRoom(i,room)||room.ceiling>0&&i.h>room.ceiling||Number(i.mount)>0)return null;

@@ -1,11 +1,36 @@
 /* A contiguous, straight floor-level kitchen run. Never silently resize stock
  * modules or fabricate a utility point. Dimensions are mm, not building norms. */
-import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,roomPolygon} from './geometry.mjs';
+import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,roomPolygon,boxPolygon,validBox} from './geometry.mjs';
 import {fitKitchenWidth,wallInterval,freeWallSpans} from './custom-fit.mjs';
 const roles={'refrigerator':'cold','fridge':'cold','kitchen-sink':'wet','dishwasher':'dish','base-cabinet':'prep','prep':'prep','cooktop':'cook','hob':'cook','tall-cabinet':'tall','kitchen-oven-tall':'tall'};
 export const kitchenRole=req=>roles[req.semanticType]??(req.semanticType==='sink'&&req.constraints?.kitchen===true?'wet':null);
 const overlap=(a,b)=>boxesOverlap(a,b)&&heightOverlap(a,b);
 const dedupe=a=>[...new Set(a)];
+// A limit is the overall physical extent along each wall, including the
+// corner cabinet on both adjoining walls and any added tower.
+export function kitchenLegLimit(requirements){
+ const limits=requirements.map(r=>r.constraints?.maxKitchenLegMm).filter(n=>Number.isFinite(n)&&n>0);
+ return limits.length?Math.min(...limits):Infinity;
+}
+export function kitchenLegLengths(room,items){
+ return wallsOf(room).flatMap(w=>{
+  const projections=items.filter(i=>validBox(i)&&(i.kitchenCorner?i.cornerWallIndices?.includes(w.i):i.wallIndex===w.i)).flatMap(i=>boxPolygon(i).map(([x,y])=>(x-w.a[0])*w.u[0]+(y-w.a[1])*w.u[1]));
+  return projections.length?[{wallIndex:w.i,lengthMm:Math.max(...projections)-Math.min(...projections)}]:[];
+ });
+}
+export function kitchenLengthIssues(scene,items,requirements){
+ const issues=[];
+ for(const room of scene.rooms??[]){
+  const cap=kitchenLegLimit(requirements.filter(r=>String(r.roomId)===String(room.id)));
+  if(!Number.isFinite(cap))continue;
+  const proposed=items.filter(i=>!i.plannerFixed&&i.kitchenGroup&&String(i.roomId)===String(room.id));
+  for(const group of new Set(proposed.map(i=>i.kitchenGroup))){
+   for(const leg of kitchenLegLengths(room,proposed.filter(i=>i.kitchenGroup===group)))if(leg.lengthMm>cap+1e-5)issues.push({code:'kitchen_length_exceeded',roomId:room.id,wallIndex:leg.wallIndex,lengthMm:Math.round(leg.lengthMm),maxMm:cap});
+  }
+ }
+ return issues;
+}
+const allowedLength=(room,items,tasks)=>kitchenLegLengths(room,items).every(l=>l.lengthMm<=kitchenLegLimit(tasks.map(t=>t.req))+1e-5);
 function combos(tasks,limit=24){let out=[[]];for(const t of tasks){const next=[];for(const choice of out)for(const src of t.matches.slice(0,5))next.push([...choice,{...src,id:`local-${t.req.id}-${t.j+1}`,catalogId:src.planningTemplate?null:src.id,...(src.planningTemplate?{planningTemplateId:src.id}:{}),roomId:t.room.id,semanticType:t.req.semanticType,requirementId:t.req.id,kitchenRole:kitchenRole(t.req),generatedBy:'local-planner'}]);out=next.slice(0,limit);}return out;}
 function ordered(items){const buckets=Object.groupBy(items,i=>i.kitchenRole),prep=[...(buckets.prep||[])];const landing=buckets.cook?.length&&prep.length>1?prep.pop():null;return [...(buckets.tall||[]),...(buckets.cold||[]),...(buckets.dish||[]),...(buckets.wet||[]),...prep,...(buckets.cook||[]),...(landing?[landing]:[])];}
 const front=(i,depth=1000)=>{const a=i.ang*Math.PI/180,z=(i.d+depth)/2;return {...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:depth};};
@@ -48,12 +73,13 @@ export function generateKitchenRows(room,tasks,occupied,reserved,anchors,{step=1
     const begin=Math.max(6,...applicable.map(r=>r.start+6)),limit=Math.min(wall.len-6,...applicable.map(r=>r.end-6));
     const fill=tasks.some(t=>t.req.constraints?.fillSpan===true);
     if(fill&&!applicable.length)continue;
-    const base=fill?fitKitchenWidth(original,tasks,limit-begin,allowCustom):original;
+    const cap=kitchenLegLimit(tasks.map(t=>t.req));
+    const target=Math.min(limit-begin,cap),base=fill?(fitKitchenWidth(original,tasks,target,allowCustom)??(Number.isFinite(cap)&&original.reduce((n,i)=>n+i.w,0)<=target?original:null)):original;
     if(!base)continue;
     const wi=base.findIndex(i=>i.kitchenRole==='wet'),ci=base.findIndex(i=>i.kitchenRole==='cook');
     if(wi>=0&&ci>=0&&base.slice(wi+1,ci).filter(i=>i.kitchenRole==='prep').reduce((s,i)=>s+i.w,0)<300)continue;
     const width=base.reduce((s,i)=>s+i.w,0),end=limit-width;
-    if(end<begin)continue;
+    if(end<begin||width>cap+1e-5)continue;
     const starts=[begin,end,(begin+end)/2];for(let x=begin;x<=end;x+=Math.max(50,step))starts.push(x);
     // Exact starts at obstruction boundaries supplement the sampling grid.
     // The full row is still individually checked for collisions and front access.
@@ -67,7 +93,7 @@ export function generateKitchenRows(room,tasks,occupied,reserved,anchors,{step=1
         let at=start;const row=[];for(const item of order){const p={...item,...wallBox(wall,at,item.w,item.d,3),wallIndex:wall.i,kitchenLayout:'straight',kitchenGroup:`kitchen-${room.id}`,frontClearance:1000};p.rot=p.rotation=p.ang;row.push(p);at+=item.w;}
         if(row.some(p=>!boxInRoom(p,room)||(room.ceiling>0&&p.h>room.ceiling)||occupied.some(o=>overlap(p,o))||reserved.some(z=>boxesOverlap(p,z))||!boxInRoom(front(p),room)||occupied.some(o=>overlap(front(p),o))))continue;
         const service=serviceCheck(row,anchors,tasks,room);if(!service)continue;
-        const {distance,warnings}=service;
+        const {distance,warnings}=service;if(fill&&Number.isFinite(cap)&&width<target-1.01)warnings.push({code:'kitchen_capped_span_partial',roomId:room.id});
         const score=(distance??0)/500+Math.min(start-begin,end-start)/3000;
         out.push({items:row,score,wall:wall.i,warnings,width,layout:'straight',serviceDistanceMm:distance===null?null:Math.round(distance)});
       }
@@ -143,7 +169,8 @@ export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cor
     if(measured&&(!ar||!br||ar.end>c.a.len+1e-5||br.end>c.b.len+1e-5))continue;
     // Both ranges must include the complete corner footprint and join zone.
     if(measured&&(ar.end<c.a.len-back-1e-5||ar.start>c.a.len-offset+1e-5||br.start>back+1e-5||br.end<offset-1e-5))continue;
-    const targetA=ar?c.a.len-offset-Math.max(6,ar.start+6):null,targetB=br?Math.min(c.b.len-6,br.end-6)-offset:null;
+    const cap=kitchenLegLimit(tasks.map(t=>t.req)),legCap=cap-size-joint;
+    const targetA=ar?Math.min(legCap,c.a.len-offset-Math.max(6,ar.start+6)):null,targetB=br?Math.min(legCap,Math.min(c.b.len-6,br.end-6)-offset):null;
     // When explicit per-wall placement ranges are supplied, reserve the
     // corner itself within a stated range too. Never silently extend a zone.
     const cornerWithinRanges=(wall,fromEnd)=>{
@@ -164,23 +191,24 @@ export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cor
       // dishwasher out of the immediate bend, but allow a fridge next to
       // the corner when its full frontal clearance is available.
       if(!['wet','prep','cold','tall'].includes(left.kitchenRole)||!['wet','prep','cold','tall'].includes(right.kitchenRole))continue;
-      if(left.kitchenRole!=='prep'&&right.kitchenRole!=='prep')continue;
+      if(left.kitchenRole!=='prep'&&right.kitchenRole!=='prep'&&!(Number.isFinite(cap)&&[left.kitchenRole,right.kitchenRole].includes('cold')&&[left.kitchenRole,right.kitchenRole].includes('wet')))continue;
       const leftItems=order.slice(0,split),rightItems=order.slice(split);
-      const fittedA=fill?fitLeg(leftItems,tasks,targetA,allowCustom):leftItems;
-      const fittedB=fill?fitLeg(rightItems,tasks,targetB,allowCustom):rightItems;
+      const fitCapped=(items,target)=>fitLeg(items,tasks,target,allowCustom)??(Number.isFinite(cap)&&items.reduce((sum,i)=>sum+i.w,0)<=target?items:null);
+      const fittedA=fill?fitCapped(leftItems,targetA):leftItems;
+      const fittedB=fill?fitCapped(rightItems,targetB):rightItems;
       if(!fittedA||!fittedB||!validWorkOrder([...fittedA,...fittedB]))continue;
       const a=legPose(c.a,true,[...fittedA].reverse(),offset,room,tasks,back);
       const b=legPose(c.b,false,fittedB,offset,room,tasks,back);
       if(!a||!b)continue;
       const row=[...a,corner,...b];
-      if(row.some(p=>!usable(p,room,occupied,reserved)))continue;
+      if(!allowedLength(room,row,tasks)||row.some(p=>!usable(p,room,occupied,reserved)))continue;
       if(row.some((p,i)=>row.slice(i+1).some(q=>overlap(p,q))))continue;
       if([...a,...b].some(p=>!boxInRoom(front(p),room)||[...occupied,...row.filter(q=>q!==p)].some(q=>overlap(front(p),q))))continue;
       const wet=serviceCheck(row,anchors,tasks,room);if(!wet)continue;
       // Do not infer the corner cabinet's exact hinges/worktop details.
-      const warnings=[...wet.warnings,{code:'kitchen_corner_measurement_required',roomId:room.id,wallIndices:[c.a.i,c.b.i],jointMm:joint}];
+      const warnings=[...wet.warnings,{code:'kitchen_corner_measurement_required',roomId:room.id,wallIndices:[c.a.i,c.b.i],jointMm:joint}];if(fill&&Number.isFinite(cap)&&(a.reduce((n,i)=>n+i.w,0)<targetA-1.01||b.reduce((n,i)=>n+i.w,0)<targetB-1.01))warnings.push({code:'kitchen_capped_span_partial',roomId:room.id});
       const width=[...a,...b].reduce((s,i)=>s+i.w,0)+2*size;
-      out.push({items:row,score:(wet.distance??0)/500+.2,wall:c.a.i,wallIndices:[c.a.i,c.b.i],layout:'L',width,...(fill?{measuredLegs:[{wallIndex:c.a.i,targetMm:Math.floor(targetA),widthMm:a.reduce((s,i)=>s+i.w,0)},{wallIndex:c.b.i,targetMm:Math.floor(targetB),widthMm:b.reduce((s,i)=>s+i.w,0)}]}:{}),warnings,serviceDistanceMm:wet.distance===null?null:Math.round(wet.distance)});
+      out.push({items:row,score:(wet.distance??0)/500+.2+(Number.isFinite(cap)?Math.max(...kitchenLegLengths(room,row).map(l=>l.lengthMm))/1000:0),wall:c.a.i,wallIndices:[c.a.i,c.b.i],layout:'L',width,...(fill?{measuredLegs:[{wallIndex:c.a.i,targetMm:Math.floor(targetA),widthMm:a.reduce((s,i)=>s+i.w,0)},{wallIndex:c.b.i,targetMm:Math.floor(targetB),widthMm:b.reduce((s,i)=>s+i.w,0)}]}:{}),warnings,serviceDistanceMm:wet.distance===null?null:Math.round(wet.distance)});
     }
    }
  }
@@ -214,7 +242,8 @@ export function generateUKitchens(room,tasks,occupied,reserved,anchors,{cornerCa
   if(tasks.some(t=>chain.walls.some(w=>!wallInterval(w,t.req))))continue;
   const [ar,br,cr]=chain.walls.map(w=>measured?.find(r=>r.wallIndex===w.i));
   if(measured&&(!ar||!br||!cr||ar.end<Math.floor(a.len)||br.start!==0||br.end<Math.floor(b.len)||cr.start!==0))continue;
-  const targets=[a.len-offset-Math.max(6,(ar?.start??0)+6),b.len-2*offset,Math.min(c.len-6,(cr?.end??c.len)-6)-offset];
+  const cap=kitchenLegLimit(tasks.map(t=>t.req)),legCap=cap-model.w-joint;
+  const targets=[Math.min(legCap,a.len-offset-Math.max(6,(ar?.start??0)+6)),b.len-2*offset,Math.min(legCap,Math.min(c.len-6,(cr?.end??c.len)-6)-offset)];
   if(targets.some(t=>t<300))continue;
   const corners=[makeCorner(chain.first,model,back,1),makeCorner(chain.second,model,back,2)];
   if(corners.some(p=>!usable(p,room,occupied,reserved))||overlap(...corners))continue;
@@ -231,10 +260,10 @@ export function generateUKitchens(room,tasks,occupied,reserved,anchors,{cornerCa
     const legs=[legPose(a,true,[...fitted[0]].reverse(),offset,room,tasks,back,'U'),legPose(b,false,fitted[1],offset,room,tasks,back,'U'),legPose(c,false,fitted[2],offset,room,tasks,back,'U')];
     if(legs.some(l=>!l))continue;
     const floor=legs.flat(),row=[...floor,...corners];
-    if(row.some(p=>!usable(p,room,occupied,reserved))||row.some((p,i)=>row.slice(i+1).some(q=>overlap(p,q))))continue;
+    if(!allowedLength(room,row,tasks)||row.some(p=>!usable(p,room,occupied,reserved))||row.some((p,i)=>row.slice(i+1).some(q=>overlap(p,q))))continue;
     if(floor.some(p=>!boxInRoom(front(p),room)||[...occupied,...row.filter(q=>q!==p)].some(q=>overlap(front(p),q))))continue;
     const wet=serviceCheck(row,anchors,tasks,room);if(!wet)continue;
-    out.push({items:row,score:(wet.distance??0)/500+.4+(fill?([0,2].reduce((sum,n)=>sum+Math.max(0,targets[n]-width(fitted[n])),0))/1000:0),wall:a.i,wallIndices:chain.walls.map(w=>w.i),layout:'U',width:width(floor)+4*model.w,warnings:[...wet.warnings,{code:'kitchen_corner_measurement_required',roomId:room.id,wallIndices:chain.walls.map(w=>w.i),jointMm:joint},...(fill&&[0,2].some(n=>targets[n]-width(fitted[n])>1.01)?[{code:'kitchen_u_span_partial',roomId:room.id}]:[])],serviceDistanceMm:wet.distance===null?null:Math.round(wet.distance)});
+    out.push({items:row,score:(wet.distance??0)/500+.4+(Number.isFinite(cap)?Math.max(...kitchenLegLengths(room,row).map(l=>l.lengthMm))/1000:0)+(fill?([0,2].reduce((sum,n)=>sum+Math.max(0,targets[n]-width(fitted[n])),0))/1000:0),wall:a.i,wallIndices:chain.walls.map(w=>w.i),layout:'U',width:width(floor)+4*model.w,warnings:[...wet.warnings,{code:'kitchen_corner_measurement_required',roomId:room.id,wallIndices:chain.walls.map(w=>w.i),jointMm:joint},...(fill&&[0,2].some(n=>targets[n]-width(fitted[n])>1.01)?[{code:'kitchen_u_span_partial',roomId:room.id}]:[])],serviceDistanceMm:wet.distance===null?null:Math.round(wet.distance)});
    }
   }
  }

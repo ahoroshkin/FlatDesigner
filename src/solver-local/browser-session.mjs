@@ -72,7 +72,7 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
  if(result.scope?.mode==='selected'&&variant.items.some(i=>!i.plannerFixed&&!result.scope.roomIds.includes(String(i.roomId))))throw new Error('planner_draft_outside_scope');
  // Stage 20: do not trust cached validation if an anchored extension was edited.
  const requirements=result.request?.requirements??[],added=variant.items.filter(i=>!i.plannerFixed);
- if(result.scope?.mode==='selected'&&(requirements.some(r=>r.constraints?.anchoredKitchenExtension||r.constraints?.anchoredGroupExtension)||added.some(i=>i.kitchenExtension||i.groupExtension))){
+ if(result.scope?.mode==='selected'&&(requirements.some(r=>r.constraints?.anchoredKitchenExtension||r.constraints?.anchoredGroupExtension||Number.isFinite(r.constraints?.maxKitchenLegMm))||added.some(i=>i.kitchenExtension||i.groupExtension))){
   const full=projectToPlannerScene(snapshot),scope=new Set(result.scope.roomIds.map(String));
   const scene={...full,partialScope:true};for(const key of ['rooms','items','openings','electricalPoints','serviceAnchors'])scene[key]=full[key].filter(i=>scope.has(String(key==='rooms'?i.id:i.roomId)));
   scene.items=scene.items.map(i=>({...i,semanticType:existingFurnitureType({...i,semanticType:undefined})??i.semanticType}));
@@ -82,7 +82,7 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
   const prior=new Set(diagnosePlannerBaseline(full).issues.map(issueKey));
   if(checkApartmentAccess(full,[...full.items,...added],{width:DEFAULT_ROUTE_WIDTH,bathroomWidth:DEFAULT_BATHROOM_ROUTE_WIDTH}).issues.some(i=>!prior.has(issueKey(i))))throw new Error('planner_draft_not_valid');
  }
- if(!result.scope&&(result.request?.options?.completeKitchen||requirements.some(r=>r.constraints?.integratedFridge)||result.zoningAlternative)){
+ if(!result.scope&&(result.request?.options?.completeKitchen||requirements.some(r=>r.constraints?.integratedFridge||Number.isFinite(r.constraints?.maxKitchenLegMm))||result.zoningAlternative)){
   const scene=projectToPlannerScene(snapshot),items=[...scene.items,...added];
   if(!validateCandidate({items},scene,{requirements}).valid||!checkApartmentAccess(scene,items,{width:DEFAULT_ROUTE_WIDTH,bathroomWidth:DEFAULT_BATHROOM_ROUTE_WIDTH}).valid)throw new Error('planner_draft_not_valid');
  }

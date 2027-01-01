@@ -106,8 +106,14 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
       const extension=group.some(t=>t.req.constraints?.anchoredKitchenExtension);
       const generate=tasks=>extension?generateKitchenExtensions(room,tasks,occupied,reserved,anchors):generateKitchenLayouts(room,tasks,occupied,reserved,anchors,{step,allowCustom:request.options.allowCustomFurniture,cornerCatalog:catalog.filter(i=>i.roomId==null||same(i,room.id))});
       const all=generate(group);
-      const rows=all.length?all:required.length&&optional.length?generate(required):[];
-      for(const row of rows){const blocked=electricalObstructions(row.items,electrical);const skipped=group.filter(t=>!row.items.some(i=>i.id===`local-${t.req.id}-${t.j+1}`));next.push({items:[...state.items,...row.items],score:state.score+row.score+skipped.length*25+electricalPenalty(blocked),warnings:[...state.warnings,...row.warnings,...blocked,...skipped.map(t=>({code:'optional_not_placed',requirementId:t.req.id}))]});}
+      let rows=all;
+      if(!rows.length&&required.length&&optional.length){
+       // Under a hard size cap, try retaining one optional module before
+       // dropping all optional equipment. Required appliances are unchanged.
+       if(group.some(t=>Number.isFinite(t.req.constraints?.maxKitchenLegMm))&&optional.length>1)for(const t of optional){const trial=generate([...required,t]);if(trial.length)rows.push(...trial);}
+       if(!rows.length)rows=generate(required);
+      }
+      for(const row of rows){const blocked=electricalObstructions(row.items,electrical);const skipped=group.filter(t=>!row.items.some(i=>i.id===`local-${t.req.id}-${t.j+1}`));next.push({items:[...state.items,...row.items],score:state.score+row.score+skipped.length*25+electricalPenalty(blocked),warnings:[...state.warnings,...row.warnings,...blocked,...skipped.map(t=>({code:'optional_not_placed',requirementId:t.req.id,semanticType:t.req.semanticType,roomId:room.id}))]});}
       if(!required.length)next.push({...state,score:state.score+25,warnings:[...state.warnings,...optional.map(t=>({code:'optional_not_placed',requirementId:t.req.id}))]});
     }
     if(!next.length)return [{id:'apartment-kitchen-infeasible',items:beam[0].items,unresolved:required.map(t=>({code:group.some(t=>t.req.constraints?.anchoredKitchenExtension)?'kitchen_extension_no_fit':'no_connected_kitchen_run',roomId:room.id,requirementId:t.req.id}))}];

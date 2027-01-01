@@ -2,6 +2,7 @@
  * All dimensions come from editor stock; appliance-specific installation,
  * ventilation and electrical connection still require review. */
 import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,validBox} from './geometry.mjs';
+import {kitchenLengthIssues} from './kitchen-row.mjs';
 import {wallInterval} from './custom-fit.mjs';
 import {checkApartmentAccess} from './access-routes.mjs';
 import {electricalObstructions} from './electrical-access.mjs';
@@ -57,7 +58,7 @@ export function completeKitchenVariant(request,variant,config={}){
    const make=(role,host,wall,start,model)=>({...model,...wallBox(wall,start,model.w,model.d,project(wall,host).back),id:'local-kitchen-completion-'+role+'-'+host.id,rot:wall.ang,rotation:wall.ang,catalogId:model.id,roomId:room.id,semanticType:semantics[role],kitchenGroup:group,kitchenLayout:host.kitchenLayout,wallIndex:wall.i,kitchenCompletionRole:role,kitchenCompletionHostId:host.id,generatedBy:'local-planner',...(role==='tower'?{mount:0,ovOn:true,mwOn:true,frontClearance:1000}:{})});
    const accept=p=>{
     const trial=[...items,p];
-    if(items.some(i=>i.id===p.id)||validateKitchenCompletion(scene,trial,request.requirements).length||electricalObstructions([p],scene.electricalPoints??[]).length)return false;
+    if(items.some(i=>i.id===p.id)||kitchenLengthIssues(scene,trial,request.requirements).length||validateKitchenCompletion(scene,trial,request.requirements).length||electricalObstructions([p],scene.electricalPoints??[]).length)return false;
     const next=checkApartmentAccess(scene,trial,{width:config.routeWidth??650,bathroomWidth:config.bathroomRouteWidth??550});
     if(!next.valid)return false;
     items.push(p);access=next;added++;return true;

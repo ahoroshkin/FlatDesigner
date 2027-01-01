@@ -6,6 +6,7 @@ import {wallsOf} from './geometry.mjs';
 import {internalCorners,internalUCHains} from './kitchen-row.mjs';
 export function validateKitchenSelection(room,c={}){
  const walls=wallsOf(room).filter(w=>!w.open),mode=c.kitchenLayout??(c.wallRangesMm?(c.wallRangesMm.length===3?'U':'L'):c.wallRangeMm?'straight':'auto'),single=c.wallRangeMm,multiple=c.wallRangesMm;
+ if(c.maxKitchenLegMm!=null&&(!Number.isInteger(c.maxKitchenLegMm)||c.maxKitchenLegMm<1200||c.maxKitchenLegMm>20000))throw new Error('invalid_kitchen_length');
  if(!['auto','straight','L','U'].includes(mode))throw new Error('invalid_kitchen_layout');
  if(single&&multiple)throw new Error('invalid_kitchen_range');
  const ranges=multiple??(single?[single]:[]);
@@ -87,13 +88,16 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
   for(const t of equipment)add(id,t,1,'required',choices[t]);
  }
  for(const id of get('kitchen')){
-   const supplied=kitchenConstraints[id]??{},c={...supplied,...(supplied.kitchenLayout==null&&(supplied.wallRangeMm||supplied.wallRangesMm)?{kitchenLayout:supplied.wallRangesMm?(supplied.wallRangesMm.length===3?'U':'L'):'straight'}:{})},fit=options.allowCustomFurniture===true&&(c.fitWidth&&(c.wallRangeMm||c.wallRangesMm)||c.kitchenLayout==='U');
+   const supplied=kitchenConstraints[id]??{},shared=get('living').includes(id)||get('hallway').includes(id),autoLimit=shared&&supplied.kitchenLengthMode==='auto'?(scenario==='rental'||scenario==='two-students'?2800:3400):undefined,c={...supplied,...(autoLimit!=null&&supplied.maxKitchenLegMm==null?{maxKitchenLegMm:autoLimit}:{}),...(supplied.kitchenLayout==null&&(supplied.wallRangeMm||supplied.wallRangesMm)?{kitchenLayout:supplied.wallRangesMm?(supplied.wallRangesMm.length===3?'U':'L'):'straight'}:{})},fit=options.allowCustomFurniture===true&&(c.fitWidth&&(c.wallRangeMm||c.wallRangesMm)||c.kitchenLayout==='U');
    validateKitchenSelection(rooms.find(r=>String(r.id)===id),c);
    // Only the prep units may be resized. Common span/utility restrictions
    // apply to every appliance, but never mark appliances as custom.
-   const {fitWidth,fillSpan,...fixed}=c;
+   const {fitWidth,fillSpan,kitchenLengthMode,...fixed}=c;
    for(const t of ['refrigerator','kitchen-sink','cooktop'])add(id,t,1,'required',t==='refrigerator'&&options.integratedFridge===true?{...fixed,integratedFridge:true}:fixed);
-   add(id,'base-cabinet',2,'required',fit?{...fixed,fitWidth:fitWidth??{minMm:350,maxMm:1100},fillSpan:!!(c.wallRangeMm||c.wallRangesMm)}:fixed,fit?'custom_allowed':'catalog_fixed');
+   const prep=fit?{...fixed,fitWidth:fitWidth??{minMm:350,maxMm:1100},fillSpan:!!(c.wallRangeMm||c.wallRangesMm)}:fixed,policy=fit?'custom_allowed':'catalog_fixed';
+   const compact=Number.isFinite(c.maxKitchenLegMm);
+   add(id,'base-cabinet',compact?1:2,'required',prep,policy);
+   if(compact)add(id,'base-cabinet',1,'optional',prep,policy,'-extra');
    add(id,'dishwasher',1,scenario==='family'?'required':'optional',fixed);
  }
  for(const id of get('living'))add(id,'sofa',1,scenario==='two-students'?'optional':'required',{viewingTV:true});
