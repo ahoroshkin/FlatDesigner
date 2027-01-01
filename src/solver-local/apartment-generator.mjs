@@ -1,7 +1,7 @@
 import {completeKitchenVariant} from './kitchen-completion.mjs';
 import {generateGroupExtension,validateGroupExtensions,extensionPullout} from './group-extension.mjs';
 import {DEFAULT_ROUTE_WIDTH,DEFAULT_BATHROOM_ROUTE_WIDTH} from './baseline.mjs';
-import {hallwayPlacement,hallwayAnchor} from './hallway-zone.mjs';
+import {hallwayPlacement,hallwayAnchor,integrateHallwayShoes} from './hallway-zone.mjs';
 import {bedroomPoseAlternatives} from './bedroom-group.mjs';
 import {viewingPoseAlternatives,validateViewingGroups,freestandingViewingSofas} from './viewing-group.mjs';
 import {generateDiningGroups,diningPullout} from './dining-group.mjs';
@@ -32,7 +32,8 @@ function visibleGroups(state,majorOnly){
  return groups;
 }
 const angleDistance=(a,b)=>Math.abs(((Number(a.ang??a.rot??0)-Number(b.ang??b.rot??0)+540)%360)-180);
-const closePlacement=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<450&&angleDistance(a,b)<45&&!(a.wallIndex!=null&&b.wallIndex!=null&&a.wallIndex!==b.wallIndex);
+const differentCapacity=(a,b)=>['wardrobe','desk'].includes(type(a))&&(Math.abs(a.w-b.w)>=300||Math.abs(a.d-b.d)>=150);
+const closePlacement=(a,b)=>!differentCapacity(a,b)&&Math.hypot(a.x-b.x,a.y-b.y)<450&&angleDistance(a,b)<45&&!(a.wallIndex!=null&&b.wallIndex!=null&&a.wallIndex!==b.wallIndex);
 export function equivalentLayout(a,b){
  let ga=visibleGroups(a,true),gb=visibleGroups(b,true);
  if(!ga.size&&!gb.size){ga=visibleGroups(a,false);gb=visibleGroups(b,false);}
@@ -88,11 +89,14 @@ function candidatePoses(room,item,occupied,zones,step,req,customEnabled,clearWid
     const t=(pose.x-wall.a[0])*wall.u[0]+(pose.y-wall.a[1])*wall.u[1];
     const g=Math.min(t-pose.w/2,wall.len-t-pose.w/2);
     // Keep room for the return of a desk at the cabinet end.
-    if(g>=500&&g<=700)candidate.score-=8;
+    if(g>=500&&g<=700)candidate.score-=8;candidate.score-=Math.min(8,Math.max(0,pose.w-700)/100);
    }
-   if(req.constraints?.bedroomWorkplace&&pose.semanticType==='desk')candidate.score+=bedroomWorkplaceScore(room,pose,occupied.find(i=>i.semanticType==='wardrobe'&&same(i,room.id)));
+   if(req.constraints?.bedroomWorkplace&&pose.semanticType==='desk'){
+    pose.workplaceClearanceMm=700;pose.frontClearance=700;
+    candidate.score+=bedroomWorkplaceScore(room,pose,occupied.find(i=>i.semanticType==='wardrobe'&&same(i,room.id)))-Math.min(3,Math.max(0,pose.w-900)/150);
+   }
    if(!boxInRoom(pose,room)||occupied.some(o=>overlap(pose,o))||zones.some(z=>boxesOverlap(pose,z)))continue;
-   const access=front(pose);if(access&&(!boxInRoom(access,room)||occupied.some(o=>overlap(access,o))))continue;
+   const access=front(pose);if(access&&(!boxInRoom(access,room)||occupied.some(o=>overlap(access,o))||(pose.workplaceClearanceMm&&zones.some(z=>z.kind==='portal'&&boxesOverlap(access,z)))))continue;
    if(occupied.some(o=>{const f=front(o);return f&&validBox(f)&&overlap(pose,f);}))continue;
    if(!hasLocalApproaches(room,[...occupied,pose],zones,clearWidth))continue;
    if(req.constraints?.bathroomService){const service=bathroomServiceAssessment(pose,anchors);candidate.score+=service.score;candidate.serviceWarning=service.warning;}
@@ -118,7 +122,8 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
   const grouped=new Set(kitchenTasks.flat());
   // Larger required objects first; optional objects cannot displace them.
   const hallOrder=r=>r.constraints?.bedroomStorage?-2:r.constraints?.bedroomWorkplace?-1:r.constraints?.hallway?({wardrobe:1,'shoe-cabinet':2,'coat-hook':3,'hallway-mirror':4,bench:5}[r.semanticType]??6):0;
-  tasks.sort((a,b)=>Number(a.req.priority==='optional')-Number(b.req.priority==='optional')||hallOrder(a.req)-hallOrder(b.req)||Math.max(...b.matches.map(i=>i.w*i.d))-Math.max(...a.matches.map(i=>i.w*i.d)));
+  const later=r=>Number(r.priority==='optional'&&!r.constraints?.bedroomWorkplace);
+  tasks.sort((a,b)=>later(a.req)-later(b.req)||hallOrder(a.req)-hallOrder(b.req)||Math.max(...b.matches.map(i=>i.w*i.d))-Math.max(...a.matches.map(i=>i.w*i.d)));
   const zoningWarnings=request.requirements.filter(r=>r.semanticType==='bed'&&r.constraints?.sharedKitchenSleeping===true).map(r=>({code:'shared_kitchen_sleeping_review',roomId:r.roomId,requirementId:r.id}));for(const r of request.requirements.filter(r=>r.constraints?.sharedFamilyBedroom))zoningWarnings.push({code:'shared_family_bedroom_review',roomId:r.roomId,requirementId:r.id});
   let beam=[{items:[...fixed],score:0,warnings:[...optionalMissing,...zoningWarnings]}];
   for(const group of kitchenTasks){const room=group[0].room,next=[],required=group.filter(t=>t.req.priority!=='optional'),optional=group.filter(t=>t.req.priority==='optional');
@@ -235,7 +240,7 @@ async function recoverHallway(request,variant,config){
    break;
   }
  }
- return recovered?{...variant,items,access,score,warnings,requiresReview:true,acceptedForProject:false}:variant;
+ return integrateHallwayShoes(request,recovered?{...variant,items,access,score,warnings,requiresReview:true,acceptedForProject:false}:variant);
 }
 
 export function createApartmentGenerator(config={}){

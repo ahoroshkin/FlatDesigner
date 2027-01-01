@@ -27,6 +27,11 @@ export function validateCandidate(candidate = {}, snapshot = {}, {strict = true,
     if (!i.plannerFixed&&sameRoom(i,o)&&boxesOverlap(i,o)) issues.push({code:'opening_overlap', items:[i.id,o.id ?? null]});
   // Independently verify the dining group, including the reserved chair pull-out.
   const proposed=items.filter(i=>i&&!i.plannerFixed);
+  for(const i of proposed.filter(i=>i.workplaceClearanceMm!=null||requirements.some(r=>r.id===i.requirementId&&r.constraints?.bedroomWorkplace))){
+    const a=Number(i.ang??i.rot??i.rotation??0)*Math.PI/180,z=(i.d+700)/2;
+    const reserve={...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:700};
+    if(i.semanticType!=='desk'||i.workplaceClearanceMm!==700||i.frontClearance!==700||!rooms.has(String(i.roomId))||!boxInRoom(reserve,rooms.get(String(i.roomId)))||items.some(o=>o!==i&&sameRoom(o,i)&&heightOverlap(o,reserve)&&boxesOverlap(o,reserve))||(snapshot.openings??[]).some(o=>o.kind==='portal'&&sameRoom(o,i)&&boxesOverlap(o,reserve)))issues.push({code:'workplace_clearance_obstructed',item:i.id});
+  }
   for(const i of proposed.filter(i=>requirements.some(r=>r.id===i.requirementId&&r.constraints?.integratedFridge&&r.semanticType==='refrigerator'))){
     if(i.type!=='kpenfr'||i.integratedFridge!==true||i.planningTemplate!==true||i.planningTemplateId!=='template-integrated-fridge'||i.catalogId!=null)issues.push({code:'invalid_integrated_fridge_template',item:i.id});
   }

@@ -34,6 +34,11 @@ export function hallwayPlacement(room,pose,zones,constraints,items=[]){
 }
 export function validateHallwayPlacements(scene,items,requirements=[]){
  const issues=[];
+ const integrated=items.filter(i=>!i.plannerFixed&&i.integratedShoeRequirementId!=null);
+ for(const i of integrated){
+  const r=requirements.find(r=>r.id===i.integratedShoeRequirementId);
+  if(!canIntegrateShoes(i)||i.wfill!=='hallcombo'||i.customFurniture!==true||i.catalogId!=null||!r||r.semanticType!=='shoe-cabinet'||r.priority!=='optional'||r.quantity!==1||!r.constraints?.hallway||!same(i,r.roomId)||items.some(o=>o!==i&&same(o,i.roomId)&&(o.semanticType==='shoe-cabinet'||o.integratedShoeRequirementId===i.integratedShoeRequirementId)))issues.push({code:'invalid_integrated_shoe_storage',item:i.id});
+ }
  for(const i of items.filter(i=>i&&!i.plannerFixed&&(i.hallwayRole||requirements.some(r=>r.id===i.requirementId&&r.constraints?.hallway)))){
   const room=(scene.rooms??[]).find(r=>same(i,r.id)),req=requirements.find(r=>r.id===i.requirementId);
   const shared=req?.constraints?.hallwayShared??i.hallwayShared;
@@ -45,4 +50,26 @@ export function validateHallwayPlacements(scene,items,requirements=[]){
   if((anchor?.id??null)!==i.hallwayEntryId)issues.push({code:'hallway_entry_mismatch',item:i.id});
  }
  return issues;
+}
+
+// The lower shoe compartment shares the cabinet footprint; no extra floor
+// item is invented. This is a new made-to-measure design, never a retail SKU.
+export function canIntegrateShoes(i){
+ return !i.plannerFixed&&i.hallwayRole==='wardrobe'&&['wardrobe','hall'].includes(i.type)&&i.w>=700&&i.d>=500&&i.h>=2100&&!(Number(i.mount)>0);
+}
+export function integrateHallwayShoes(request,variant){
+ if(!request.options.allowCustomFurniture)return variant;
+ let items=[...variant.items],warnings=[...variant.warnings],score=variant.score,changed=false;
+ for(const req of request.requirements.filter(r=>r.constraints?.hallway&&r.semanticType==='shoe-cabinet'&&r.priority==='optional'&&r.quantity===1)){
+  if(items.some(i=>same(i,req.roomId)&&(i.semanticType==='shoe-cabinet'||i.integratedShoeRequirementId===req.id)))continue;
+  const ward=items.filter(i=>same(i,req.roomId)&&canIntegrateShoes(i)).sort((a,b)=>b.w-a.w)[0];if(!ward)continue;
+  const {sku,article,price,productUrl,url,merchant,productId,...base}=ward;
+  const item={...base,n:'Шкаф прихожей · одежда и обувь',catalogId:null,templateCatalogId:ward.templateCatalogId??ward.catalogId??null,customFurniture:true,wfill:'hallcombo',integratedShoeRequirementId:req.id};
+  items=items.map(i=>i===ward?item:i);
+  warnings=warnings.filter(w=>!(w.requirementId===req.id&&['hallway_item_not_placed','optional_inventory_deferred','optional_not_placed','optional_catalog_or_room_missing'].includes(w.code)));
+  warnings.push({code:'hallway_shoes_integrated',roomId:ward.roomId,itemId:ward.id,requirementId:req.id});
+  if(!warnings.some(w=>w.itemId===ward.id&&w.code==='custom_furniture_measurement_required'))warnings.push({code:'custom_furniture_measurement_required',itemId:ward.id,widthMm:ward.w});
+  score-=20;changed=true;
+ }
+ return changed?{...variant,items,warnings,score,requiresReview:true,acceptedForProject:false}:variant;
 }
