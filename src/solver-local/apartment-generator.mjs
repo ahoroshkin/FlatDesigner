@@ -9,17 +9,17 @@ import {electricalObstructions,electricalPenalty} from './electrical-access.mjs'
 /* Local, bounded beam search over the actual wall segments of every room.
  * Catalog dimensions stay fixed. A later custom-fit policy can supply measured
  * alternatives explicitly; the search itself never silently resizes a SKU. */
-import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,validBox} from './geometry.mjs';
+import {wallsOf,wallBox,boxInRoom,boxesOverlap,heightOverlap,validBox,boxPolygon} from './geometry.mjs';
 import {generateKitchenExtensions} from './kitchen-extension.mjs';
 import {generateKitchenLayouts,kitchenRole} from './kitchen-row.mjs';
 import {checkApartmentAccess,hasLocalApproaches,roomRouteWidth} from './access-routes.mjs';
-import {fitCabinetSpans,wallInterval,freeWallSpans,fitAutomaticStorage} from './custom-fit.mjs';
+import {fitCabinetSpans,wallInterval,freeWallSpans,fitAutomaticStorage,nicheStorageScore} from './custom-fit.mjs';
 import {validateCandidate} from './validator.mjs';
 import {candidateInventory,diverseInventory,inventoryPenalty} from './catalog-fit.mjs';
 const same=(i,r)=>String(i.roomId)===String(r);
 const type=i=>String(i.semanticType??i.type??'');
 const overlap=(a,b)=>boxesOverlap(a,b)&&heightOverlap(a,b);
-const layoutKey=state=>state.items.filter(i=>!i.plannerFixed).map(i=>`${i.id}:${i.roomId}:${i.wallIndex??('free-'+i.viewingAnchorWall)}:${i.w}x${i.d}:${i.diningLayout??''}:${(i.groupExtension||i.sharedStudyRoom)?[Math.round(i.x/100),Math.round(i.y/100),Math.round(i.ang/5)].join(','):''}`).join('|');
+const layoutKey=state=>state.items.filter(i=>!i.plannerFixed).map(i=>`${i.id}:${i.roomId}:${i.wallIndex??('free-'+i.viewingAnchorWall)}:${i.w}x${i.d}:${i.diningLayout??''}:${(i.groupExtension||i.sharedStudyRoom||i.bedroomStorage)?[Math.round(i.x/100),Math.round(i.y/100),Math.round(i.ang/5)].join(','):''}`).join('|');
 const kitchenKey=state=>state.items.filter(i=>i.kitchenGroup).map(i=>`${i.roomId}:${i.wallIndex}:${i.kitchenRole}`).join('|');
 // Compare visible placement rather than catalog IDs, generated IDs, or mm-level
 // changes. Interchangeable units are matched geometrically, not by task order.
@@ -58,19 +58,39 @@ export function bathroomServiceAssessment(pose,anchors){
  const missing=[],distances={};for(const kind of ['water','sewer']){const candidates=byKind(kind);if(!candidates.length)missing.push(kind);else distances[kind]=Math.round(Math.min(...candidates.map(p=>Math.hypot(back.x-p.x,back.y-p.y))));}
  return {score:Object.values(distances).reduce((a,b)=>a+b,0)/1000,warning:{code:missing.length?'bathroom_service_unverified':'bathroom_service_route_unverified',roomId:pose.roomId,itemId:pose.id,semanticType:pose.semanticType,missing,distancesMm:distances}};
 }
+export function bedroomWorkplaceScore(room,desk,wardrobe){
+ if(!wardrobe)return 0;
+ const walls=wallsOf(room),a=walls.find(w=>w.i===desk.wallIndex),b=walls.find(w=>w.i===wardrobe.wallIndex);
+ if(!a||!b||a.i===b.i)return 1;
+ const perpendicular=Math.abs(a.u[0]*b.u[0]+a.u[1]*b.u[1])<.08,adjacent=Math.hypot(a.a[0]-b.b[0],a.a[1]-b.b[1])<20||Math.hypot(a.b[0]-b.a[0],a.b[1]-b.a[1])<20;
+ if(!perpendicular||!adjacent)return 2;
+ const interval=(i,v)=>boxPolygon(i).map(p=>p[0]*v[0]+p[1]*v[1]);
+ const gap=v=>{const x=interval(desk,v),y=interval(wardrobe,v);return Math.max(0,Math.min(...x)-Math.max(...y),Math.min(...y)-Math.max(...x));};
+ const distance=Math.hypot(gap(a.u),gap(b.u));
+ return distance<=150?-25+distance/150:Math.min(5,distance/250);
+}
 function candidatePoses(room,item,occupied,zones,step,req,customEnabled,clearWidth,anchors=[]){
  const out=[];for(const wall of wallsOf(room)){
   const interval=wallInterval(wall,req);if(wall.open||!interval)continue;
   const [begin,end]=interval,max=end-item.w,starts=new Set([begin,max,(begin+max)/2]);
   for(let t=begin;t<=max;t+=step)starts.add(t);
   if(req.constraints?.bathroomService)for(const p of anchors.filter(p=>['water','sewer','wet'].includes(p.kind)&&Number.isFinite(p.x)&&Number.isFinite(p.y))){const start=(p.x-wall.a[0])*wall.u[0]+(p.y-wall.a[1])*wall.u[1]-item.w/2;if(start>=begin&&start<=max)starts.add(start);}
+  if(req.constraints?.bedroomStorage)for(const d of [500,600,700]){starts.add(begin+d);starts.add(max-d);}
   const fitting=req.constraints?.fillSpan===true;
   // Exact obstacle-bounded positions can be missed by a 100 mm search grid.
-  if(req.constraints?.hallway||req.constraints?.sharedStudyRoom)for(const [a,b] of freeWallSpans(wall,item,occupied,zones,interval))if(b-a>=item.w){starts.add(a);starts.add(b-item.w);starts.add((a+b-item.w)/2);}
+  if(req.constraints?.hallway||req.constraints?.sharedStudyRoom||req.constraints?.bedroomWorkplace||req.constraints?.bedroomStorage)for(const [a,b] of freeWallSpans(wall,item,occupied,zones,interval))if(b-a>=item.w){starts.add(a);starts.add(b-item.w);starts.add((a+b-item.w)/2);}
   const candidates=fitting?fitCabinetSpans(room,wall,item,req,occupied,zones,customEnabled):max<begin?[]:[...starts].map(start=>({pose:{...item,...wallBox(wall,start,item.w,item.d,3),wallIndex:wall.i},score:Math.min(200,Math.min(start-begin,max-start))/100,wall:wall.i}));
   if(!fitting&&req.constraints?.autoFitStorage===true)candidates.push(...fitAutomaticStorage(room,wall,item,req,occupied,zones,customEnabled));
   for(const candidate of candidates){const {pose}=candidate;pose.rot=pose.rotation=pose.ang;
-   if(req.constraints?.hallway){const zone=hallwayPlacement(room,pose,zones,req.constraints);if(!zone)continue;Object.assign(pose,zone.meta);candidate.score+=zone.score;if(pose.customFurniture)candidate.score-=Math.min(3,pose.w/600);}
+   if(req.constraints?.hallway){const zone=hallwayPlacement(room,pose,zones,req.constraints,occupied);if(!zone)continue;Object.assign(pose,zone.meta);candidate.score+=zone.score;if(pose.customFurniture)candidate.score-=Math.min(3,pose.w/600);if(pose.semanticType==='wardrobe')candidate.score+=nicheStorageScore(room,pose);}
+   if(req.constraints?.bedroomStorage){
+    pose.bedroomStorage=true;
+    const t=(pose.x-wall.a[0])*wall.u[0]+(pose.y-wall.a[1])*wall.u[1];
+    const g=Math.min(t-pose.w/2,wall.len-t-pose.w/2);
+    // Keep room for the return of a desk at the cabinet end.
+    if(g>=500&&g<=700)candidate.score-=8;
+   }
+   if(req.constraints?.bedroomWorkplace&&pose.semanticType==='desk')candidate.score+=bedroomWorkplaceScore(room,pose,occupied.find(i=>i.semanticType==='wardrobe'&&same(i,room.id)));
    if(!boxInRoom(pose,room)||occupied.some(o=>overlap(pose,o))||zones.some(z=>boxesOverlap(pose,z)))continue;
    const access=front(pose);if(access&&(!boxInRoom(access,room)||occupied.some(o=>overlap(access,o))))continue;
    if(occupied.some(o=>{const f=front(o);return f&&validBox(f)&&overlap(pose,f);}))continue;
@@ -97,7 +117,7 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
   const kitchenTasks=[...kitchenGroups.values()].filter(g=>g.length>1||g.some(t=>t.req.constraints?.anchoredKitchenExtension||['wet','dish','cook'].includes(kitchenRole(t.req))));
   const grouped=new Set(kitchenTasks.flat());
   // Larger required objects first; optional objects cannot displace them.
-  const hallOrder=r=>r.constraints?.hallway?({wardrobe:1,'shoe-cabinet':2,'coat-hook':3,'hallway-mirror':4,bench:5}[r.semanticType]??6):0;
+  const hallOrder=r=>r.constraints?.bedroomStorage?-2:r.constraints?.bedroomWorkplace?-1:r.constraints?.hallway?({wardrobe:1,'shoe-cabinet':2,'coat-hook':3,'hallway-mirror':4,bench:5}[r.semanticType]??6):0;
   tasks.sort((a,b)=>Number(a.req.priority==='optional')-Number(b.req.priority==='optional')||hallOrder(a.req)-hallOrder(b.req)||Math.max(...b.matches.map(i=>i.w*i.d))-Math.max(...a.matches.map(i=>i.w*i.d)));
   const zoningWarnings=request.requirements.filter(r=>r.semanticType==='bed'&&r.constraints?.sharedKitchenSleeping===true).map(r=>({code:'shared_kitchen_sleeping_review',roomId:r.roomId,requirementId:r.id}));for(const r of request.requirements.filter(r=>r.constraints?.sharedFamilyBedroom))zoningWarnings.push({code:'shared_family_bedroom_review',roomId:r.roomId,requirementId:r.id});
   let beam=[{items:[...fixed],score:0,warnings:[...optionalMissing,...zoningWarnings]}];

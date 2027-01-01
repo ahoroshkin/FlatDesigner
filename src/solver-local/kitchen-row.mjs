@@ -58,7 +58,7 @@ export function generateKitchenRows(room,tasks,occupied,reserved,anchors,{step=1
  if(tasks.some(t=>t.req.constraints?.wallRangesMm!=null))return [];
  const allowed=tasks.map(t=>t.req.constraints?.allowedWallIndices).filter(Array.isArray),wetAnchors=anchors.filter(a=>['water','sewer','wet'].includes(a.kind)&&Number.isFinite(a.x)&&Number.isFinite(a.y));
  const ranges=tasks.map(t=>t.req.constraints?.wallRangeMm).filter(r=>r&&Number.isFinite(r.start)&&Number.isFinite(r.end));
- const out=[];for(const choice of combos(tasks)){
+ const walls=wallsOf(room),corners=walls.flatMap(a=>{const b=walls.find(w=>w.i===(a.i+1)%roomPolygon(room).length);return b&&!a.open&&!b.open&&(-a.u[0]*b.n[0]-a.u[1]*b.n[1])>.98&&(b.u[0]*a.n[0]+b.u[1]*a.n[1])>.98?[{a,b}]:[];}),out=[];for(const choice of combos(tasks)){
    // Upper or freestanding built-in appliance geometry is not a complete floor unit.
    if(choice.some(i=>(Number(i.mount)||0)>0))continue;
    const original=ordered(choice);
@@ -80,7 +80,7 @@ export function generateKitchenRows(room,tasks,occupied,reserved,anchors,{step=1
     if(wi>=0&&ci>=0&&base.slice(wi+1,ci).filter(i=>i.kitchenRole==='prep').reduce((s,i)=>s+i.w,0)<300)continue;
     const width=base.reduce((s,i)=>s+i.w,0),end=limit-width;
     if(end<begin||width>cap+1e-5)continue;
-    const starts=[begin,end,(begin+end)/2];for(let x=begin;x<=end;x+=Math.max(50,step))starts.push(x);
+    const starts=[begin,end,(begin+end)/2,...[5,10,15,20,30,40,60,80].flatMap(g=>[begin+g,end-g])];for(let x=begin;x<=end;x+=Math.max(50,step))starts.push(x);
     // Exact starts at obstruction boundaries supplement the sampling grid.
     // The full row is still individually checked for collisions and front access.
     if(!fill){const envelope={d:Math.max(...base.map(i=>i.d)),h:Math.max(...base.map(i=>i.h)),mount:0};for(const [a,b] of freeWallSpans(wall,envelope,occupied,reserved,[begin,limit]))if(b-a>=width)starts.push(a,b-width,(a+b-width)/2);}
@@ -94,7 +94,11 @@ export function generateKitchenRows(room,tasks,occupied,reserved,anchors,{step=1
         if(row.some(p=>!boxInRoom(p,room)||(room.ceiling>0&&p.h>room.ceiling)||occupied.some(o=>overlap(p,o))||reserved.some(z=>boxesOverlap(p,z))||!boxInRoom(front(p),room)||occupied.some(o=>overlap(front(p),o))))continue;
         const service=serviceCheck(row,anchors,tasks,room);if(!service)continue;
         const {distance,warnings}=service;if(fill&&Number.isFinite(cap)&&width<target-1.01)warnings.push({code:'kitchen_capped_span_partial',roomId:room.id});
-        const score=(distance??0)/500+Math.min(start-begin,end-start)/3000;
+        const atStart=corners.some(c=>c.b.i===wall.i)&&begin<10,atEnd=corners.some(c=>c.a.i===wall.i)&&wall.len-limit<10;
+        const gap=Math.min(atStart?start-begin:Infinity,atEnd?end-start:Infinity),nearCorner=Math.min(start-begin,end-start);
+        // A genuine room corner is preferred to an arbitrary gap in the middle;
+        // an opening or explicitly bounded span remains authoritative.
+        const score=(distance??0)/500+(Number.isFinite(gap)?gap/12:applicable.length?nearCorner/3000:18+nearCorner/45)+(Number.isFinite(gap)&&((start-begin<=end-start?order[0]:order.at(-1)).kitchenRole==='cook')?1:0);
         out.push({items:row,score,wall:wall.i,warnings,width,layout:'straight',serviceDistanceMm:distance===null?null:Math.round(distance)});
       }
     }

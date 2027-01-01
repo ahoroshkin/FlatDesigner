@@ -1,6 +1,6 @@
 /* A custom proposal is a new piece of furniture, not a resized retailer SKU.
  * Only explicitly enabled cabinet types and declared width bounds are eligible. */
-import {boxPolygon, wallBox, boxInRoom, heightOverlap, validBox} from './geometry.mjs';
+import {boxPolygon, wallBox, boxInRoom, heightOverlap, validBox, wallsOf, roomPolygon} from './geometry.mjs';
 const types=new Set(['wardrobe','base-cabinet','prep']);
 export function widthPolicy(req,enabled){
  const f=req.constraints?.fitWidth;
@@ -73,10 +73,34 @@ export function fitAutomaticStorage(room,wall,item,req,occupied,zones,enabled){
   const max=Math.min(policy.max,Math.floor(b-a+1e-6));
   // Try the complete free span and compact alternatives: filling every
   // millimetre can otherwise block the entry or a perpendicular approach.
-  const widths=[...new Set([max,Math.min(max,item.w),Math.min(max,800),Math.min(max,600),policy.min])].filter(w=>w<=max&&w>=policy.min);
+  const widths=[...new Set([max,...(storageNiches(room).some(n=>n.wallIndex===wall.i)?[20,40,60,80,100].map(g=>max-g):[]),Math.min(max,item.w),Math.min(max,800),Math.min(max,600),policy.min])].filter(w=>w<=max&&w>=policy.min);
   return widths.flatMap(w=>{
    const fitted=customWidth(item,w,policy);if(!fitted||!fitted.customFurniture)return [];
-   return [...new Set([a,b-w,(a+b-w)/2])].map(start=>({pose:{...fitted,...wallBox(wall,start,w,item.d,3),wallIndex:wall.i},score:.5+(max-w)/900,wall:wall.i})).filter(c=>boxInRoom(c.pose,room));
+   return [...new Set([a,b-w,(a+b-w)/2,...(req.constraints?.bedroomStorage?[500,550,600,650].flatMap(d=>[a+d,b-w-d]):[])])].filter(start=>start>=a&&start<=b-w).map(start=>({pose:{...fitted,...wallBox(wall,start,w,item.d,3),wallIndex:wall.i},score:.5+(max-w)/900,wall:wall.i})).filter(c=>boxInRoom(c.pose,room));
   });
  });
+}
+
+// Detect an actual recess: a back wall with two inward, nearly perpendicular
+// returns. Only rank measured geometry, never infer a recess from furniture.
+export function storageNiches(room){
+ const walls=wallsOf(room),n=roomPolygon(room).length,dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+ return walls.flatMap(w=>{
+  const a=walls.find(q=>q.i===(w.i+n-1)%n),b=walls.find(q=>q.i===(w.i+1)%n);
+  if(!a||!b||[a,w,b].some(q=>q.open)||w.len<450||w.len>3200)return [];
+  if(dot(a.u,w.n)>-.97||dot(b.u,w.n)<.97||dot(a.n,w.u)<.97||dot(b.n,w.u)>-.97)return [];
+  const before=walls.find(q=>q.i===(w.i+n-2)%n),after=walls.find(q=>q.i===(w.i+2)%n);
+  // A recess has at least one reflex mouth; don't confuse an ordinary
+  // rectangular room end with a niche.
+  if(!before||!after||!(dot(before.u,w.u)>.7||dot(after.u,w.u)>.7))return [];
+  const depth=Math.min(a.len,b.len);return depth>=400&&depth<=1200?[{wallIndex:w.i,widthMm:w.len,depthMm:depth}]:[];
+ });
+}
+export function nicheStorageScore(room,pose){
+ const niche=storageNiches(room).find(n=>n.wallIndex===pose.wallIndex);
+ if(!niche||pose.d>niche.depthMm+10)return 0;
+ // Prefer covering the back of the recess and using its depth (up to a
+ // normal cabinet depth). Penalize a tiny cabinet in an otherwise usable niche.
+ const widthGap=Math.max(0,niche.widthMm-12-pose.w),depthGap=Math.max(0,Math.min(600,niche.depthMm)-pose.d);
+ return -12+widthGap/65+depthGap/35;
 }

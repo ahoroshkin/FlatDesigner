@@ -74,9 +74,9 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
    if(requirements.some(r=>r.id===key))throw new Error('duplicate_scenario_requirement:'+key);
    requirements.push({id:key,roomId:id,semanticType:type,quantity,priority,constraints,sizePolicy});
  };
- const cupboard=(id,quantity=1,priority='required',compact=false)=>{
+ const cupboard=(id,quantity=1,priority='required',compact=false,bedroomStorage=false)=>{
    const explicit=wardrobeConstraints[id]??{},auto=options.allowCustomFurniture===true&&!explicit.fitWidth?{autoFitStorage:true,fitWidth:{minMm:700,maxMm:2400}}:{};
-   const c={...(compact?{allowCompactStudentWardrobe:true}:{}),...auto,...explicit};
+   const c={...(bedroomStorage?{bedroomStorage:true}:{}),...(compact?{allowCompactStudentWardrobe:true}:{}),...auto,...explicit};
    add(id,'wardrobe',quantity,priority,c,c.fitWidth?'custom_allowed':'catalog_fixed');
  };
  for(const id of get('bathroom')){
@@ -104,7 +104,7 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
  // A complete dining group, including seats; prefer the living/dining zone.
  const diningRoom=get('living')[0]??get('kitchen')[0];
  if(diningRoom!=null)add(diningRoom,'table',1,'optional',{diningSeats:scenario==='family'?Math.max(4,children+2):2});
- for(const id of get('adult-bedroom')){add(id,'bed',1,'required',{minWidthMm:1400,minMattressWidthMm:1400,allowCompactBed140:true,bedsideCount:2,sharedStudyRoom:get('child-bedroom').includes(id),sharedFamilyBedroom:get('child-bedroom').includes(id),...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});cupboard(id);if(scenario!=='rental'&&!get('child-bedroom').includes(id))add(id,'desk',1,'optional',{allowCompactDesk:true});}
+ for(const id of get('adult-bedroom')){add(id,'bed',1,'required',{minWidthMm:1400,minMattressWidthMm:1400,allowCompactBed140:true,bedsideCount:2,sharedStudyRoom:get('child-bedroom').includes(id),sharedFamilyBedroom:get('child-bedroom').includes(id),...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});const workplace=(scopeMode==='apartment'||scenario!=='rental'||get('study').includes(id))&&!get('child-bedroom').includes(id)&&!get('kitchen').includes(id);cupboard(id,1,'required',false,workplace);if(workplace)add(id,'desk',1,get('study').includes(id)?'required':'optional',{allowCompactDesk:true,allowNarrowStudyDesk:true,bedroomWorkplace:true});}
  if(scenario==='two-students'){
    const bedrooms=get('student-bedroom');
    for(const id of bedrooms){const count=bedrooms.length===1?2:1;add(id,'bed',count,'required',{maxWidthMm:1200,sharedStudyRoom:count>1,...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});add(id,'desk',count,'required',{allowCompactDesk:true,allowNarrowStudyDesk:true,sharedStudyRoom:count>1});cupboard(id,1,'required',true);}

@@ -27,7 +27,7 @@ const rooms={rooms:[rect('bath'),rect('kitchen'),rect('bed'),rect('kids')]},base
 const rental=buildScenarioRequest(rooms,{scenario:'rental',roomRoles:{...base,bed:['adult-bedroom']}});
 const students=buildScenarioRequest(rooms,{scenario:'two-students',roomRoles:{...base,bed:['student-bedroom']}});
 const family=buildScenarioRequest(rooms,{scenario:'family',children:2,roomRoles:{...base,bed:['adult-bedroom'],kids:['child-bedroom']}});
-assert.equal(rental.requirements.filter(r=>r.semanticType==='desk').length,0);assert.equal(students.requirements.find(r=>r.semanticType==='desk').quantity,2);assert.equal(students.requirements.find(r=>r.semanticType==='bed').constraints.maxWidthMm,1200);assert.equal(family.requirements.find(r=>r.roomId==='kids'&&r.semanticType==='bed').quantity,2);assert.equal(family.requirements.find(r=>r.semanticType==='dishwasher').priority,'required');
+assert.equal(rental.requirements.find(r=>r.semanticType==='desk').priority,'optional');assert.equal(students.requirements.find(r=>r.semanticType==='desk').quantity,2);assert.equal(students.requirements.find(r=>r.semanticType==='bed').constraints.maxWidthMm,1200);assert.equal(family.requirements.find(r=>r.roomId==='kids'&&r.semanticType==='bed').quantity,2);assert.equal(family.requirements.find(r=>r.semanticType==='dishwasher').priority,'required');
 assert.throws(()=>buildScenarioRequest(rooms,{roomRoles:base}),/adult_bedroom/);
 assert.throws(()=>buildScenarioRequest(rooms,{scenario:'family',children:2,roomRoles:{...base,bed:['adult-bedroom']}}),/child_bedroom/);
 console.log('PASS custom span, obstacles, disabled custom policy, immutable appliances, scenario inventory and validation');
