@@ -18,7 +18,7 @@ export function wallInterval(wall,req){
  const c=req.constraints??{};
  let r=c.wallRangeMm;
  if(c.wallRangesMm!=null){
-   if(r||!Array.isArray(c.wallRangesMm)||c.wallRangesMm.length!==2||new Set(c.wallRangesMm.map(q=>q?.wallIndex)).size!==2||c.wallRangesMm.some(q=>!Number.isInteger(q?.wallIndex)||!Number.isFinite(q.start)||!Number.isFinite(q.end)||q.start<0||q.end<=q.start))return null;
+   if(r||!Array.isArray(c.wallRangesMm)||![2,3].includes(c.wallRangesMm.length)||new Set(c.wallRangesMm.map(q=>q?.wallIndex)).size!==c.wallRangesMm.length||c.wallRangesMm.some(q=>!Number.isInteger(q?.wallIndex)||!Number.isFinite(q.start)||!Number.isFinite(q.end)||q.start<0||q.end<=q.start))return null;
    r=c.wallRangesMm.find(q=>q.wallIndex===wall.i);if(!r)return null;
  }
  if(Array.isArray(c.allowedWallIndices)&&!c.allowedWallIndices.includes(wall.i))return null;

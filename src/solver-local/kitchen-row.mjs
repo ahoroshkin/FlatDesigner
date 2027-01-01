@@ -100,23 +100,23 @@ export function internalCorners(room){
  return result;
 }
 const reqFor=(tasks,i)=>tasks.find(t=>t.req.id===i.requirementId)?.req;
-function legPose(wall,fromEnd,items,offset,room,tasks,back){
+function legPose(wall,fromEnd,items,offset,room,tasks,back,layout='L'){
  const out=[];let cursor=offset;
  for(const i of items){
    const at=fromEnd?wall.len-cursor-i.w:cursor,span=wallInterval(wall,reqFor(tasks,i));
    if(!span||at<span[0]-1e-5||at+i.w>span[1]+1e-5)return null;
-   const p={...i,...wallBox(wall,at,i.w,i.d,back),wallIndex:wall.i,kitchenLayout:'L',kitchenGroup:'kitchen-'+room.id,frontClearance:1000};
+   const p={...i,...wallBox(wall,at,i.w,i.d,back),wallIndex:wall.i,kitchenLayout:layout,kitchenGroup:'kitchen-'+room.id,frontClearance:1000};
    p.rot=p.rotation=p.ang;out.push(p);cursor+=i.w;
  }
  return out;
 }
 // Exact per-leg fit. Each task must carry the same two explicit measured
 // ranges; the shared corner model and appliances are never resized.
-function measuredCornerRanges(tasks){
+function measuredCornerRanges(tasks,count=2){
  const ranges=tasks[0]?.req.constraints?.wallRangesMm;
- if(!Array.isArray(ranges)||ranges.length!==2||new Set(ranges.map(r=>r?.wallIndex)).size!==2||ranges.some(r=>!Number.isInteger(r?.wallIndex)||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start))return null;
+ if(!Array.isArray(ranges)||ranges.length!==count||new Set(ranges.map(r=>r?.wallIndex)).size!==count||ranges.some(r=>!Number.isInteger(r?.wallIndex)||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start))return null;
  const key=rs=>JSON.stringify([...rs].sort((a,b)=>a.wallIndex-b.wallIndex).map(r=>[r.wallIndex,r.start,r.end]));
- return tasks.every(t=>!t.req.constraints?.wallRangeMm&&Array.isArray(t.req.constraints?.wallRangesMm)&&t.req.constraints.wallRangesMm.length===2&&t.req.constraints.wallRangesMm.every(r=>r&&Number.isInteger(r.wallIndex))&&key(t.req.constraints.wallRangesMm)===key(ranges))?ranges:null;
+ return tasks.every(t=>!t.req.constraints?.wallRangeMm&&Array.isArray(t.req.constraints?.wallRangesMm)&&t.req.constraints.wallRangesMm.length===count&&t.req.constraints.wallRangesMm.every(r=>r&&Number.isInteger(r.wallIndex))&&key(t.req.constraints.wallRangesMm)===key(ranges))?ranges:null;
 }
 function fitLeg(items,tasks,target,allowCustom){
  if(target<=0)return null;
@@ -187,10 +187,65 @@ export function generateCornerKitchens(room,tasks,occupied,reserved,anchors,{cor
  const buckets=new Map();for(const p of out.sort((a,b)=>a.score-b.score)){const key=p.wallIndices.join(',')+':'+p.items.map(i=>i.kitchenRole).join(',');if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(p);}
  const result=[];while(result.length<maxCandidates&&[...buckets.values()].some(a=>a.length))for(const b of buckets.values())if(b.length&&result.length<maxCandidates)result.push(b.shift());return result;
 }
+// Two consecutive, internal right angles: side A -> centre B -> side C.
+export function internalUCHains(room){
+ const corners=internalCorners(room);
+ return corners.flatMap(first=>corners.filter(second=>first.b.i===second.a.i&&first.a.i!==second.b.i&&first.a.n[0]*second.b.n[0]+first.a.n[1]*second.b.n[1]<-.999).map(second=>({first,second,walls:[first.a,first.b,second.b]})));
+}
+export function generateUKitchens(room,tasks,occupied,reserved,anchors,{cornerCatalog=[],maxCandidates=24,allowCustom=false}={}){
+ const fill=tasks.some(t=>t.req.constraints?.fillSpan===true),multi=tasks.some(t=>t.req.constraints?.wallRangesMm!=null),measured=multi?measuredCornerRanges(tasks,3):null;
+ if(multi&&!measured||fill&&!allowCustom||tasks.some(t=>t.req.constraints?.wallRangeMm))return [];
+ const models=cornerCatalog.filter(i=>i.type==='kcorn'&&i.id!=null&&i.w===i.d&&i.w>=600&&i.h>0&&!(Number(i.mount)>0)).sort((a,b)=>a.w-b.w).slice(0,3);
+ const out=[],chains=internalUCHains(room);
+ // Try several work orders, including putting a prep module at each bend.
+ const ordersFor=choice=>{
+  const g=Object.groupBy(choice,i=>i.kitchenRole),p=g.prep??[],cold=[...(g.tall??[]),...(g.cold??[])],wet=[...(g.dish??[]),...(g.wet??[])],cook=g.cook??[];
+  const alt=[...cornerOrders(choice),[...cold,...wet,...p,...cook],[...cold,...p.slice(0,1),...wet,...p.slice(1),...cook]];
+  return alt.flatMap(a=>[a,[...a].reverse()]).filter(validWorkOrder);
+ };
+ const makeCorner=(c,model,back,index)=>{
+  const size=model.w,corner={...model,id:'local-kitchen-corner-'+room.id+'-U'+index,roomId:room.id,semanticType:'corner-cabinet',catalogId:model.id,generatedBy:'local-planner',kitchenGroup:'kitchen-'+room.id,kitchenRole:'corner',kitchenLayout:'U',kitchenCorner:true,wallIndex:c.a.i,cornerWallIndices:[c.a.i,c.b.i],frontClearance:0,x:c.p[0]+(c.x[0]+c.y[0])*(back+size/2),y:c.p[1]+(c.x[1]+c.y[1])*(back+size/2),ang:Math.atan2(c.x[1],c.x[0])*180/Math.PI};
+  corner.rot=corner.rotation=corner.ang;return corner;
+ };
+ const width=items=>items.reduce((sum,i)=>sum+i.w,0);
+ const bendOK=(l,r)=>['wet','prep','cold','tall'].includes(l.kitchenRole)&&['wet','prep','cold','tall'].includes(r.kitchenRole)&&(l.kitchenRole==='prep'||r.kitchenRole==='prep');
+ for(const chain of chains)for(const model of models){
+  const [a,b,c]=chain.walls,back=chain.first.skew||chain.second.skew?8:6,joint=back===8?4:0,offset=back+model.w+joint;
+  if(tasks.some(t=>chain.walls.some(w=>!wallInterval(w,t.req))))continue;
+  const [ar,br,cr]=chain.walls.map(w=>measured?.find(r=>r.wallIndex===w.i));
+  if(measured&&(!ar||!br||!cr||ar.end<Math.floor(a.len)||br.start!==0||br.end<Math.floor(b.len)||cr.start!==0))continue;
+  const targets=[a.len-offset-Math.max(6,(ar?.start??0)+6),b.len-2*offset,Math.min(c.len-6,(cr?.end??c.len)-6)-offset];
+  if(targets.some(t=>t<300))continue;
+  const corners=[makeCorner(chain.first,model,back,1),makeCorner(chain.second,model,back,2)];
+  if(corners.some(p=>!usable(p,room,occupied,reserved))||overlap(...corners))continue;
+  for(const choice of combos(tasks)){
+   if(choice.some(i=>(Number(i.mount)||0)>0||i.d>model.w))continue;
+   for(const order of ordersFor(choice))for(let j=1;j<order.length-1;j++)for(let k=j+1;k<order.length;k++){
+    if(!bendOK(order[j-1],order[j])||!bendOK(order[k-1],order[k]))continue;
+    const groups=[order.slice(0,j),order.slice(j,k),order.slice(k)],wetLeg=groups.findIndex(g=>g.some(i=>i.kitchenRole==='wet')),dishLeg=groups.findIndex(g=>g.some(i=>i.kitchenRole==='dish'));
+    if(dishLeg>=0&&dishLeg!==wetLeg)continue;
+    // The middle must connect both corner cabinets; no floating or disconnected modules.
+    const fitted=groups.map((g,n)=>{const exact=fill||n===1?fitLeg(g,tasks,targets[n],allowCustom):null;return exact??(n!==1&&width(g)<=targets[n]+1e-5?g:null);});
+    if(fitted.some(g=>!g)||!validWorkOrder(fitted.flat())||Math.abs(width(fitted[1])-targets[1])>1.01)continue;
+    if(b.len-2*back-Math.max(...fitted[0].map(i=>i.d))-Math.max(...fitted[2].map(i=>i.d))<1000)continue;
+    const legs=[legPose(a,true,[...fitted[0]].reverse(),offset,room,tasks,back,'U'),legPose(b,false,fitted[1],offset,room,tasks,back,'U'),legPose(c,false,fitted[2],offset,room,tasks,back,'U')];
+    if(legs.some(l=>!l))continue;
+    const floor=legs.flat(),row=[...floor,...corners];
+    if(row.some(p=>!usable(p,room,occupied,reserved))||row.some((p,i)=>row.slice(i+1).some(q=>overlap(p,q))))continue;
+    if(floor.some(p=>!boxInRoom(front(p),room)||[...occupied,...row.filter(q=>q!==p)].some(q=>overlap(front(p),q))))continue;
+    const wet=serviceCheck(row,anchors,tasks,room);if(!wet)continue;
+    out.push({items:row,score:(wet.distance??0)/500+.4+(fill?([0,2].reduce((sum,n)=>sum+Math.max(0,targets[n]-width(fitted[n])),0))/1000:0),wall:a.i,wallIndices:chain.walls.map(w=>w.i),layout:'U',width:width(floor)+4*model.w,warnings:[...wet.warnings,{code:'kitchen_corner_measurement_required',roomId:room.id,wallIndices:chain.walls.map(w=>w.i),jointMm:joint},...(fill&&[0,2].some(n=>targets[n]-width(fitted[n])>1.01)?[{code:'kitchen_u_span_partial',roomId:room.id}]:[])],serviceDistanceMm:wet.distance===null?null:Math.round(wet.distance)});
+   }
+  }
+ }
+ const unique=new Map();for(const p of out.sort((a,b)=>a.score-b.score)){const key=p.wallIndices.join(',')+':'+p.items.map(i=>i.wallIndex+':'+i.kitchenRole+':'+i.w).join(',');if(!unique.has(key))unique.set(key,p);}
+ return [...unique.values()].slice(0,maxCandidates);
+}
 export function generateKitchenLayouts(room,tasks,occupied,reserved,anchors,options={}){
  const requested=[...new Set(tasks.map(t=>t.req.constraints?.kitchenLayout).filter(v=>v!=null))];
- if(requested.some(v=>!['straight','L','auto'].includes(v))||requested.filter(v=>v!=='auto').length>1)return [];
+ if(requested.some(v=>!['straight','L','U','auto'].includes(v))||requested.filter(v=>v!=='auto').length>1)return [];
  const mode=requested.find(v=>v!=='auto')??'auto',limit=options.maxCandidates??24;
+ if(mode==='U')return generateUKitchens(room,tasks,occupied,reserved,anchors,options);
  const straight=mode==='L'?[]:generateKitchenRows(room,tasks,occupied,reserved,anchors,options);
  const corner=mode==='straight'?[]:generateCornerKitchens(room,tasks,occupied,reserved,anchors,options);
  // Interleave distinct layouts before near-duplicates.

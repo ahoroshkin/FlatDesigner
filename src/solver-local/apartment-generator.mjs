@@ -21,6 +21,33 @@ const type=i=>String(i.semanticType??i.type??'');
 const overlap=(a,b)=>boxesOverlap(a,b)&&heightOverlap(a,b);
 const layoutKey=state=>state.items.filter(i=>!i.plannerFixed).map(i=>`${i.id}:${i.roomId}:${i.wallIndex??('free-'+i.viewingAnchorWall)}:${i.w}x${i.d}:${i.diningLayout??''}:${(i.groupExtension||i.sharedStudyRoom)?[Math.round(i.x/100),Math.round(i.y/100),Math.round(i.ang/5)].join(','):''}`).join('|');
 const kitchenKey=state=>state.items.filter(i=>i.kitchenGroup).map(i=>`${i.roomId}:${i.wallIndex}:${i.kitchenRole}`).join('|');
+// Compare visible placement rather than catalog IDs, generated IDs, or mm-level
+// changes. Interchangeable units are matched geometrically, not by task order.
+const accents=new Set(['chair','nightstand','hallway-mirror','coat-hook','bench']);
+function visibleGroups(state,majorOnly){
+ const groups=new Map();
+ for(const i of state.items.filter(i=>!i.plannerFixed&&!i.kitchenCompletionRole&&(!majorOnly||!accents.has(type(i))))){
+  const key=JSON.stringify([i.roomId,i.kitchenRole??type(i)]);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);
+ }
+ return groups;
+}
+const angleDistance=(a,b)=>Math.abs(((Number(a.ang??a.rot??0)-Number(b.ang??b.rot??0)+540)%360)-180);
+const closePlacement=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<450&&angleDistance(a,b)<45&&!(a.wallIndex!=null&&b.wallIndex!=null&&a.wallIndex!==b.wallIndex);
+export function equivalentLayout(a,b){
+ let ga=visibleGroups(a,true),gb=visibleGroups(b,true);
+ if(!ga.size&&!gb.size){ga=visibleGroups(a,false);gb=visibleGroups(b,false);}
+ if(ga.size!==gb.size)return false;
+ for(const [key,aa] of ga){
+  const bb=gb.get(key);if(!bb||aa.length!==bb.length)return false;
+  const match=Array(bb.length).fill(-1);
+  function assign(i,seen){for(let j=0;j<bb.length;j++)if(!seen.has(j)&&closePlacement(aa[i],bb[j])){seen.add(j);if(match[j]<0||assign(match[j],seen)){match[j]=i;return true;}}return false;}
+  if(aa.some((_,i)=>!assign(i,new Set())))return false;
+ }
+ return true;
+}
+export function distinctLayouts(candidates,limit){
+ const out=[];for(const c of candidates){if(out.some(v=>equivalentLayout(v,c)))continue;out.push(c);if(out.length>=limit)break;}return out;
+}
 const frontDepth=i=>Number(i.frontClearance??({wardrobe:600,dresser:600,'base-cabinet':1000,refrigerator:800,oven:800,dishwasher:900,'washing-machine':550,dryer:550,'laundry-column':550,sauna:700,toilet:550,sink:550,'shoe-cabinet':600,'hallway-mirror':700,'coat-hook':600,bench:600}[type(i)]??0));
 function front(i){if(i.groupExtension==='dining')return extensionPullout(i);if(i.diningRole==='chair')return diningPullout(i);const depth=frontDepth(i);if(!(depth>0))return null;const a=Number(i.ang??i.rot??i.rotation??0)*Math.PI/180,z=(i.d+depth)/2;return {...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:depth,...(['shoe-cabinet','hallway-mirror','coat-hook','bench'].includes(type(i))?{mount:0,h:1800}:{})};}
 // Rank by real saved water/sewer points only. Distance is a schematic
@@ -137,7 +164,7 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
   while([...kitchens.values()].some(b=>b.length))for(const b of kitchens.values())if(b.length)ordered.push(b.shift());
   const accepted=[],rejected=[];for(const state of ordered){
     const access=checkApartmentAccess(scene,state.items,{width:routeWidth,bathroomWidth:bathroomRouteWidth});
-    if(access.valid&&validateGroupExtensions(scene,request.requirements,state.items.filter(i=>!i.plannerFixed))){const customWarnings=state.items.filter(i=>i.customFurniture).map(i=>({code:'custom_furniture_measurement_required',itemId:i.id,widthMm:i.w}));const templateWarnings=state.items.filter(i=>i.planningTemplate).map(i=>({code:'furniture_envelope_confirmation_required',itemId:i.id,widthMm:i.w,depthMm:i.d,mattressWidthMm:i.mattressWidthMm,mattressLengthMm:i.mattressLengthMm,...(i.integratedFridge?{code:'integrated_fridge_installation_review'}:i.type==='sauna'?{code:'sauna_installation_review'}:{})}));const requiresReview=templateWarnings.length>0||customWarnings.length>0||state.warnings.some(w=>(w.code?.startsWith('kitchen_service')||w.code?.startsWith('bathroom_service'))||['kitchen_extension_review','kitchen_corner_measurement_required','shared_kitchen_sleeping_review','shared_family_bedroom_review','electrical_point_obstructed','dining_group_not_placed','viewing_group_not_placed','bedroom_nightstands_missing','hallway_zone_unconfirmed','hallway_item_not_placed','optional_inventory_deferred','kitchen_completion_installation_review','kitchen_hood_not_placed','kitchen_upper_storage_partial','kitchen_oven_tower_not_placed'].includes(w.code))||access.warnings.length>0;accepted.push({...state,access,warnings:[...state.warnings,...access.warnings,...customWarnings,...templateWarnings],requiresReview,acceptedForProject:!requiresReview,id:`apartment-local-${accepted.length+1}`,unresolved:[]});if(accepted.length>=request.options.maxVariants)break;}
+    if(access.valid&&validateGroupExtensions(scene,request.requirements,state.items.filter(i=>!i.plannerFixed))){if(accepted.some(v=>equivalentLayout(v,state)))continue;const customWarnings=state.items.filter(i=>i.customFurniture).map(i=>({code:'custom_furniture_measurement_required',itemId:i.id,widthMm:i.w}));const templateWarnings=state.items.filter(i=>i.planningTemplate).map(i=>({code:'furniture_envelope_confirmation_required',itemId:i.id,widthMm:i.w,depthMm:i.d,mattressWidthMm:i.mattressWidthMm,mattressLengthMm:i.mattressLengthMm,...(i.integratedFridge?{code:'integrated_fridge_installation_review'}:i.type==='sauna'?{code:'sauna_installation_review'}:{})}));const requiresReview=templateWarnings.length>0||customWarnings.length>0||state.warnings.some(w=>(w.code?.startsWith('kitchen_service')||w.code?.startsWith('bathroom_service'))||['kitchen_extension_review','kitchen_corner_measurement_required','shared_kitchen_sleeping_review','shared_family_bedroom_review','electrical_point_obstructed','dining_group_not_placed','viewing_group_not_placed','bedroom_nightstands_missing','hallway_zone_unconfirmed','hallway_item_not_placed','optional_inventory_deferred','kitchen_completion_installation_review','kitchen_hood_not_placed','kitchen_upper_storage_partial','kitchen_oven_tower_not_placed'].includes(w.code))||access.warnings.length>0;accepted.push({...state,access,warnings:[...state.warnings,...access.warnings,...customWarnings,...templateWarnings],requiresReview,acceptedForProject:!requiresReview,id:`apartment-local-${accepted.length+1}`,unresolved:[]});if(accepted.length>=request.options.maxVariants)break;}
     else rejected.push({...state,access,unresolved:access.valid?[{code:'group_extension_no_fit'}]:access.issues});
   }
   return accepted.length?accepted:[{...rejected[0],id:'apartment-access-infeasible'}];
@@ -228,7 +255,7 @@ export function createApartmentGenerator(config={}){
  };
  return async request=>{
   const scene=request.projectSnapshot,rooms=scene.rooms??[],fixed=scene.items??[];
-  if(rooms.length<=1)return search(request);
+  if(rooms.length<=1){const result=await search(request);return result.some(c=>c.access?.valid&&!c.unresolved?.length)?distinctLayouts(result,request.options.maxVariants):result;}
   if(request.requirements.some(r=>!rooms.some(room=>same({roomId:r.roomId},room.id))))return search(request);
   const roomVariants=[],fixedIds=new Set(fixed.map(i=>String(i.id))),newItems=items=>items.filter(i=>!fixedIds.has(String(i.id)));
   for(const room of rooms){
@@ -258,7 +285,8 @@ export function createApartmentGenerator(config={}){
   });
   const accepted=all.filter(v=>v.access.valid),ordered=[],groups=new Map();
   for(const state of accepted.sort((a,b)=>a.score-b.score)){const key=kitchenKey(state);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(state);}
-  while(ordered.length<request.options.maxVariants&&[...groups.values()].some(g=>g.length))for(const g of groups.values())if(g.length&&ordered.length<request.options.maxVariants)ordered.push(g.shift());
+  while([...groups.values()].some(g=>g.length))for(const g of groups.values())if(g.length)ordered.push(g.shift());
+  ordered.splice(0,ordered.length,...distinctLayouts(ordered,request.options.maxVariants));
   return ordered.length?ordered.map((state,i)=>({...state,id:`apartment-local-${i+1}`})):[{...all[0],id:'apartment-access-infeasible'}];
  };
 }

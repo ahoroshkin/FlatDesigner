@@ -3,19 +3,25 @@
  * Presets are editable design defaults, not legal or ergonomic standards. */
 import {plannerRequestFromProject} from './project-adapter.mjs';
 import {wallsOf} from './geometry.mjs';
-import {internalCorners} from './kitchen-row.mjs';
+import {internalCorners,internalUCHains} from './kitchen-row.mjs';
 export function validateKitchenSelection(room,c={}){
- const walls=wallsOf(room).filter(w=>!w.open),mode=c.kitchenLayout??(c.wallRangesMm?'L':c.wallRangeMm?'straight':'auto'),single=c.wallRangeMm,multiple=c.wallRangesMm;
- if(!['auto','straight','L'].includes(mode))throw new Error('invalid_kitchen_layout');
+ const walls=wallsOf(room).filter(w=>!w.open),mode=c.kitchenLayout??(c.wallRangesMm?(c.wallRangesMm.length===3?'U':'L'):c.wallRangeMm?'straight':'auto'),single=c.wallRangeMm,multiple=c.wallRangesMm;
+ if(!['auto','straight','L','U'].includes(mode))throw new Error('invalid_kitchen_layout');
  if(single&&multiple)throw new Error('invalid_kitchen_range');
  const ranges=multiple??(single?[single]:[]);
- if(!Array.isArray(ranges)||ranges.length>2||ranges.some(r=>{const w=walls.find(w=>w.i===r?.wallIndex);return !w||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start||r.end>w.len+1e-5;}))throw new Error('invalid_kitchen_range');
- if(ranges.length&&(mode==='auto'||mode==='straight'&&ranges.length!==1||mode==='L'&&ranges.length!==2))throw new Error('invalid_kitchen_range');
+ if(!Array.isArray(ranges)||ranges.length>3||new Set(ranges.map(r=>r?.wallIndex)).size!==ranges.length||ranges.some(r=>{const w=walls.find(w=>w.i===r?.wallIndex);return !w||!Number.isFinite(r.start)||!Number.isFinite(r.end)||r.start<0||r.end<=r.start||r.end>w.len+1e-5;}))throw new Error('invalid_kitchen_range');
+ if(ranges.length&&(mode==='auto'||mode==='straight'&&ranges.length!==1||mode==='L'&&ranges.length!==2||mode==='U'&&ranges.length!==3))throw new Error('invalid_kitchen_range');
  if(ranges.length===2){
   const pair=internalCorners(room).find(({a,b})=>ranges.some(r=>r.wallIndex===a.i)&&ranges.some(r=>r.wallIndex===b.i));
   if(!pair)throw new Error('invalid_kitchen_corner');
   const a=ranges.find(r=>r.wallIndex===pair.a.i),b=ranges.find(r=>r.wallIndex===pair.b.i);
   if(a.end<Math.floor(pair.a.len)||b.start!==0)throw new Error('kitchen_corner_ranges_must_touch');
+ }
+ if(ranges.length===3){
+  const chain=internalUCHains(room).find(c=>c.walls.every(w=>ranges.some(r=>r.wallIndex===w.i)));
+  if(!chain)throw new Error('invalid_kitchen_u');
+  const [a,b,d]=chain.walls.map(w=>ranges.find(r=>r.wallIndex===w.i));
+  if(a.end<Math.floor(chain.walls[0].len)||b.start!==0||b.end<Math.floor(chain.walls[1].len)||d.start!==0)throw new Error('kitchen_corner_ranges_must_touch');
  }
  if(ranges.length&&Array.isArray(c.allowedWallIndices)&&(c.allowedWallIndices.length!==ranges.length||ranges.some(r=>!c.allowedWallIndices.includes(r.wallIndex))))throw new Error('invalid_kitchen_range');
 }
@@ -81,13 +87,13 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
   for(const t of equipment)add(id,t,1,'required',choices[t]);
  }
  for(const id of get('kitchen')){
-   const supplied=kitchenConstraints[id]??{},c={...supplied,...(supplied.kitchenLayout==null&&(supplied.wallRangeMm||supplied.wallRangesMm)?{kitchenLayout:supplied.wallRangesMm?'L':'straight'}:{})},fit=options.allowCustomFurniture===true&&c.fitWidth&&(c.wallRangeMm||c.wallRangesMm);
+   const supplied=kitchenConstraints[id]??{},c={...supplied,...(supplied.kitchenLayout==null&&(supplied.wallRangeMm||supplied.wallRangesMm)?{kitchenLayout:supplied.wallRangesMm?(supplied.wallRangesMm.length===3?'U':'L'):'straight'}:{})},fit=options.allowCustomFurniture===true&&(c.fitWidth&&(c.wallRangeMm||c.wallRangesMm)||c.kitchenLayout==='U');
    validateKitchenSelection(rooms.find(r=>String(r.id)===id),c);
    // Only the prep units may be resized. Common span/utility restrictions
    // apply to every appliance, but never mark appliances as custom.
    const {fitWidth,fillSpan,...fixed}=c;
    for(const t of ['refrigerator','kitchen-sink','cooktop'])add(id,t,1,'required',t==='refrigerator'&&options.integratedFridge===true?{...fixed,integratedFridge:true}:fixed);
-   add(id,'base-cabinet',2,'required',fit?{...fixed,fitWidth,fillSpan:true}:fixed,fit?'custom_allowed':'catalog_fixed');
+   add(id,'base-cabinet',2,'required',fit?{...fixed,fitWidth:fitWidth??{minMm:350,maxMm:1100},fillSpan:!!(c.wallRangeMm||c.wallRangesMm)}:fixed,fit?'custom_allowed':'catalog_fixed');
    add(id,'dishwasher',1,scenario==='family'?'required':'optional',fixed);
  }
  for(const id of get('living'))add(id,'sofa',1,scenario==='two-students'?'optional':'required',{viewingTV:true});
