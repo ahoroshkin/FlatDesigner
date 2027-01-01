@@ -23,7 +23,7 @@ export function preparePartialPlan(project,request,roomIds){
  for(const i of raw){const item=scene.items.find(s=>same(s,i.roomId)&&String(s.id)===String(i.id));if(!i.id||!item||!validBox(item)||!boxInRoom(item,scene.rooms.find(r=>same(i,r.id))))issues.push({code:'existing_furniture_geometry_unconfirmed',origin:'existing_project',roomId:i.roomId,targetId:i.id,targetName:i.label??i.type});}
  const kitchenRooms=new Set(scene.items.filter(i=>kitchen.has(i.semanticType)).map(i=>String(i.roomId)));
  for(const r of request.requirements){
-  const room=scene.rooms.find(s=>String(s.id)===r.roomId),existing=scene.items.filter(i=>same(i,r.roomId)&&i.semanticType===r.semanticType&&!used.has(i.id));
+  const room=scene.rooms.find(s=>String(s.id)===r.roomId),existing=scene.items.filter(i=>same(i,r.roomId)&&(i.semanticType===r.semanticType||i.semanticType==='laundry-column'&&['washing-machine','dryer'].includes(r.semanticType))&&(!used.has(i.id)||i.semanticType==='laundry-column'&&['washing-machine','dryer'].includes(r.semanticType)));
   if(kitchen.has(r.semanticType)&&kitchenRooms.has(r.roomId)&&(!canExtendKitchen(r)||!identifyStraightKitchen(room,scene.items.filter(i=>same(i,r.roomId))))){
    for(const i of existing.slice(0,r.quantity)){used.add(i.id);kept.push({roomId:r.roomId,itemId:i.id,semanticType:r.semanticType});}
    if(existing.length<r.quantity&&!warnings.some(w=>w.code==='existing_kitchen_preserved'&&w.roomId===r.roomId))warnings.push({code:'existing_kitchen_preserved',roomId:r.roomId});

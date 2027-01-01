@@ -85,7 +85,7 @@ function cornerOrders(choice){
  const other=prep.length>=2?[...(g.tall??[]),...(g.cold??[]),prep.shift(),...(g.dish??[]),...(g.wet??[]),...prep,...(g.cook??[])]:null;
  return [base,...(other?[other]:[])].filter(validWorkOrder).flatMap(a=>[a,[...a].reverse()]);
 }
-function internalCorners(room){
+export function internalCorners(room){
  const walls=wallsOf(room),result=[];
  for(const a of walls){
    const b=walls.find(w=>w.i===(a.i+1)%roomPolygon(room).length);

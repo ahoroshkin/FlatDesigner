@@ -8,6 +8,7 @@ export const compactDoubleBed=Object.freeze({
  id:'template-bed-140x200',type:'bed2',semanticType:'bed',n:'Кровать под матрас 140×200 (эскиз)',
  w:1500,d:2100,h:1050,mattressWidthMm:1400,mattressLengthMm:2000,planningTemplate:true,editorWidthMm:1460,bSide:30,bHeadT:90,bHead:1050
 });
+export const mattressBedTemplate=width=>width===1400?compactDoubleBed:Object.freeze({...compactDoubleBed,id:'template-bed-'+(width/10)+'x200',n:'Кровать под матрас '+(width/10)+'×200 (эскиз)',w:width+100,editorWidthMm:width+60,mattressWidthMm:width});
 export const compactStudyDesk=Object.freeze({
  id:'template-desk-1100x600',type:'desk',semanticType:'desk',n:'Компактный письменный стол 110×60 (эскиз)',
  w:1100,d:600,h:750,planningTemplate:true
@@ -24,6 +25,7 @@ function matches(req,i,room){
  for(const [key,value,cmp] of [['minWidthMm',i.w, (a,b)=>a>=b],['maxWidthMm',i.w,(a,b)=>a<=b],['maxDepthMm',i.d,(a,b)=>a<=b],['minDepthMm',i.d,(a,b)=>a>=b]])if(c[key]!=null&&(!number(c[key])||!cmp(value,c[key])))return false;
  if(number(i.mattressWidthMm)&&(!(i.mattressWidthMm>0)||i.mattressWidthMm>i.w))return false;
  if(number(i.mattressLengthMm)&&(!(i.mattressLengthMm>0)||i.mattressLengthMm>i.d))return false;
+ if(number(c.exactMattressWidthMm)&&i.mattressWidthMm!==c.exactMattressWidthMm)return false;
  if(number(c.minMattressWidthMm)&&number(i.mattressWidthMm)&&i.mattressWidthMm<c.minMattressWidthMm)return false;
  return true;
 }
@@ -32,6 +34,7 @@ export function candidateInventory(catalog,req,room){
  // A separate editor-compatible schematic bed, never a resized real product.
  // The scenario must explicitly permit it; known 1400 mm models are preferred.
  if(req.semanticType==='bed'&&c.allowCompactBed140===true&&raw.some(i=>i.type==='bed2')&&!raw.some(i=>i.id===compactDoubleBed.id))raw.push(compactDoubleBed);
+ if(req.semanticType==='bed'&&[1400,1600,1800,2000].includes(c.exactMattressWidthMm)&&raw.some(i=>i.type==='bed2')){const t=mattressBedTemplate(c.exactMattressWidthMm);if(!raw.some(i=>i.id===t.id))raw.push(t);}
  if(req.semanticType==='desk'&&c.allowCompactDesk===true&&raw.some(i=>i.type==='desk')&&!raw.some(i=>i.id===compactStudyDesk.id))raw.push(compactStudyDesk);
  if(req.semanticType==='desk'&&c.allowNarrowStudyDesk===true&&raw.some(i=>i.type==='desk')&&!raw.some(i=>i.id===narrowStudyDesk.id))raw.push(narrowStudyDesk);
  if(req.semanticType==='wardrobe'&&c.allowCompactStudentWardrobe===true&&(!c.fitWidth||c.autoFitStorage===true)&&raw.some(i=>i.type==='wardrobe')&&!raw.some(i=>i.id===compactStudentWardrobe.id))raw.push(compactStudentWardrobe);

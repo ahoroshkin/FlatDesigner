@@ -17,6 +17,8 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 export function plannerCatalog(raw){
  const stock=(Array.isArray(raw)?raw:[]).filter(i=>i&&[i.w,i.d,i.h].every(n=>Number.isFinite(n)&&n>0));
  return stock.flatMap(i=>{
+  if(['sink','hob'].includes(i.type??i.t)){const type=i.type??i.t;return [{...i,id:'template-kitchen-base-'+type,type,semanticType:furnitureType(i),n:type==='sink'?'Тумба с мойкой (эскиз)':'Тумба с варочной панелью (эскиз)',d:Math.max(600,i.d),applianceDepthMm:i.d,kitchenBaseModule:true,planningTemplate:true,built:false,flat:0}];}
+  if((i.type??i.t)==='sauna')return [{...i,id:'template-sauna-1200x1200',type:'sauna',semanticType:'sauna',planningTemplate:true}];
   if((i.type??i.t)==='kpenfr')return [{...i,id:'template-integrated-fridge',type:'kpenfr',semanticType:'refrigerator',planningTemplate:true,integratedFridge:true,n:'Пенал под встроенный холодильник (эскиз)'}];
   return furnitureType(i)?[{...i,id:i.id??i.t??i.type,type:i.type??i.t,semanticType:furnitureType(i)}]:[];
  });

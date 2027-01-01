@@ -24,6 +24,6 @@ for(const catalog of [[{...table,roomId:tiny.id},chair],[{...table,roomId:tiny.i
  const result=await solveLocal(input,{generateCandidates:createApartmentGenerator({catalog})});assert.equal(result.status,'ready');assert.equal(result.variants[0].items.length,0);assert(result.variants[0].warnings.some(w=>w.code==='dining_group_not_placed'));assert(result.variants[0].requiresReview);
 }
 const p={rooms:[room('bath'),room('kit'),room('bed'),room('children')]},roles={bath:['bathroom'],kit:['kitchen','living'],bed:['adult-bedroom'],children:['child-bedroom']};
-assert.equal(buildScenarioRequest(p,{scenario:'rental',roomRoles:roles}).requirements.find(i=>i.semanticType==='table').constraints.diningSeats,2);
+assert.equal(buildScenarioRequest(p,{scenario:'rental',roomRoles:{bath:roles.bath,kit:roles.kit,bed:roles.bed}}).requirements.find(i=>i.semanticType==='table').constraints.diningSeats,2);
 assert.equal(buildScenarioRequest(p,{scenario:'family',children:3,roomRoles:roles}).requirements.find(i=>i.semanticType==='table').constraints.diningSeats,5);
 console.log('PASS atomic dining groups, correct chair orientation, blocked pull-out, exact seat count, honest fallback, household presets');
