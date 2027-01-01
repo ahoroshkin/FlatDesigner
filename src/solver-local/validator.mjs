@@ -26,6 +26,9 @@ export function validateCandidate(candidate = {}, snapshot = {}, {strict = true,
     if (!i.plannerFixed&&sameRoom(i,o)&&boxesOverlap(i,o)) issues.push({code:'opening_overlap', items:[i.id,o.id ?? null]});
   // Independently verify the dining group, including the reserved chair pull-out.
   const proposed=items.filter(i=>i&&!i.plannerFixed);
+  for(const i of proposed.filter(i=>requirements.some(r=>r.id===i.requirementId&&r.constraints?.integratedFridge&&r.semanticType==='refrigerator'))){
+    if(i.type!=='kpenfr'||i.integratedFridge!==true||i.planningTemplate!==true||i.planningTemplateId!=='template-integrated-fridge'||i.catalogId!=null)issues.push({code:'invalid_integrated_fridge_template',item:i.id});
+  }
   for(const table of proposed.filter(i=>i.diningRole==='table'||requirements.some(r=>r.id===i.requirementId&&r.constraints?.diningSeats))){
     const expected=requirements.find(r=>r.id===table.requirementId)?.constraints?.diningSeats??table.diningSeatCount;
     const seats=proposed.filter(i=>i.diningRole==='chair'&&i.diningGroup===table.id&&sameRoom(i,table));

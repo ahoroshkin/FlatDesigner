@@ -19,6 +19,7 @@ export const compactHallWardrobe=Object.freeze({id:'template-hall-wardrobe-800x4
 function matches(req,i,room){
  const c=req.constraints??{};
  if(i.type==='hall'&&!c.hallway)return false;
+ if(req.semanticType==='refrigerator'&&Boolean(i.integratedFridge)!==Boolean(c.integratedFridge))return false;
  if(!(type(i)===req.semanticType||i.tags?.includes(req.semanticType))||i.roomId!=null&&String(i.roomId)!==String(room.id)||![i.w,i.d,i.h].every(n=>number(n)&&n>0))return false;
  for(const [key,value,cmp] of [['minWidthMm',i.w, (a,b)=>a>=b],['maxWidthMm',i.w,(a,b)=>a<=b],['maxDepthMm',i.d,(a,b)=>a<=b],['minDepthMm',i.d,(a,b)=>a>=b]])if(c[key]!=null&&(!number(c[key])||!cmp(value,c[key])))return false;
  if(number(i.mattressWidthMm)&&(!(i.mattressWidthMm>0)||i.mattressWidthMm>i.w))return false;

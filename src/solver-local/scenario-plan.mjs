@@ -41,7 +41,7 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
    // Only the prep units may be resized. Common span/utility restrictions
    // apply to every appliance, but never mark appliances as custom.
    const {fitWidth,fillSpan,...fixed}=c;
-   for(const t of ['refrigerator','kitchen-sink','cooktop'])add(id,t,1,'required',fixed);
+   for(const t of ['refrigerator','kitchen-sink','cooktop'])add(id,t,1,'required',t==='refrigerator'&&options.integratedFridge===true?{...fixed,integratedFridge:true}:fixed);
    add(id,'base-cabinet',2,'required',fit?{...fixed,fitWidth,fillSpan:true}:fixed,fit?'custom_allowed':'catalog_fixed');
    add(id,'dishwasher',1,scenario==='family'?'required':'optional',fixed);
  }
@@ -52,11 +52,11 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
  for(const id of get('adult-bedroom')){add(id,'bed',1,'required',{minWidthMm:1400,minMattressWidthMm:1400,allowCompactBed140:true,bedsideCount:2,...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});cupboard(id);if(scenario!=='rental')add(id,'desk',1,'optional',{allowCompactDesk:true});}
  if(scenario==='two-students'){
    const bedrooms=get('student-bedroom');
-   for(const id of bedrooms){const count=bedrooms.length===1?2:1;add(id,'bed',count,'required',{maxWidthMm:1200,...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});add(id,'desk',count,'required',{allowCompactDesk:true,allowNarrowStudyDesk:true});cupboard(id,1,'required',true);}
+   for(const id of bedrooms){const count=bedrooms.length===1?2:1;add(id,'bed',count,'required',{maxWidthMm:1200,sharedStudyRoom:count>1,...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});add(id,'desk',count,'required',{allowCompactDesk:true,allowNarrowStudyDesk:true,sharedStudyRoom:count>1});cupboard(id,1,'required',true);}
  }
  if(scenario==='family'&&children){
    const bedrooms=get('child-bedroom');
-   for(const [index,id] of bedrooms.entries()){const count=Math.floor(children/bedrooms.length)+Number(index<children%bedrooms.length);add(id,'bed',count,'required',{maxWidthMm:1200,...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});add(id,'desk',count,'required',{allowCompactDesk:true,allowNarrowStudyDesk:true});cupboard(id,1,'required',true);}
+   for(const [index,id] of bedrooms.entries()){const count=Math.floor(children/bedrooms.length)+Number(index<children%bedrooms.length);add(id,'bed',count,'required',{maxWidthMm:1200,sharedStudyRoom:count>1,...(get('kitchen').includes(id)?{sharedKitchenSleeping:true}:{})});add(id,'desk',count,'required',{allowCompactDesk:true,allowNarrowStudyDesk:true,sharedStudyRoom:count>1});cupboard(id,1,'required',true);}
  }
  for(const id of get('hallway')){
    const hc={hallway:true,hallwayShared:(roomRoles[id]??[]).some(r=>r!=='hallway')};

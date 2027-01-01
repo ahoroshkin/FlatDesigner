@@ -6,7 +6,7 @@ const roles={'refrigerator':'cold','fridge':'cold','kitchen-sink':'wet','dishwas
 export const kitchenRole=req=>roles[req.semanticType]??(req.semanticType==='sink'&&req.constraints?.kitchen===true?'wet':null);
 const overlap=(a,b)=>boxesOverlap(a,b)&&heightOverlap(a,b);
 const dedupe=a=>[...new Set(a)];
-function combos(tasks,limit=24){let out=[[]];for(const t of tasks){const next=[];for(const choice of out)for(const src of t.matches.slice(0,5))next.push([...choice,{...src,id:`local-${t.req.id}-${t.j+1}`,catalogId:src.id,roomId:t.room.id,semanticType:t.req.semanticType,requirementId:t.req.id,kitchenRole:kitchenRole(t.req),generatedBy:'local-planner'}]);out=next.slice(0,limit);}return out;}
+function combos(tasks,limit=24){let out=[[]];for(const t of tasks){const next=[];for(const choice of out)for(const src of t.matches.slice(0,5))next.push([...choice,{...src,id:`local-${t.req.id}-${t.j+1}`,catalogId:src.planningTemplate?null:src.id,...(src.planningTemplate?{planningTemplateId:src.id}:{}),roomId:t.room.id,semanticType:t.req.semanticType,requirementId:t.req.id,kitchenRole:kitchenRole(t.req),generatedBy:'local-planner'}]);out=next.slice(0,limit);}return out;}
 function ordered(items){const buckets=Object.groupBy(items,i=>i.kitchenRole),prep=[...(buckets.prep||[])];const landing=buckets.cook?.length&&prep.length>1?prep.pop():null;return [...(buckets.tall||[]),...(buckets.cold||[]),...(buckets.dish||[]),...(buckets.wet||[]),...prep,...(buckets.cook||[]),...(landing?[landing]:[])];}
 const front=(i,depth=1000)=>{const a=i.ang*Math.PI/180,z=(i.d+depth)/2;return {...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:depth};};
 const pointBack=(item)=>{const a=item.ang*Math.PI/180;return {x:item.x+Math.sin(a)*item.d/2,y:item.y-Math.cos(a)*item.d/2};};

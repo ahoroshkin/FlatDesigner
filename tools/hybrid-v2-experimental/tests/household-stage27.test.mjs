@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {calculatePlannerDraft,exportPlannerDraft,plannerCatalog,studentZoningAlternatives} from '../../../src/solver-local/browser-session.mjs';
+import {candidateInventory} from '../../../src/solver-local/catalog-fit.mjs';
+const catalog=vm.runInNewContext(fs.readFileSync(new URL('../../../index.html',import.meta.url),'utf8').match(/const CAT = (\[[\s\S]*?\n\]);/)[1]);
+const stock=plannerCatalog(catalog),room={id:'a',points:[[0,0],[4500,0],[4500,3500],[0,3500]],ceiling:2700,items:[]};
+assert(candidateInventory(stock,{semanticType:'refrigerator'},room).every(i=>!i.integratedFridge));
+assert.equal(candidateInventory(stock,{semanticType:'refrigerator',constraints:{integratedFridge:true}},room)[0].type,'kpenfr');
+const p={rooms:['bath','kitchen','bed','living'].map(id=>({...room,id}))};
+const settings={scenario:'two-students',roomRoles:{bath:['bathroom'],kitchen:['kitchen'],bed:['student-bedroom'],living:['living']},options:{autoStudentZoning:true}};
+assert.equal(studentZoningAlternatives(p,settings)[0].zoningAlternative.additionalRoomId,'living');
+assert.equal(studentZoningAlternatives(p,{...settings,roomRoles:{...settings.roomRoles,living:['hallway']}}).length,0);
+assert.equal(studentZoningAlternatives(p,{...settings,options:{autoStudentZoning:false}}).length,0);
+assert.equal(studentZoningAlternatives(p,{...settings,options:{autoStudentZoning:true,allowSharedKitchenSleeping:true}}).length,2);
+if(process.env.GALERNY_LATEST_JSON){
+ const g=JSON.parse(fs.readFileSync(process.env.GALERNY_LATEST_JSON)),before=JSON.stringify(g),[b,k,s]=g.rooms.map(r=>r.id);
+ const options={maxVariants:1,autoStudentZoning:true,allowSharedKitchenSleeping:true,integratedFridge:true,completeKitchen:true};
+ const {result,snapshot}=await calculatePlannerDraft(g,catalog,{scenario:'two-students',roomRoles:{[b]:['bathroom'],[k]:['kitchen','living','hallway'],[s]:['student-bedroom']},options});
+ assert.equal(result.status,'ready',JSON.stringify(result.unresolved));const v=result.variants[0];
+ assert(v.access.valid&&v.validation.valid&&v.requiresReview);
+ assert.equal(v.items.filter(i=>i.semanticType==='bed').length,2);
+ assert.equal(v.items.filter(i=>i.semanticType==='desk').length,2);
+ const fr=v.items.filter(i=>i.semanticType==='refrigerator');assert.equal(fr.length,1);assert.equal(fr[0].type,'kpenfr');assert.equal(fr[0].catalogId,null);
+ assert(v.warnings.some(w=>w.code==='integrated_fridge_installation_review'));
+ if(result.zoningAlternative)assert(v.warnings.some(w=>w.code==='student_zoning_alternative_review'));
+ assert.throws(()=>exportPlannerDraft(snapshot,result,0),/review_required/);
+ const draft=exportPlannerDraft(snapshot,result,0,{acknowledge:true});assert.deepEqual(draft.net,g.net);assert.equal(JSON.stringify(g),before);
+ console.log('Galerny two students:',JSON.stringify({zoning:result.zoningAlternative,items:v.items.filter(i=>!i.plannerFixed).length,bedRooms:v.items.filter(i=>i.semanticType==='bed').map(i=>i.roomId),fridge:fr[0].type}));
+}

@@ -14,7 +14,30 @@ import {preparePartialPlan,assessPartialVariants} from './partial-plan.mjs';
 import {calculateRelocation,applyRelocationVariant} from './relocation.mjs';
 import {furnitureType,existingFurnitureType,hasExistingFurniture} from './furniture-types.mjs';
 const clone=x=>JSON.parse(JSON.stringify(x));
-export function plannerCatalog(raw){return (Array.isArray(raw)?raw:[]).filter(i=>i&&[i.w,i.d,i.h].every(n=>Number.isFinite(n)&&n>0)&&furnitureType(i)).map(i=>({...i,id:i.id??i.t??i.type,type:i.type??i.t,semanticType:furnitureType(i)}));}
+export function plannerCatalog(raw){
+ const stock=(Array.isArray(raw)?raw:[]).filter(i=>i&&[i.w,i.d,i.h].every(n=>Number.isFinite(n)&&n>0));
+ return stock.flatMap(i=>{
+  if((i.type??i.t)==='kpenfr')return [{...i,id:'template-integrated-fridge',type:'kpenfr',semanticType:'refrigerator',planningTemplate:true,integratedFridge:true,n:'Пенал под встроенный холодильник (эскиз)'}];
+  return furnitureType(i)?[{...i,id:i.id??i.t??i.type,type:i.type??i.t,semanticType:furnitureType(i)}]:[];
+ });
+}
+// Explicit room roles remain authoritative. Only a failed shared bedroom
+// can trigger a split, and a kitchen sleeping zone needs separate consent.
+export function studentZoningAlternatives(project,settings){
+ if(settings.scenario!=='two-students'||(settings.scopeMode??'apartment')!=='apartment'||settings.options?.autoStudentZoning!==true)return [];
+ const roles=settings.roomRoles??{},bedrooms=Object.keys(roles).filter(id=>roles[id].includes('student-bedroom'));
+ if(bedrooms.length!==1||Object.keys(settings.overrides??{}).length)return [];
+ const original=bedrooms[0];
+ return (project.rooms??[]).filter(r=>{
+  const id=String(r.id),assigned=roles[id]??[];
+  if(id===original||!assigned.includes('living')&&!assigned.includes('study')&&!assigned.includes('kitchen'))return false;
+  if(assigned.some(role=>['bathroom','adult-bedroom','child-bedroom'].includes(role)))return false;
+  return !assigned.includes('kitchen')||settings.options.allowSharedKitchenSleeping===true;
+ }).sort((a,b)=>Number((roles[String(a.id)]??[]).includes('kitchen'))-Number((roles[String(b.id)]??[]).includes('kitchen'))).map(r=>{
+  const id=String(r.id),assigned=roles[id],next={...roles,[id]:[...assigned.filter(role=>role!=='living'&&role!=='study'),'student-bedroom']};
+  return {...settings,roomRoles:next,zoningAlternative:{originalRoomId:original,additionalRoomId:id,removedRoles:assigned.filter(role=>!next[id].includes(role))}};
+ });
+}
 export async function calculatePlannerDraft(project,raw,settings){
  const snapshot=clone(project);
  if(settings?.scopeMode==='relocate'){const result=calculateRelocation(snapshot,settings.moveItemIds,settings.options);return {result,scene:result.request.projectSnapshot,snapshot};}
@@ -26,7 +49,15 @@ export async function calculatePlannerDraft(project,raw,settings){
  if(!baseline.valid){const result={...createPlannerResult({request,unresolved:baseline.issues,warnings:baseline.warnings}),baseline};return {result,scene:request.projectSnapshot,snapshot};}
  if(!partial&&hasExistingFurniture(snapshot)){const result=createPlannerResult({request,unresolved:[{code:'existing_furniture_requires_scope'}]});return {result:{...result,baseline},scene:request.projectSnapshot,snapshot};}
  const solved=await solveLocal(request,{generateCandidates:createApartmentGenerator({catalog})});
- const result={...(partial?assessPartialVariants(partial,solved):solved),baseline};
+ let result={...(partial?assessPartialVariants(partial,solved):solved),baseline};
+ if(!partial&&result.status!=='ready')for(const alternative of studentZoningAlternatives(snapshot,settings)){
+  const altRequest=buildScenarioRequest(snapshot,alternative);
+  const alt=await solveLocal(altRequest,{generateCandidates:createApartmentGenerator({catalog})});
+  if(alt.status!=='ready')continue;
+  const warning={code:'student_zoning_alternative_review',...alternative.zoningAlternative};
+  result={...alt,baseline,zoningAlternative:alternative.zoningAlternative,variants:alt.variants.map(v=>({...v,requiresReview:true,acceptedForProject:false,warnings:[...v.warnings,warning]})),warnings:[...alt.warnings,warning]};
+  break;
+ }
  return {result,scene:request.projectSnapshot,snapshot};
 }
 export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={}){
@@ -49,7 +80,7 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
   const prior=new Set(diagnosePlannerBaseline(full).issues.map(issueKey));
   if(checkApartmentAccess(full,[...full.items,...added],{width:DEFAULT_ROUTE_WIDTH,bathroomWidth:DEFAULT_BATHROOM_ROUTE_WIDTH}).issues.some(i=>!prior.has(issueKey(i))))throw new Error('planner_draft_not_valid');
  }
- if(!result.scope&&result.request?.options?.completeKitchen){
+ if(!result.scope&&(result.request?.options?.completeKitchen||requirements.some(r=>r.constraints?.integratedFridge)||result.zoningAlternative)){
   const scene=projectToPlannerScene(snapshot),items=[...scene.items,...added];
   if(!validateCandidate({items},scene,{requirements}).valid||!checkApartmentAccess(scene,items,{width:DEFAULT_ROUTE_WIDTH,bathroomWidth:DEFAULT_BATHROOM_ROUTE_WIDTH}).valid)throw new Error('planner_draft_not_valid');
  }
@@ -58,6 +89,6 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
  next.id=globalThis.crypto?.randomUUID?.()??('planner-draft-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  const name=(snapshot.name??snapshot.title??'Проект')+' — вариант '+(index+1)+' (эскиз)';
  next.name=name;if('title' in snapshot)next.title=name;
- next.plannerDraft={sourceProjectId:snapshot.id??null,variantId:variant.id,scenario:result.request?.scenario,requiresReview:variant.requiresReview===true,warnings:clone(variant.warnings??[]),...(result.scope?{scope:clone(result.scope)}:{})};
+ next.plannerDraft={sourceProjectId:snapshot.id??null,variantId:variant.id,scenario:result.request?.scenario,requiresReview:variant.requiresReview===true,warnings:clone(variant.warnings??[]),...(result.scope?{scope:clone(result.scope)}:{}),...(result.zoningAlternative?{zoningAlternative:clone(result.zoningAlternative)}:{})};
  return next;
 }
