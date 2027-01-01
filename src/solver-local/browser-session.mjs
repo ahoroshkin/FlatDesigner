@@ -49,6 +49,10 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
   const prior=new Set(diagnosePlannerBaseline(full).issues.map(issueKey));
   if(checkApartmentAccess(full,[...full.items,...added],{width:DEFAULT_ROUTE_WIDTH,bathroomWidth:DEFAULT_BATHROOM_ROUTE_WIDTH}).issues.some(i=>!prior.has(issueKey(i))))throw new Error('planner_draft_not_valid');
  }
+ if(!result.scope&&result.request?.options?.completeKitchen){
+  const scene=projectToPlannerScene(snapshot),items=[...scene.items,...added];
+  if(!validateCandidate({items},scene,{requirements}).valid||!checkApartmentAccess(scene,items,{width:DEFAULT_ROUTE_WIDTH,bathroomWidth:DEFAULT_BATHROOM_ROUTE_WIDTH}).valid)throw new Error('planner_draft_not_valid');
+ }
  const next=result.scope?.mode==='relocate'?applyRelocationVariant(snapshot,result.scope,variant):applyPlannerVariant(snapshot,variant,{allowUnverified:acknowledge});
  // A distinct ID prevents an imported draft replacing the original project.
  next.id=globalThis.crypto?.randomUUID?.()??('planner-draft-'+Date.now()+'-'+Math.random().toString(36).slice(2));

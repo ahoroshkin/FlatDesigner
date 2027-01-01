@@ -244,3 +244,33 @@
   two students, alternative zoning, physical installation and storage
   verification. Electricity/plumbing review remains. Local integration only;
   no GitHub Pages deployment or live browser verification of v322 yet.
+
+## Stage 26a — kitchen completion (v323, 2027-01-01)
+
+- Whole-apartment UI has an enabled-by-default, optional kitchen completion
+  setting. It does not extend already furnished kitchens in selected scope.
+  Programmatic calls without this option retain previous behaviour.
+- Above a generated, straight wall-aligned base module, add the existing
+  600×350 mm upper cabinet where physically compatible; no upper cabinet
+  above the hob. Above the hob try the existing 600×500 mm hood at its
+  catalog mounting height. Check height, matching wall and host, actual
+  opening/obstacle/ceiling intersections, electrical points and reachability.
+- At a free row end try the existing 600×600 mm oven/microwave tower
+  as one editor assembly (not two colliding appliances). If this fails,
+  optionally search once with the tower included in the initial floor run.
+  Keep the original result, and accept a tower alternative only if it
+  retains the reference functional inventory. Explicit measured spans
+  cannot be exceeded.
+- Draw overhead cabinets and hood as dashed outlines in the draft preview;
+  mounting height appears in the inventory. Independent validation and
+  revalidation at export reject detached/shifted completion objects.
+- All 28 automated test files passed on reference projects, including a
+  synthetic kitchen with three uppers, hood and tower. Additional targeted
+  regression (3/3 tests) passed after the final scope/preview/export checks.
+- Measured Galerny couple/custom-storage scenario: three 29-item variants
+  instead of 25, each with three upper cabinets and a hood, four dining
+  seats and unchanged source project. No oven tower fits with the current
+  search while retaining the other inventory; show warning instead.
+- No appliance-specific installation or structural/ventilation verification,
+  no built-in fridge assembly, and no new zoning/student solution yet.
+  Local integration only; live v323 browser/Pages not verified or published.

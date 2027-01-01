@@ -8,7 +8,7 @@ import {candidateInventory} from './catalog-fit.mjs';
 import {checkApartmentAccess} from './access-routes.mjs';
 import {diagnosePlannerBaseline,DEFAULT_ROUTE_WIDTH,DEFAULT_BATHROOM_ROUTE_WIDTH} from './baseline.mjs';
 import {validBox,boxInRoom} from './geometry.mjs';
-const kitchen=new Set(['refrigerator','kitchen-sink','cooktop','base-cabinet','dishwasher','corner-cabinet','tall-cabinet']);
+const kitchen=new Set(['refrigerator','kitchen-sink','cooktop','base-cabinet','dishwasher','corner-cabinet','tall-cabinet','upper-cabinet','hood','kitchen-oven-tall']);
 const same=(i,id)=>String(i.roomId)===String(id);
 const codeKey=i=>JSON.stringify([i.code,String(i.roomId),i.portalId??null,i.targetId??null,[...(i.targets??[])].sort()]);
 export function preparePartialPlan(project,request,roomIds){

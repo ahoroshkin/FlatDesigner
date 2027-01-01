@@ -71,5 +71,5 @@ export function buildScenarioRequest(project,{scenario='rental',roomRoles={},kit
    if(!Number.isInteger(o.quantity??r.quantity)||(o.quantity??r.quantity)<1)throw new Error('invalid_requirement_quantity:'+r.id);
    return [{...r,...o,id:r.id,roomId:r.roomId,semanticType:r.semanticType,constraints:{...r.constraints,...o.constraints}}];
  });
- return plannerRequestFromProject(project,{scenario,requirements:edited,options});
+ return plannerRequestFromProject(project,{scenario,requirements:edited,options:{...options,completeKitchen:scopeMode==='apartment'&&options.completeKitchen===true}});
 }

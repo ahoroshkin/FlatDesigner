@@ -17,7 +17,7 @@ export function normalizePlannerRequest(input = {}) {
     projectId: s.projectId == null ? null : String(s.projectId), projectSnapshot: snap,
     scenario: String(s.scenario ?? 'custom'), requirements,
     options: {maxVariants: Number.isInteger(s.options?.maxVariants) && s.options.maxVariants > 0 ? Math.min(s.options.maxVariants, 10) : 3,
-      allowCustomFurniture: s.options?.allowCustomFurniture === true, strict: s.options?.strict !== false},
+      allowCustomFurniture: s.options?.allowCustomFurniture === true, completeKitchen: s.options?.completeKitchen === true, strict: s.options?.strict !== false},
     provenance: {source: 'ui', provider: null}};
 }
 export function createPlannerResult({request, status = 'infeasible', variants = [], warnings = [], unresolved = []} = {}) {
