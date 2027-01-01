@@ -21,11 +21,20 @@ const layoutKey=state=>state.items.filter(i=>!i.plannerFixed).map(i=>`${i.id}:${
 const kitchenKey=state=>state.items.filter(i=>i.kitchenGroup).map(i=>`${i.roomId}:${i.wallIndex}:${i.kitchenRole}`).join('|');
 const frontDepth=i=>Number(i.frontClearance??({wardrobe:600,dresser:600,'base-cabinet':1000,refrigerator:800,oven:800,dishwasher:900,'washing-machine':550,toilet:550,sink:550,'shoe-cabinet':600,'hallway-mirror':700,'coat-hook':600,bench:600}[type(i)]??0));
 function front(i){if(i.groupExtension==='dining')return extensionPullout(i);if(i.diningRole==='chair')return diningPullout(i);const depth=frontDepth(i);if(!(depth>0))return null;const a=Number(i.ang??i.rot??i.rotation??0)*Math.PI/180,z=(i.d+depth)/2;return {...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:depth,...(['shoe-cabinet','hallway-mirror','coat-hook','bench'].includes(type(i))?{mount:0,h:1800}:{})};}
-function candidatePoses(room,item,occupied,zones,step,req,customEnabled,clearWidth){
+// Rank by real saved water/sewer points only. Distance is a schematic
+// proximity score, not a plumbing route, slope or installation approval.
+export function bathroomServiceAssessment(pose,anchors){
+ const a=Number(pose.ang??0)*Math.PI/180,back={x:pose.x+Math.sin(a)*pose.d/2,y:pose.y-Math.cos(a)*pose.d/2};
+ const byKind=kind=>anchors.filter(p=>(p.kind===kind||p.kind==='wet')&&Number.isFinite(p.x)&&Number.isFinite(p.y));
+ const missing=[],distances={};for(const kind of ['water','sewer']){const candidates=byKind(kind);if(!candidates.length)missing.push(kind);else distances[kind]=Math.round(Math.min(...candidates.map(p=>Math.hypot(back.x-p.x,back.y-p.y))));}
+ return {score:Object.values(distances).reduce((a,b)=>a+b,0)/1000,warning:{code:missing.length?'bathroom_service_unverified':'bathroom_service_route_unverified',roomId:pose.roomId,itemId:pose.id,semanticType:pose.semanticType,missing,distancesMm:distances}};
+}
+function candidatePoses(room,item,occupied,zones,step,req,customEnabled,clearWidth,anchors=[]){
  const out=[];for(const wall of wallsOf(room)){
   const interval=wallInterval(wall,req);if(wall.open||!interval)continue;
   const [begin,end]=interval,max=end-item.w,starts=new Set([begin,max,(begin+max)/2]);
   for(let t=begin;t<=max;t+=step)starts.add(t);
+  if(req.constraints?.bathroomService)for(const p of anchors.filter(p=>['water','sewer','wet'].includes(p.kind)&&Number.isFinite(p.x)&&Number.isFinite(p.y))){const start=(p.x-wall.a[0])*wall.u[0]+(p.y-wall.a[1])*wall.u[1]-item.w/2;if(start>=begin&&start<=max)starts.add(start);}
   const fitting=req.constraints?.fillSpan===true;
   const candidates=fitting?fitCabinetSpans(room,wall,item,req,occupied,zones,customEnabled):max<begin?[]:[...starts].map(start=>({pose:{...item,...wallBox(wall,start,item.w,item.d,3),wallIndex:wall.i},score:Math.min(200,Math.min(start-begin,max-start))/100,wall:wall.i}));
   for(const candidate of candidates){const {pose}=candidate;pose.rot=pose.rotation=pose.ang;
@@ -34,6 +43,7 @@ function candidatePoses(room,item,occupied,zones,step,req,customEnabled,clearWid
    const access=front(pose);if(access&&(!boxInRoom(access,room)||occupied.some(o=>overlap(access,o))))continue;
    if(occupied.some(o=>{const f=front(o);return f&&validBox(f)&&overlap(pose,f);}))continue;
    if(!hasLocalApproaches(room,[...occupied,pose],zones,clearWidth))continue;
+   if(req.constraints?.bathroomService){const service=bathroomServiceAssessment(pose,anchors);candidate.score+=service.score;candidate.serviceWarning=service.warning;}
    out.push(candidate);
   }
  }
@@ -85,12 +95,12 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
         for(const chair of chairs){for(const {items,score} of generateDiningGroups(room,item,chair,req.constraints.diningSeats,occupied,reserved,{step:Math.max(200,step),clearWidth:roomRouteWidth(room,routeWidth,bathroomRouteWidth),clearances:occupied.map(front).filter(Boolean)})){const blocked=electricalObstructions(items,electrical);next.push({items:[...state.items,...items],score:state.score+score+inventoryPenalty(src,req,room)+electricalPenalty(blocked),warnings:[...state.warnings,...blocked]});}}
         continue;
       }
-      const clearWidth=roomRouteWidth(room,routeWidth,bathroomRouteWidth),poses=candidatePoses(room,item,occupied,reserved,step,req,request.options.allowCustomFurniture,clearWidth),tvStock=req.constraints?.viewingTV===true?diverseInventory(candidateInventory(catalog,{semanticType:'tv'},room),{semanticType:'tv'},room,3):[],clearances=occupied.map(front).filter(Boolean);
+      const clearWidth=roomRouteWidth(room,routeWidth,bathroomRouteWidth),poses=candidatePoses(room,item,occupied,reserved,step,req,request.options.allowCustomFurniture,clearWidth,(scene.serviceAnchors??[]).filter(a=>same(a,room.id))),tvStock=req.constraints?.viewingTV===true?diverseInventory(candidateInventory(catalog,{semanticType:'tv'},room),{semanticType:'tv'},room,3):[],clearances=occupied.map(front).filter(Boolean);
       let foundView=false;
-      const addPose=({pose,score},onlyTV=false)=>{const viewing=req.constraints?.viewingTV===true
+      const addPose=({pose,score,serviceWarning},onlyTV=false)=>{const viewing=req.constraints?.viewingTV===true
         ?viewingPoseAlternatives(room,pose,tvStock,occupied,reserved,{clearances})
         :req.constraints?.bedsideCount?bedroomPoseAlternatives(room,pose,diverseInventory(candidateInventory(catalog,{semanticType:'nightstand'},room),{semanticType:'nightstand'},room,2),req.constraints.bedsideCount,occupied,reserved,{clearances:occupied.map(front).filter(Boolean),clearWidth:roomRouteWidth(room,routeWidth,bathroomRouteWidth)}):[{items:[pose],score:0,warnings:[]}];
-        for(const group of viewing){const paired=group.items.some(i=>i.viewingRole==='tv');if(onlyTV&&!paired)continue;if(paired)foundView=true;const blocked=electricalObstructions(group.items,electrical);next.push({items:[...state.items,...group.items],score:state.score+score+group.score+inventoryPenalty(src,req,room)+electricalPenalty(blocked),warnings:[...state.warnings,...group.warnings,...blocked]});}};
+        for(const group of viewing){const paired=group.items.some(i=>i.viewingRole==='tv');if(onlyTV&&!paired)continue;if(paired)foundView=true;const blocked=electricalObstructions(group.items,electrical);next.push({items:[...state.items,...group.items],score:state.score+score+group.score+inventoryPenalty(src,req,room)+electricalPenalty(blocked),warnings:[...state.warnings,...group.warnings,...blocked,...(serviceWarning?[serviceWarning]:[])]});}};
       for(const pose of poses)addPose(pose);
       if(req.constraints?.viewingTV===true&&!foundView)for(const candidate of freestandingViewingSofas(room,item,tvStock,reserved)){
         const {pose}=candidate;if(occupied.some(o=>overlap(pose,o))||reserved.some(z=>boxesOverlap(pose,z))||clearances.some(f=>validBox(f)&&overlap(pose,f))||!hasLocalApproaches(room,[...occupied,pose],reserved,clearWidth))continue;
@@ -122,7 +132,7 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
   while([...kitchens.values()].some(b=>b.length))for(const b of kitchens.values())if(b.length)ordered.push(b.shift());
   const accepted=[],rejected=[];for(const state of ordered){
     const access=checkApartmentAccess(scene,state.items,{width:routeWidth,bathroomWidth:bathroomRouteWidth});
-    if(access.valid&&validateGroupExtensions(scene,request.requirements,state.items.filter(i=>!i.plannerFixed))){const customWarnings=state.items.filter(i=>i.customFurniture).map(i=>({code:'custom_furniture_measurement_required',itemId:i.id,widthMm:i.w}));const templateWarnings=state.items.filter(i=>i.planningTemplate).map(i=>({code:'furniture_envelope_confirmation_required',itemId:i.id,widthMm:i.w,depthMm:i.d,mattressWidthMm:i.mattressWidthMm,mattressLengthMm:i.mattressLengthMm}));const requiresReview=templateWarnings.length>0||customWarnings.length>0||state.warnings.some(w=>w.code?.startsWith('kitchen_service')||['kitchen_extension_review','kitchen_corner_measurement_required','shared_kitchen_sleeping_review','electrical_point_obstructed','dining_group_not_placed','viewing_group_not_placed','bedroom_nightstands_missing','hallway_zone_unconfirmed','hallway_item_not_placed'].includes(w.code))||access.warnings.length>0;accepted.push({...state,access,warnings:[...state.warnings,...access.warnings,...customWarnings,...templateWarnings],requiresReview,acceptedForProject:!requiresReview,id:`apartment-local-${accepted.length+1}`,unresolved:[]});if(accepted.length>=request.options.maxVariants)break;}
+    if(access.valid&&validateGroupExtensions(scene,request.requirements,state.items.filter(i=>!i.plannerFixed))){const customWarnings=state.items.filter(i=>i.customFurniture).map(i=>({code:'custom_furniture_measurement_required',itemId:i.id,widthMm:i.w}));const templateWarnings=state.items.filter(i=>i.planningTemplate).map(i=>({code:'furniture_envelope_confirmation_required',itemId:i.id,widthMm:i.w,depthMm:i.d,mattressWidthMm:i.mattressWidthMm,mattressLengthMm:i.mattressLengthMm}));const requiresReview=templateWarnings.length>0||customWarnings.length>0||state.warnings.some(w=>(w.code?.startsWith('kitchen_service')||w.code?.startsWith('bathroom_service'))||['kitchen_extension_review','kitchen_corner_measurement_required','shared_kitchen_sleeping_review','electrical_point_obstructed','dining_group_not_placed','viewing_group_not_placed','bedroom_nightstands_missing','hallway_zone_unconfirmed','hallway_item_not_placed','optional_inventory_deferred'].includes(w.code))||access.warnings.length>0;accepted.push({...state,access,warnings:[...state.warnings,...access.warnings,...customWarnings,...templateWarnings],requiresReview,acceptedForProject:!requiresReview,id:`apartment-local-${accepted.length+1}`,unresolved:[]});if(accepted.length>=request.options.maxVariants)break;}
     else rejected.push({...state,access,unresolved:access.valid?[{code:'group_extension_no_fit'}]:access.issues});
   }
   return accepted.length?accepted:[{...rejected[0],id:'apartment-access-infeasible'}];
@@ -134,7 +144,26 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
 // kitchen cannot consume the entire beam budget of a small bedroom.
 // Apartment connectivity is still checked on the combined, original scene.
 export function createApartmentGenerator(config={}){
- const search=createRoomSearch(config),width=config.routeWidth??DEFAULT_ROUTE_WIDTH,bathroomWidth=config.bathroomRouteWidth??DEFAULT_BATHROOM_ROUTE_WIDTH;
+ const rawSearch=createRoomSearch(config),width=config.routeWidth??DEFAULT_ROUTE_WIDTH,bathroomWidth=config.bathroomRouteWidth??DEFAULT_BATHROOM_ROUTE_WIDTH;
+ // A high-scoring optional group can monopolise the bounded beam and leave
+ // no connected candidate. Retry without only optional requirements; never
+ // relax clearances or omit required furniture. Explicitly surface omissions.
+ const search=async request=>{
+  const first=await rawSearch(request);
+  if(first.some(c=>c.access?.valid&&!c.unresolved?.length))return first;
+  const optional=request.requirements.filter(r=>r.priority==='optional');
+  if(!optional.length)return first;
+  const required=request.requirements.filter(r=>r.priority!=='optional');
+  const keep=optional.filter(r=>r.constraints?.diningSeats||r.semanticType==='sofa');
+  const retries=keep.length&&keep.length<optional.length?[[...required,...keep],required]:[required];
+  for(const requirements of retries){
+   const omitted=optional.filter(r=>!requirements.includes(r));
+   const recovered=await rawSearch({...request,requirements});
+   const valid=recovered.filter(c=>c.access?.valid&&!c.unresolved?.length);
+   if(valid.length)return valid.map(c=>({...c,requiresReview:true,acceptedForProject:false,score:c.score+omitted.reduce((n,r)=>n+30*r.quantity,0),warnings:[...c.warnings,...omitted.map(r=>({code:'optional_inventory_deferred',roomId:r.roomId,requirementId:r.id,semanticType:r.semanticType,quantity:r.quantity,seats:r.constraints?.diningSeats}))]}));
+  }
+  return first;
+ };
  return async request=>{
   const scene=request.projectSnapshot,rooms=scene.rooms??[],fixed=scene.items??[];
   if(rooms.length<=1)return search(request);
@@ -162,7 +191,7 @@ export function createApartmentGenerator(config={}){
    const generated=parts.flatMap(p=>newItems(p.items));
    const items=[...fixed,...generated],access=checkApartmentAccess(scene,items,{width,bathroomWidth});
    const warnings=parts.flatMap(p=>p.warnings.filter(w=>!['room_portal_not_defined','apartment_entry_not_defined'].includes(w.code)));
-   const requiresReview=warnings.some(w=>w.code?.startsWith('kitchen_service')||['custom_furniture_measurement_required','furniture_envelope_confirmation_required','kitchen_extension_review','kitchen_corner_measurement_required','shared_kitchen_sleeping_review','electrical_point_obstructed','dining_group_not_placed','viewing_group_not_placed','bedroom_nightstands_missing','hallway_zone_unconfirmed','hallway_item_not_placed'].includes(w.code))||access.warnings.length>0;
+   const requiresReview=warnings.some(w=>(w.code?.startsWith('kitchen_service')||w.code?.startsWith('bathroom_service'))||['custom_furniture_measurement_required','furniture_envelope_confirmation_required','kitchen_extension_review','kitchen_corner_measurement_required','shared_kitchen_sleeping_review','electrical_point_obstructed','dining_group_not_placed','viewing_group_not_placed','bedroom_nightstands_missing','hallway_zone_unconfirmed','hallway_item_not_placed','optional_inventory_deferred'].includes(w.code))||access.warnings.length>0;
    return {items,access,warnings:[...warnings,...access.warnings],score:parts.reduce((s,p)=>s+p.score,0),requiresReview,acceptedForProject:!requiresReview&&access.valid,unresolved:access.issues};
   });
   const accepted=all.filter(v=>v.access.valid),ordered=[],groups=new Map();

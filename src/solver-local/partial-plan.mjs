@@ -3,22 +3,22 @@
  * existing groups remain held for manual review. */
 import {companionSpec,identifyGroupExtension,validateGroupExtensions} from './group-extension.mjs';
 import {identifyStraightKitchen,canExtendKitchen,validateKitchenExtensions} from './kitchen-extension.mjs';
-import {furnitureType} from './furniture-types.mjs';
+import {existingFurnitureType} from './furniture-types.mjs';
 import {candidateInventory} from './catalog-fit.mjs';
 import {checkApartmentAccess} from './access-routes.mjs';
 import {diagnosePlannerBaseline,DEFAULT_ROUTE_WIDTH,DEFAULT_BATHROOM_ROUTE_WIDTH} from './baseline.mjs';
 import {validBox,boxInRoom} from './geometry.mjs';
-const kitchen=new Set(['refrigerator','kitchen-sink','cooktop','base-cabinet','dishwasher','corner-cabinet']);
+const kitchen=new Set(['refrigerator','kitchen-sink','cooktop','base-cabinet','dishwasher','corner-cabinet','tall-cabinet']);
 const same=(i,id)=>String(i.roomId)===String(id);
 const codeKey=i=>JSON.stringify([i.code,String(i.roomId),i.portalId??null,i.targetId??null,[...(i.targets??[])].sort()]);
 export function preparePartialPlan(project,request,roomIds){
  const full=request.projectSnapshot,ids=new Set(roomIds.map(String));
  const scene={...full,partialScope:true};for(const key of ['rooms','items','openings','electricalPoints','serviceAnchors'])scene[key]=(full[key]??[]).filter(i=>key==='rooms'?ids.has(String(i.id)):ids.has(String(i.roomId)));
  // Translate existing physical types just for this explicit mode. Do not edit saved data.
- scene.items=scene.items.map(i=>({...i,semanticType:furnitureType({...i,semanticType:undefined})??i.semanticType}));
+ scene.items=scene.items.map(i=>({...i,semanticType:existingFurnitureType({...i,semanticType:undefined})??i.semanticType}));
  const warnings=[],issues=[],kept=[],requirements=[],used=new Set();
  const allIds=new Set(project.rooms.flatMap(r=>(r.items??[]).map(i=>String(i.id))));
- const raw=project.rooms.filter(r=>ids.has(String(r.id))).flatMap(r=>(r.items??[]).map(i=>({...i,roomId:String(r.id),semanticType:furnitureType(i)})).filter(i=>i.semanticType));
+ const raw=project.rooms.filter(r=>ids.has(String(r.id))).flatMap(r=>(r.items??[]).map(i=>({...i,roomId:String(r.id),semanticType:existingFurnitureType(i)})).filter(i=>i.semanticType));
  // A known furnishing with missing geometry must not silently disappear from the obstacles.
  for(const i of raw){const item=scene.items.find(s=>same(s,i.roomId)&&String(s.id)===String(i.id));if(!i.id||!item||!validBox(item)||!boxInRoom(item,scene.rooms.find(r=>same(i,r.id))))issues.push({code:'existing_furniture_geometry_unconfirmed',origin:'existing_project',roomId:i.roomId,targetId:i.id,targetName:i.label??i.type});}
  const kitchenRooms=new Set(scene.items.filter(i=>kitchen.has(i.semanticType)).map(i=>String(i.roomId)));

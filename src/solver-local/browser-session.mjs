@@ -12,7 +12,7 @@ import {checkApartmentAccess} from './access-routes.mjs';
 import {applyPlannerVariant,projectToPlannerScene} from './project-adapter.mjs';
 import {preparePartialPlan,assessPartialVariants} from './partial-plan.mjs';
 import {calculateRelocation,applyRelocationVariant} from './relocation.mjs';
-import {furnitureType} from './furniture-types.mjs';
+import {furnitureType,existingFurnitureType,hasExistingFurniture} from './furniture-types.mjs';
 const clone=x=>JSON.parse(JSON.stringify(x));
 export function plannerCatalog(raw){return (Array.isArray(raw)?raw:[]).filter(i=>i&&[i.w,i.d,i.h].every(n=>Number.isFinite(n)&&n>0)&&furnitureType(i)).map(i=>({...i,id:i.id??i.t??i.type,type:i.type??i.t,semanticType:furnitureType(i)}));}
 export async function calculatePlannerDraft(project,raw,settings){
@@ -24,6 +24,7 @@ export async function calculatePlannerDraft(project,raw,settings){
  const baseline=diagnosePlannerBaseline(request.projectSnapshot);
  if(partial?.issues.length){baseline.valid=false;baseline.issues.push(...partial.issues);}
  if(!baseline.valid){const result={...createPlannerResult({request,unresolved:baseline.issues,warnings:baseline.warnings}),baseline};return {result,scene:request.projectSnapshot,snapshot};}
+ if(!partial&&hasExistingFurniture(snapshot)){const result=createPlannerResult({request,unresolved:[{code:'existing_furniture_requires_scope'}]});return {result:{...result,baseline},scene:request.projectSnapshot,snapshot};}
  const solved=await solveLocal(request,{generateCandidates:createApartmentGenerator({catalog})});
  const result={...(partial?assessPartialVariants(partial,solved):solved),baseline};
  return {result,scene:request.projectSnapshot,snapshot};
@@ -41,7 +42,7 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
  if(result.scope?.mode==='selected'&&(requirements.some(r=>r.constraints?.anchoredKitchenExtension||r.constraints?.anchoredGroupExtension)||added.some(i=>i.kitchenExtension||i.groupExtension))){
   const full=projectToPlannerScene(snapshot),scope=new Set(result.scope.roomIds.map(String));
   const scene={...full,partialScope:true};for(const key of ['rooms','items','openings','electricalPoints','serviceAnchors'])scene[key]=full[key].filter(i=>scope.has(String(key==='rooms'?i.id:i.roomId)));
-  scene.items=scene.items.map(i=>({...i,semanticType:furnitureType({...i,semanticType:undefined})??i.semanticType}));
+  scene.items=scene.items.map(i=>({...i,semanticType:existingFurnitureType({...i,semanticType:undefined})??i.semanticType}));
   const items=[...scene.items,...added];
   if(!validateKitchenExtensions(scene,requirements,added)||!validateGroupExtensions(scene,requirements,added)||!validateCandidate({items},scene,{requirements}).valid||!checkApartmentAccess(scene,items,{width:DEFAULT_ROUTE_WIDTH,bathroomWidth:DEFAULT_BATHROOM_ROUTE_WIDTH}).valid)throw new Error('planner_draft_not_valid');
   const issueKey=i=>JSON.stringify([i.code,String(i.roomId),i.portalId??null,i.targetId??null,[...(i.targets??[])].sort()]);

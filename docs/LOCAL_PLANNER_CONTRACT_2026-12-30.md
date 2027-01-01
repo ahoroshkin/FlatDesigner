@@ -186,3 +186,31 @@
 - В режиме частичного дооснащения для единственного однозначного существующего якоря (кровать, стол, диван) учитываются уже установленные подходящие тумбы, стулья и телевизор. Дополнительное требование формируется только на недостающее количество. Несколько якорей одного типа, неподходящие или неоднозначно связанные предметы блокируют достройку группы с предупреждением. Если мебель не помещается или отсутствует в каталоге, дополнение необязательно и сопровождается предупреждением; исходные предметы не переставляются и не меняют размеров/свойств. Стулья для прямоугольных габаритов стола, ТВ на реальной стене — штатные модели без изменения размера. Подбор остальной мебели по сценарию сохраняется.
 - Тумбы предлагаются на незанятых сторонах изголовья; для стульев проверяются ориентация, габариты, резерв отодвигания 250 мм и доступный проход; для ТВ — монтажная стена и геометрия просмотра. Проверки эскизные, не нормативные; не подтверждают будущие электроточки, крепление и физический монтаж. Независимая проверка после поиска и при экспорте сверяет якорь из исходного проекта, точный тип, количество, расположение и доступность, включая появление новых проблем межкомнатного маршрута. Ранее сохранённая мебель не перезаписывается; новый объект получает отдельную ссылку на якорь, а не изменяет старые групповые метаданные. Если дополнена явно сохранённая группа и старые метаданные больше не описывают её полностью, её автоматическая перестановка блокируется до отдельной поддержки, чтобы не оставить участника на старом месте. F1 и панель обновлены.
 - Финальный прогон 24/24 тестовых файлов. Синтетически проверены 1 и 2 тумбы, ТВ, один стул, семейный сценарий с тремя новыми стульями при одном существующем, отсутствие дублей при повторном расчёте, блокировка неоднозначности/препятствия и изменённого экспорта; исходные свойства сохранены. На реальном обмере Галерного восстановлена ранее удалённая из сгенерированного эскиза тумба в двух вариантах; это не автоматическая правка пользовательского проекта. На актуальной вручную мебелированной кв.109 проверена подготовка требований, без дублирования полных групп; полный расчёт этой квартиры в данном тесте не выполнялся. Прежние сценарии Галерного, Гороховой и кв.109 также прошли. UI/3D визуально не проверен. Основная ветка и Pages не изменены.
+
+## Stage 24 — household feasibility (v321, 2027-01-01)
+
+- Full inventory is tried first. If it cannot be placed, the search retries without
+  optional requirements only; it preserves mandatory items and access constraints.
+  Deferred items are explicitly listed, and the result requires review.
+- Compact student/child desk (900×500) and wardrobe (1000×500) are sketch templates,
+  not verified products. No real catalog SKU is resized.
+- Bathroom ranking uses available measured water/sewer anchors. Missing anchors
+  and possible connection distances require review; this is not pipe design.
+- Existing-only furniture aliases improve recognition without creating fake
+  catalog entries. Furnished source projects default to partial furnishing;
+  whole-apartment generation is guarded against duplicated existing furniture.
+- On the measured three-room reference layout, rental returns three 21-item
+  variants; a couple returns three 21-item variants with four dining seats,
+  but hallway storage is deferred and electrical conflicts remain. Two
+  students in separate zones return three 15-item variants with compact desks
+  and wardrobes. Two students in one bedroom remain infeasible for the tested
+  search. Shared kitchen/sleeping arrangements require explicit review; they
+  are not equivalent to a satisfactory separate bedroom or living room.
+- Compared to the furnished reference, fitted storage and integrated
+  cabinetry remain the principal quality gap.
+- All 26 automated tests passed with measured and furnished private reference
+  projects supplied locally, not committed. Browser smoke test: v321 generated
+  three couple variants, displayed warnings, opened an independent copy after
+  acknowledgment, and rendered its 3D view.
+- Not a production release: continue whole-apartment storage optimization and
+  alternative zoning before publishing to Pages.

@@ -7,7 +7,7 @@ const sw=fs.readFileSync(new URL('sw.js',root),'utf8');
 assert.match(html,/import\('\.\/src\/solver-local\/browser-panel\.mjs'\)/);
 assert.match(html,/if\(!await saveCurrent299\(\)\)return false;draft\.updated=Date\.now\(\);await putProject\(draft\);await activateProject299\(draft\)/);
 assert.match(html,/draftFileName:\(project,index\)=>exportTitle319\(project,/);
-assert.match(sw,/obmerka-v320/);
+assert.match(sw,/obmerka-v321/);
 for(const name of fs.readdirSync(new URL('src/solver-local/',root))){
  if(/\.(mjs|json)$/.test(name))assert(sw.includes('src/solver-local/'+name),name+' missing from cache manifest');
 }
@@ -22,4 +22,4 @@ try{
  assert.equal(message.ok,true, message.error);
  assert.equal(message.result.status,'ready');assert.equal(message.result.variants.length,2);
 } finally {await worker.terminate();}
-console.log('PASS v320 editor integration, file naming, module cache manifest and real worker message protocol');
+console.log('PASS v321 editor integration, file naming, module cache manifest and real worker message protocol');
