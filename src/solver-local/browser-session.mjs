@@ -40,10 +40,10 @@ export function studentZoningAlternatives(project,settings){
   return {...settings,roomRoles:next,zoningAlternative:{originalRoomId:original,additionalRoomId:id,removedRoles:assigned.filter(role=>!next[id].includes(role))}};
  });
 }
-export async function calculatePlannerDraft(project,raw,settings){
+export async function calculatePlannerDraft(project,raw,settings,{concept,applyPreferences}={}){
  const snapshot=clone(project);
  if(settings?.scopeMode==='relocate'){const result=calculateRelocation(snapshot,settings.moveItemIds,settings.options);return {result,scene:result.request.projectSnapshot,snapshot};}
- const original=buildScenarioRequest(snapshot,settings),catalog=plannerCatalog(raw);
+ const initial=buildScenarioRequest(snapshot,settings),original=concept&&typeof applyPreferences==='function'?applyPreferences(initial,concept):initial,catalog=plannerCatalog(raw);
  const partial=settings?.scopeMode==='selected'?preparePartialPlan(snapshot,original,Object.keys(settings.roomRoles??{})):null;
  const request=partial?.request??original;
  const baseline=diagnosePlannerBaseline(request.projectSnapshot);
@@ -91,6 +91,6 @@ export function exportPlannerDraft(snapshot,result,index,{acknowledge=false}={})
  next.id=globalThis.crypto?.randomUUID?.()??('planner-draft-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  const name=(snapshot.name??snapshot.title??'Проект')+' — вариант '+(index+1)+' (эскиз)';
  next.name=name;if('title' in snapshot)next.title=name;
- next.plannerDraft={sourceProjectId:snapshot.id??null,variantId:variant.id,scenario:result.request?.scenario,requiresReview:variant.requiresReview===true,warnings:clone(variant.warnings??[]),...(result.scope?{scope:clone(result.scope)}:{}),...(result.zoningAlternative?{zoningAlternative:clone(result.zoningAlternative)}:{})};
+ next.plannerDraft={sourceProjectId:snapshot.id??null,variantId:variant.id,scenario:result.request?.scenario,requiresReview:variant.requiresReview===true,warnings:clone(variant.warnings??[]),...(result.scope?{scope:clone(result.scope)}:{}),...(result.zoningAlternative?{zoningAlternative:clone(result.zoningAlternative)}:{}),...(result.hybrid?{hybrid:{status:result.hybrid.status,concept:variant.hybridConcept??null,match:variant.hybridMatch??null,review:variant.hybridReview??null}}:{})};
  return next;
 }

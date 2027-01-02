@@ -93,6 +93,7 @@ export function selectDesignLayouts(candidates,limit){
 // Coarse grouping at each beam step leaves room for alternative compositions
 // rather than filling the beam with catalogue dimensions and small offsets.
 function designBeamKey(state){return state.items.filter(i=>!i.plannerFixed&&(designAnchors.has(type(i))||kitchenCore(i))).map(i=>kitchenCore(i)?`k:${i.wallIndex}:${i.kitchenLayout}`:`${type(i)}:${Math.round(i.x/800)}:${Math.round(i.y/800)}:${Math.round((i.ang??0)/90)}`).sort().join('|');}
+const preferredWallPenalty=(req,pose)=>req.constraints?.designPreferredWalls?.length&&!req.constraints.designPreferredWalls.includes(pose.wallIndex)?18:0;
 const frontDepth=i=>Number(i.frontClearance??({wardrobe:600,dresser:600,'base-cabinet':1000,refrigerator:800,oven:800,dishwasher:900,'washing-machine':550,dryer:550,'laundry-column':550,sauna:700,toilet:550,sink:550,'shoe-cabinet':600,'hallway-mirror':700,'coat-hook':600,bench:600}[type(i)]??0));
 function front(i){if(i.groupExtension==='dining')return extensionPullout(i);if(i.diningRole==='chair')return diningPullout(i);const depth=frontDepth(i);if(!(depth>0))return null;const a=Number(i.ang??i.rot??i.rotation??0)*Math.PI/180,z=(i.d+depth)/2;return {...i,x:i.x-Math.sin(a)*z,y:i.y+Math.cos(a)*z,d:depth,...(['shoe-cabinet','hallway-mirror','coat-hook','bench'].includes(type(i))?{mount:0,h:1800}:{})};}
 // Rank by real saved water/sewer points only. Distance is a schematic
@@ -126,7 +127,7 @@ function candidatePoses(room,item,occupied,zones,step,req,customEnabled,clearWid
   if(req.constraints?.hallway||req.constraints?.sharedStudyRoom||req.constraints?.bedroomWorkplace||req.constraints?.bedroomStorage)for(const [a,b] of freeWallSpans(wall,item,occupied,zones,interval))if(b-a>=item.w){starts.add(a);starts.add(b-item.w);starts.add((a+b-item.w)/2);}
   const candidates=fitting?fitCabinetSpans(room,wall,item,req,occupied,zones,customEnabled):max<begin?[]:[...starts].map(start=>({pose:{...item,...wallBox(wall,start,item.w,item.d,3),wallIndex:wall.i},score:Math.min(200,Math.min(start-begin,max-start))/100,wall:wall.i}));
   if(!fitting&&req.constraints?.autoFitStorage===true)candidates.push(...fitAutomaticStorage(room,wall,item,req,occupied,zones,customEnabled));
-  for(const candidate of candidates){const {pose}=candidate;pose.rot=pose.rotation=pose.ang;
+  for(const candidate of candidates){const {pose}=candidate;pose.rot=pose.rotation=pose.ang;candidate.score+=preferredWallPenalty(req,pose);
    if(req.constraints?.hallway){const zone=hallwayPlacement(room,pose,zones,req.constraints,occupied);if(!zone)continue;Object.assign(pose,zone.meta);candidate.score+=zone.score;if(pose.customFurniture)candidate.score-=Math.min(3,pose.w/600);if(pose.semanticType==='wardrobe')candidate.score+=nicheStorageScore(room,pose);}
    if(req.constraints?.bedroomStorage){
     pose.bedroomStorage=true;
@@ -182,7 +183,7 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
        if(group.some(t=>Number.isFinite(t.req.constraints?.maxKitchenLegMm))&&optional.length>1)for(const t of optional){const trial=generate([...required,t]);if(trial.length)rows.push(...trial);}
        if(!rows.length)rows=generate(required);
       }
-      for(const row of rows){const blocked=electricalObstructions(row.items,electrical);const skipped=group.filter(t=>!row.items.some(i=>i.id===`local-${t.req.id}-${t.j+1}`));next.push({items:[...state.items,...row.items],score:state.score+row.score+skipped.length*25+electricalPenalty(blocked),warnings:[...state.warnings,...row.warnings,...blocked,...skipped.map(t=>({code:'optional_not_placed',requirementId:t.req.id,semanticType:t.req.semanticType,roomId:room.id}))]});}
+      for(const row of rows){const blocked=electricalObstructions(row.items,electrical);const skipped=group.filter(t=>!row.items.some(i=>i.id===`local-${t.req.id}-${t.j+1}`));next.push({items:[...state.items,...row.items],score:state.score+row.score+skipped.length*25+electricalPenalty(blocked)+row.items.reduce((s,i)=>s+preferredWallPenalty(group.find(t=>t.req.id===i.requirementId)?.req??group[0].req,i),0)/Math.max(1,row.items.length)+(group[0].req.constraints?.designPreferredLayout&&row.layout!==group[0].req.constraints.designPreferredLayout?18:0),warnings:[...state.warnings,...row.warnings,...blocked,...skipped.map(t=>({code:'optional_not_placed',requirementId:t.req.id,semanticType:t.req.semanticType,roomId:room.id}))]});}
       if(!required.length)next.push({...state,score:state.score+25,warnings:[...state.warnings,...optional.map(t=>({code:'optional_not_placed',requirementId:t.req.id}))]});
     }
     if(!next.length)return [{id:'apartment-kitchen-infeasible',items:beam[0].items,unresolved:required.map(t=>({code:group.some(t=>t.req.constraints?.anchoredKitchenExtension)?'kitchen_extension_no_fit':'no_connected_kitchen_run',roomId:room.id,requirementId:t.req.id}))}];
@@ -199,7 +200,7 @@ function createRoomSearch({catalog=[],beamWidth=32,step=100,routeWidth=DEFAULT_R
       }
       if(req.constraints?.diningSeats){
         const chairs=diverseInventory(candidateInventory(catalog,{semanticType:'chair'},room),{semanticType:'chair'},room,2);
-        for(const chair of chairs){for(const {items,score} of generateDiningGroups(room,item,chair,req.constraints.diningSeats,occupied,reserved,{step:Math.max(200,step),clearWidth:roomRouteWidth(room,routeWidth,bathroomRouteWidth),clearances:occupied.map(front).filter(Boolean)})){const blocked=electricalObstructions(items,electrical);next.push({items:[...state.items,...items],score:state.score+score+inventoryPenalty(src,req,room)+electricalPenalty(blocked),warnings:[...state.warnings,...blocked]});}}
+        for(const chair of chairs){for(const {items,score} of generateDiningGroups(room,item,chair,req.constraints.diningSeats,occupied,reserved,{step:Math.max(200,step),clearWidth:roomRouteWidth(room,routeWidth,bathroomRouteWidth),clearances:occupied.map(front).filter(Boolean)})){const blocked=electricalObstructions(items,electrical);next.push({items:[...state.items,...items],score:state.score+score+preferredWallPenalty(req,items.find(i=>i.diningRole==='table')??item)+inventoryPenalty(src,req,room)+electricalPenalty(blocked),warnings:[...state.warnings,...blocked]});}}
         continue;
       }
       const clearWidth=roomRouteWidth(room,routeWidth,bathroomRouteWidth),poses=candidatePoses(room,item,occupied,reserved,step,req,request.options.allowCustomFurniture,clearWidth,(scene.serviceAnchors??[]).filter(a=>same(a,room.id))),tvStock=req.constraints?.viewingTV===true?diverseInventory(candidateInventory(catalog,{semanticType:'tv'},room),{semanticType:'tv'},room,3):[],clearances=occupied.map(front).filter(Boolean);
